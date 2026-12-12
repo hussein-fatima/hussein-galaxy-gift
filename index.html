@@ -1123,6 +1123,10 @@
       // ==========================================
       // منظومة كواكب مضيئة تدور حول المجرة
       // ==========================================
+      const galaxyLight = new THREE.PointLight(0xdbeafe, 2.2, 190);
+      galaxyLight.position.set(0, 22, 12);
+      galaxyGroup.add(galaxyLight);
+
       const orbitalPlanets = [];
       const planetSpecs = [
         { radius: 1.25, orbit: 22, speed: 0.19, phase: 0.4, color: 0x38bdf8, glow: 0x38bdf8, y: 0.8 },
@@ -1499,9 +1503,9 @@
               const t = j / 23;
               const tailAngle = angle - t * 0.17 * Math.sign(spec.speed || 1);
               const tailRadius = spec.radius - t * 2.8;
-              arr[j * 3] = Math.cos(tailAngle) * tailRadius - x + x;
-              arr[j * 3 + 1] = y - t * (1.8 + Math.abs(spec.speed) * 2.2);
-              arr[j * 3 + 2] = Math.sin(tailAngle) * tailRadius - z + z;
+              arr[j * 3] = Math.cos(tailAngle) * tailRadius - x;
+              arr[j * 3 + 1] = -t * (1.8 + Math.abs(spec.speed) * 2.2);
+              arr[j * 3 + 2] = Math.sin(tailAngle) * tailRadius - z;
             }
             trailGeo.attributes.position.needsUpdate = true;
           });
