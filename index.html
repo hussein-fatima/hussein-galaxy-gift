@@ -1018,13 +1018,16 @@
       // صورة صاحب الهدية في قلب المجرة
       const portraitTexture = new THREE.TextureLoader().load('portrait.jpg');
       portraitTexture.minFilter = THREE.LinearFilter;
-      const portraitSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: portraitTexture,
-        transparent: true,
-        opacity: 0.98,
-        depthWrite: false
-      }));
-      portraitSprite.scale.set(27, 20.25, 1);
+      const portraitSprite = new THREE.Mesh(
+        new THREE.PlaneGeometry(27, 20.25),
+        new THREE.MeshBasicMaterial({
+          map: portraitTexture,
+          transparent: true,
+          opacity: 0.98,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
       portraitSprite.position.set(0, 0, 1.15);
       portraitSprite.renderOrder = 8;
       coreGroup.add(portraitSprite);
@@ -1044,15 +1047,18 @@
       coreGroup.add(portraitHalo);
 
       // وهج صغير فوق موضع الشفتين؛ وهو نقطة فتح الرسالة
-      const lipsBeacon = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: coreTex,
-        color: 0xffffff,
-        transparent: true,
-        opacity: 1,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false
-      }));
-      lipsBeacon.scale.set(2.5, 2.5, 1);
+      const lipsBeacon = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.5, 2.5),
+        new THREE.MeshBasicMaterial({
+          map: coreTex,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 1,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        })
+      );
       lipsBeacon.position.set(0, 0.25, 1.8);
       lipsBeacon.renderOrder = 10;
       coreGroup.add(lipsBeacon);
