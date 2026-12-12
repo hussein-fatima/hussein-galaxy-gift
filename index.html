@@ -6,7 +6,7 @@
   <title>هدية كونية من حسين إلى حسين</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Changa:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Changa:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
   <style>
     * {
       box-sizing: border-box;
@@ -53,13 +53,13 @@
       position: fixed;
       inset: 0;
       z-index: 25;
-      background: radial-gradient(circle at center, #ffffff 0%, #fffdf8 65%, #fff7ed 100%);
+      background: radial-gradient(circle at center, #ffffff 0%, #fffdf9 65%, #fefce8 100%);
       opacity: 0;
       pointer-events: none;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 24px;
       transition: opacity 1.5s ease-in-out;
       overflow-y: auto;
     }
@@ -71,60 +71,94 @@
 
     .radiant-message-box {
       position: relative;
-      width: min(98%, 840px);
+      width: min(94%, 720px);
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 4px;
-      padding: 28px 8px;
+      text-align: center;
+      gap: 20px;
+      padding: 36px 20px;
       z-index: 28;
     }
 
-    .flame-line-wrapper {
+    .clean-line-wrapper {
       width: 100%;
-      display: flex;
-      justify-content: center;
-      align-items: center;
       opacity: 0;
-      transform: translateY(20px) scale(0.95);
+      transform: translateY(18px);
       transition:
-        opacity 1.35s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 1.35s cubic-bezier(0.16, 1, 0.3, 1);
+        opacity 1.3s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
-    .flame-line-wrapper.revealed {
+    .clean-line-wrapper.revealed {
       opacity: 1;
-      transform: translateY(0) scale(1);
+      transform: translateY(0);
     }
 
-    .flame-text-canvas {
-      width: 100%;
-      max-width: 820px;
-      cursor: pointer;
-      touch-action: none;
+    /* تنسيق النص العربي الصافي بدون أي نار أو توهج أو ظل ضبابي */
+    .msg-title {
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: clamp(2.1rem, 5.2vw, 3.1rem);
+      color: #b45309;
+      line-height: 1.35;
+      letter-spacing: 0;
+      margin-bottom: 4px;
+    }
+
+    .msg-divider {
+      width: 120px;
+      height: 2px;
+      background-color: #d97706;
+      margin: 8px auto 0;
+      border-radius: 999px;
+      opacity: 0.7;
+    }
+
+    .msg-paragraph {
+      font-family: 'Amiri', serif;
+      font-weight: 400;
+      font-size: clamp(1.32rem, 3.1vw, 1.65rem);
+      color: #0f172a;
+      line-height: 1.95;
+    }
+
+    .msg-highlight {
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: clamp(1.42rem, 3.3vw, 1.78rem);
+      color: #1e293b;
+      line-height: 1.85;
+    }
+
+    .msg-signature {
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: clamp(1.45rem, 3.4vw, 1.85rem);
+      color: #d97706;
+      margin-top: 6px;
     }
 
     .btn-return-galaxy {
-      margin-top: 14px;
-      background: #fff7ed;
-      border: 1.5px solid rgba(220, 38, 38, 0.42);
-      color: #991b1b;
-      padding: 12px 32px;
+      margin-top: 16px;
+      background-color: #fef3c7;
+      border: 1.5px solid #d97706;
+      color: #92400e;
+      padding: 12px 34px;
       border-radius: 999px;
       font-family: 'Readex Pro', sans-serif;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       font-weight: 700;
       cursor: pointer;
-      box-shadow: 0 6px 20px rgba(220, 38, 38, 0.14);
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
     }
 
     .btn-return-galaxy:hover {
-      transform: translateY(-2px) scale(1.03);
-      background: #ffedd5;
-      border-color: #dc2626;
-      color: #7f1d1d;
+      transform: translateY(-2px);
+      background-color: #fde68a;
+      border-color: #b45309;
+      color: #78350f;
     }
 
     /* طبقة الواجهة العلوية */
@@ -164,10 +198,10 @@
     }
 
     .badge.light-mode {
-      background: rgba(255, 247, 237, 0.94);
-      border-color: rgba(220, 38, 38, 0.35);
-      color: #991b1b;
-      box-shadow: 0 4px 16px rgba(220, 38, 38, 0.12);
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
+      box-shadow: none;
     }
 
     .badge-dot {
@@ -180,8 +214,9 @@
     }
 
     .badge.light-mode .badge-dot {
-      background: #dc2626;
-      box-shadow: 0 0 8px rgba(220, 38, 38, 0.6);
+      background: #d97706;
+      box-shadow: none;
+      animation: none;
     }
 
     @keyframes pulseDot {
@@ -207,9 +242,9 @@
     }
 
     #sound-toggle.light-mode {
-      background: rgba(255, 247, 237, 0.94);
-      border-color: rgba(220, 38, 38, 0.35);
-      color: #991b1b;
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #92400e;
     }
 
     #sound-toggle:hover {
@@ -430,25 +465,39 @@
     <div id="canvas-container"></div>
   </div>
 
-  <!-- شاشة النور الأبيض النقي مع محرك الخط الناري التفاعلي بألسنة اللهب المنحوتة -->
+  <!-- شاشة النور الأبيض النقي مع النص العربي الصافي التدريجي بدون أي نار أو توهج -->
   <div id="radiant-light-screen">
-    <div class="radiant-message-box" id="flame-lines-container">
-      <div class="flame-line-wrapper" id="flame-wrap-0">
-        <canvas class="flame-text-canvas" id="flame-canvas-0"></canvas>
+    <div class="radiant-message-box">
+      <div class="clean-line-wrapper" id="msg-wrap-0">
+        <h1 class="msg-title">إلى العزيز حسين</h1>
+        <div class="msg-divider"></div>
       </div>
-      <div class="flame-line-wrapper" id="flame-wrap-1">
-        <canvas class="flame-text-canvas" id="flame-canvas-1"></canvas>
+
+      <div class="clean-line-wrapper" id="msg-wrap-1">
+        <p class="msg-paragraph">
+          كما تتجمّع ملايين النجوم في مدارٍ واحد لتصنع مجرةً تضيء هذا الكون الفسيح،
+          أردتُ أن أهديك هذا الفضاء الخاص ليكون تذكاراً يليق بمكانتك.
+        </p>
       </div>
-      <div class="flame-line-wrapper" id="flame-wrap-2">
-        <canvas class="flame-text-canvas" id="flame-canvas-2"></canvas>
+
+      <div class="clean-line-wrapper" id="msg-wrap-2">
+        <p class="msg-paragraph">
+          أنت كالنقطة المضيئة في قلب هذه المجرة؛ حضورك يمنح من حولك نوراً واتزاناً،
+          وكل أثرٍ تتركه يمتد كالضوء الذي لا يخبو مهما ابتعدت المسافات.
+        </p>
       </div>
-      <div class="flame-line-wrapper" id="flame-wrap-3">
-        <canvas class="flame-text-canvas" id="flame-canvas-3"></canvas>
+
+      <div class="clean-line-wrapper" id="msg-wrap-3">
+        <p class="msg-highlight">
+          دمتَ متألقاً، سامياً كالسماء، ومشرقاً كأجمل نجومها.
+        </p>
       </div>
-      <div class="flame-line-wrapper" id="flame-wrap-4">
-        <canvas class="flame-text-canvas" id="flame-canvas-4"></canvas>
+
+      <div class="clean-line-wrapper" id="msg-wrap-4">
+        <div class="msg-signature">مع خالص التقدير والمحبة — حسين</div>
       </div>
-      <div class="flame-line-wrapper" id="flame-wrap-5">
+
+      <div class="clean-line-wrapper" id="msg-wrap-5">
         <button class="btn-return-galaxy" id="btn-return-galaxy">العودة لتأمل المجرة والتفاعل معها</button>
       </div>
     </div>
@@ -517,13 +566,13 @@
       const soundIconOff = document.getElementById('sound-icon-off');
       const soundIconOn = document.getElementById('sound-icon-on');
 
-      const flameWrappers = [
-        document.getElementById('flame-wrap-0'),
-        document.getElementById('flame-wrap-1'),
-        document.getElementById('flame-wrap-2'),
-        document.getElementById('flame-wrap-3'),
-        document.getElementById('flame-wrap-4'),
-        document.getElementById('flame-wrap-5')
+      const messageWrappers = [
+        document.getElementById('msg-wrap-0'),
+        document.getElementById('msg-wrap-1'),
+        document.getElementById('msg-wrap-2'),
+        document.getElementById('msg-wrap-3'),
+        document.getElementById('msg-wrap-4'),
+        document.getElementById('msg-wrap-5')
       ];
 
       let state = 'EARTH'; // EARTH | WARP | GALAXY | SHOCKWAVE_DIVE | RADIANT_MESSAGE
@@ -535,354 +584,6 @@
           travelPrompt.classList.add('visible');
         }
       }, 2000);
-
-      // ============================================================
-      // محرك رسم الحروف النارية المنحوتة التفاعلية (Sculpted Flame Engine)
-      // يرسم ألسنة لهب مقوسة تخرج من أطراف الحروف العربية نفسها
-      // بطبقات: إطار لهب أحمر قرمزي -> طبقة برتقالية -> قلب أصفر ذهبي ساطع
-      // مع تفاعل حي عند تمرير المؤشر أو اللمس وانبعاث شرار ناري
-      // ============================================================
-      const flameLinesConfig = [
-        {
-          canvasId: 'flame-canvas-0',
-          text: 'إلى العزيز حسين',
-          fontSizeDesktop: 64,
-          fontSizeMobile: 38,
-          heightDesktop: 126,
-          heightMobile: 84,
-          flameScale: 1.15
-        },
-        {
-          canvasId: 'flame-canvas-1',
-          text: 'كما تتجمّع ملايين النجوم في مدارٍ واحد لتصنع مجرةً تضيء هذا الكون الفسيح...',
-          fontSizeDesktop: 33,
-          fontSizeMobile: 20,
-          heightDesktop: 84,
-          heightMobile: 58,
-          flameScale: 0.78
-        },
-        {
-          canvasId: 'flame-canvas-2',
-          text: 'أنت كالنقطة المضيئة في قلب هذه المجرة؛ حضورك يمنح من حولك نوراً واتزاناً...',
-          fontSizeDesktop: 33,
-          fontSizeMobile: 20,
-          heightDesktop: 84,
-          heightMobile: 58,
-          flameScale: 0.78
-        },
-        {
-          canvasId: 'flame-canvas-3',
-          text: 'دمتَ متألقاً ومشرقاً كأجمل نجوم السماء.',
-          fontSizeDesktop: 37,
-          fontSizeMobile: 23,
-          heightDesktop: 90,
-          heightMobile: 62,
-          flameScale: 0.86
-        },
-        {
-          canvasId: 'flame-canvas-4',
-          text: 'مع خالص التقدير والمحبة — حسين',
-          fontSizeDesktop: 42,
-          fontSizeMobile: 26,
-          heightDesktop: 98,
-          heightMobile: 68,
-          flameScale: 0.95
-        }
-      ];
-
-      class SculptedFlameLine {
-        constructor(cfg) {
-          this.cfg = cfg;
-          this.canvas = document.getElementById(cfg.canvasId);
-          this.ctx = this.canvas.getContext('2d');
-          this.maskCanvas = document.createElement('canvas');
-          this.maskCtx = this.maskCanvas.getContext('2d');
-          this.flameTufts = [];
-          this.sparks = [];
-          this.pointer = { x: -9999, y: -9999, active: false };
-          this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-          this.logicalW = 800;
-          this.logicalH = cfg.heightDesktop;
-          this.fontSize = cfg.fontSizeDesktop;
-
-          this.bindEvents();
-          this.rebuildGlyphContours();
-        }
-
-        bindEvents() {
-          const updatePos = (clientX, clientY) => {
-            const rect = this.canvas.getBoundingClientRect();
-            this.pointer.x = clientX - rect.left;
-            this.pointer.y = clientY - rect.top;
-            this.pointer.active = true;
-            // توليد شرار ناري عند التفاعل
-            if (Math.random() < 0.65) {
-              this.sparks.push({
-                x: this.pointer.x + (Math.random() - 0.5) * 28,
-                y: this.pointer.y + (Math.random() - 0.5) * 14,
-                vx: (Math.random() - 0.5) * 1.4,
-                vy: -1.2 - Math.random() * 2.2,
-                size: 1.8 + Math.random() * 2.8,
-                life: 1.0
-              });
-            }
-          };
-
-          this.canvas.addEventListener('pointermove', (e) => updatePos(e.clientX, e.clientY));
-          this.canvas.addEventListener('pointerdown', (e) => {
-            updatePos(e.clientX, e.clientY);
-            for (let i = 0; i < 12; i++) {
-              this.sparks.push({
-                x: this.pointer.x + (Math.random() - 0.5) * 40,
-                y: this.pointer.y + (Math.random() - 0.5) * 20,
-                vx: (Math.random() - 0.5) * 3.2,
-                vy: -1.8 - Math.random() * 3.4,
-                size: 2.2 + Math.random() * 3.2,
-                life: 1.0
-              });
-            }
-          });
-          this.canvas.addEventListener('pointerleave', () => {
-            this.pointer.active = false;
-          });
-        }
-
-        rebuildGlyphContours() {
-          const isMobile = window.innerWidth < 640;
-          this.logicalW = Math.min(window.innerWidth - 20, 820);
-          this.fontSize = isMobile ? this.cfg.fontSizeMobile : this.cfg.fontSizeDesktop;
-          this.maskCtx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
-
-          // تقسيم النص إلى أسطر متوازنة بدلاً من ضغط العبارة الطويلة في سطر واحد
-          const words = this.cfg.text.split(/\\s+/);
-          this.textLines = [];
-          let currentLine = '';
-          const maxTextWidth = this.logicalW - 44;
-          for (const word of words) {
-            const candidate = currentLine ? currentLine + ' ' + word : word;
-            if (currentLine && this.maskCtx.measureText(candidate).width > maxTextWidth) {
-              this.textLines.push(currentLine);
-              currentLine = word;
-            } else {
-              currentLine = candidate;
-            }
-          }
-          if (currentLine) this.textLines.push(currentLine);
-
-          const lineHeight = this.fontSize * 1.28;
-          const baseHeight = isMobile ? this.cfg.heightMobile : this.cfg.heightDesktop;
-          this.logicalH = Math.max(baseHeight, Math.ceil(this.textLines.length * lineHeight + 22));
-
-          this.canvas.style.width = `${this.logicalW}px`;
-          this.canvas.style.height = `${this.logicalH}px`;
-          this.canvas.width = Math.floor(this.logicalW * this.dpr);
-          this.canvas.height = Math.floor(this.logicalH * this.dpr);
-          this.maskCanvas.width = this.logicalW;
-          this.maskCanvas.height = this.logicalH;
-
-          this.maskCtx.clearRect(0, 0, this.logicalW, this.logicalH);
-          this.maskCtx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
-          this.maskCtx.textAlign = 'center';
-          this.maskCtx.textBaseline = 'middle';
-          this.maskCtx.direction = 'rtl';
-          this.maskCtx.fillStyle = '#000000';
-          const firstY = (this.logicalH - (this.textLines.length - 1) * lineHeight) / 2;
-          this.textLines.forEach((line, index) => {
-            this.maskCtx.fillText(line, this.logicalW / 2, firstY + index * lineHeight);
-          });
-
-          const imgData = this.maskCtx.getImageData(0, 0, this.logicalW, this.logicalH).data;
-          this.flameTufts = [];
-          const step = isMobile ? 5 : 6;
-          const s = this.cfg.flameScale;
-
-          for (let y = 3; y < this.logicalH - 3; y += step) {
-            for (let x = 3; x < this.logicalW - 3; x += step) {
-              const idx = (y * this.logicalW + x) * 4 + 3;
-              if (imgData[idx] > 128) {
-                const topAlpha = imgData[((y - 2) * this.logicalW + x) * 4 + 3];
-                const leftAlpha = imgData[(y * this.logicalW + (x - 2)) * 4 + 3];
-                const rightAlpha = imgData[(y * this.logicalW + (x + 2)) * 4 + 3];
-                const botAlpha = imgData[((y + 2) * this.logicalW + x) * 4 + 3];
-                const isTopEdge = topAlpha < 90;
-                const isSideEdge = leftAlpha < 90 || rightAlpha < 90;
-                const isBotEdge = botAlpha < 90;
-
-                if (isTopEdge || isSideEdge || isBotEdge) {
-                  let baseAngle = -Math.PI / 2;
-                  if (isTopEdge) {
-                    baseAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.55;
-                  } else if (leftAlpha < 90) {
-                    baseAngle = -Math.PI * 0.74 + (Math.random() - 0.5) * 0.35;
-                  } else if (rightAlpha < 90) {
-                    baseAngle = -Math.PI * 0.26 + (Math.random() - 0.5) * 0.35;
-                  } else {
-                    baseAngle = Math.PI * 0.5 + (Math.random() - 0.5) * 0.5;
-                  }
-                  const length = isTopEdge
-                    ? (8 + Math.random() * 10) * s
-                    : (isSideEdge ? (6 + Math.random() * 7) * s : (3 + Math.random() * 4) * s);
-                  const baseRadius = (isTopEdge ? 3.0 : 2.6) * s;
-                  this.flameTufts.push({
-                    x, y, baseAngle, length, baseRadius,
-                    curveDir: (Math.random() < 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45),
-                    phase: Math.random() * Math.PI * 2,
-                    speed: 2.6 + Math.random() * 2.2
-                  });
-                }
-              }
-            }
-          }
-        }
-
-        // رسم لسان لهب منحوت ومنحني حاد الطرف (Teardrop Curved Flame Tongue)
-        drawCurvedFlameTongue(ctx, x, y, angle, length, radius, curveAmount, fillStyle) {
-          const tipX = x + Math.cos(angle) * length;
-          const tipY = y + Math.sin(angle) * length;
-
-          const perpX = -Math.sin(angle);
-          const perpY = Math.cos(angle);
-
-          const c1X = x + Math.cos(angle) * (length * 0.45) + perpX * (radius * 1.15 + curveAmount);
-          const c1Y = y + Math.sin(angle) * (length * 0.45) + perpY * (radius * 1.15 + curveAmount);
-
-          const c2X = x + Math.cos(angle) * (length * 0.45) + perpX * (-radius * 1.15 + curveAmount);
-          const c2Y = y + Math.sin(angle) * (length * 0.45) + perpY * (-radius * 1.15 + curveAmount);
-
-          ctx.beginPath();
-          ctx.moveTo(x + perpX * radius, y + perpY * radius);
-          ctx.quadraticCurveTo(c1X, c1Y, tipX, tipY);
-          ctx.quadraticCurveTo(c2X, c2Y, x - perpX * radius, y - perpY * radius);
-          ctx.closePath();
-          ctx.fillStyle = fillStyle;
-          ctx.fill();
-        }
-
-        render(elapsed) {
-          const ctx = this.ctx;
-          ctx.save();
-          ctx.scale(this.dpr, this.dpr);
-          ctx.clearRect(0, 0, this.logicalW, this.logicalH);
-
-          ctx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.direction = 'rtl';
-          ctx.lineJoin = 'round';
-          ctx.lineCap = 'round';
-
-          const centerX = this.logicalW / 2;
-          const lineHeight = this.fontSize * 1.28;
-          const firstY = (this.logicalH - (this.textLines.length - 1) * lineHeight) / 2;
-          const s = this.cfg.flameScale;
-
-          // ألسنة حمراء قصيرة وواضحة تحيط بالحروف من دون طمس تفاصيلها
-          for (let i = 0; i < this.flameTufts.length; i++) {
-            const t = this.flameTufts[i];
-            let sway = Math.sin(elapsed * t.speed + t.phase) * 0.18;
-            let lenBoost = 1.0 + Math.sin(elapsed * (t.speed * 1.3) + t.phase) * 0.14;
-            let curve = Math.sin(elapsed * 2.4 + t.phase) * 3.2 * t.curveDir;
-            if (this.pointer.active) {
-              const dx = t.x - this.pointer.x;
-              const dy = t.y - this.pointer.y;
-              const dist = Math.hypot(dx, dy);
-              if (dist < 85) {
-                const force = Math.pow(1 - dist / 85, 1.6);
-                lenBoost += force * 0.55;
-                sway += (dx / 85) * force * 0.4;
-                curve += (dx > 0 ? 1 : -1) * force * 5.5;
-              }
-            }
-            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
-              t.length * lenBoost, t.baseRadius * 0.95, curve, '#dc2626');
-          }
-
-          ctx.strokeStyle = '#dc2626';
-          ctx.lineWidth = 3.8 * s;
-          this.textLines.forEach((line, index) => {
-            ctx.strokeText(line, centerX, firstY + index * lineHeight);
-          });
-
-          // الطبقة البرتقالية تحتفظ بالتدرج الناري مع تخفيف سماكتها
-          for (let i = 0; i < this.flameTufts.length; i++) {
-            const t = this.flameTufts[i];
-            let sway = Math.sin(elapsed * t.speed + t.phase) * 0.16;
-            let lenBoost = 1.0 + Math.sin(elapsed * (t.speed * 1.3) + t.phase) * 0.12;
-            let curve = Math.sin(elapsed * 2.4 + t.phase) * 2.4 * t.curveDir;
-            if (this.pointer.active) {
-              const dx = t.x - this.pointer.x;
-              const dy = t.y - this.pointer.y;
-              const dist = Math.hypot(dx, dy);
-              if (dist < 85) {
-                const force = Math.pow(1 - dist / 85, 1.6);
-                lenBoost += force * 0.45;
-                sway += (dx / 85) * force * 0.35;
-                curve += (dx > 0 ? 1 : -1) * force * 4.5;
-              }
-            }
-            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
-              t.length * 0.62 * lenBoost, t.baseRadius * 0.72, curve, '#f97316');
-          }
-
-          ctx.strokeStyle = '#f97316';
-          ctx.lineWidth = 1.9 * s;
-          this.textLines.forEach((line, index) => {
-            ctx.strokeText(line, centerX, firstY + index * lineHeight);
-          });
-
-          // قلب الحروف بتدرج ذهبي واضح: أصفر مضيء إلى برتقالي عميق
-          const coreGrad = ctx.createLinearGradient(0, 0, 0, this.logicalH);
-          coreGrad.addColorStop(0, '#fef08a');
-          coreGrad.addColorStop(0.45, '#facc15');
-          coreGrad.addColorStop(0.85, '#fb923c');
-          coreGrad.addColorStop(1, '#ea580c');
-          ctx.fillStyle = coreGrad;
-          this.textLines.forEach((line, index) => {
-            ctx.fillText(line, centerX, firstY + index * lineHeight);
-          });
-
-          // عروق ذهبية دقيقة داخل اللهب
-          for (let i = 0; i < this.flameTufts.length; i += 2) {
-            const t = this.flameTufts[i];
-            const sway = Math.sin(elapsed * t.speed + t.phase) * 0.14;
-            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
-              t.length * 0.34, t.baseRadius * 0.34, 0, '#fef08a');
-          }
-
-          // الشرارات النارية المتطايرة عند التفاعل
-          for (let i = this.sparks.length - 1; i >= 0; i--) {
-            const sp = this.sparks[i];
-            sp.x += sp.vx;
-            sp.y += sp.vy;
-            sp.life -= 0.025;
-            if (sp.life <= 0) {
-              this.sparks.splice(i, 1);
-              continue;
-            }
-            ctx.beginPath();
-            ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
-            ctx.fillStyle = sp.life > 0.5
-              ? `rgba(250, 204, 21, ${sp.life})`
-              : `rgba(220, 38, 38, ${sp.life})`;
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      let flameEngines = [];
-      function initFlameEngines() {
-        flameEngines = flameLinesConfig.map((cfg) => new SculptedFlameLine(cfg));
-      }
-
-      // انتظار تحميل الخطوط العربية لبناء ألسنة اللهب بدقة عالية
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-          initFlameEngines();
-        });
-      } else {
-        setTimeout(initFlameEngines, 400);
-      }
 
       // ==========================================
       // محرك الصوت التوليدي (Web Audio API)
@@ -1617,18 +1318,12 @@
         playWarpSound(warpDuration);
       });
 
-      function revealFlameLinesSequentially() {
-        flameWrappers.forEach((el) => el.classList.remove('revealed'));
+      function revealMessageLinesSequentially() {
+        messageWrappers.forEach((el) => el.classList.remove('revealed'));
         revealTimers.forEach((id) => clearTimeout(id));
         revealTimers = [];
 
-        if (flameEngines.length === 0) {
-          initFlameEngines();
-        } else {
-          flameEngines.forEach((eng) => eng.rebuildGlyphContours());
-        }
-
-        flameWrappers.forEach((el, index) => {
+        messageWrappers.forEach((el, index) => {
           const delay = 400 + index * 1050;
           const timerId = setTimeout(() => {
             el.classList.add('revealed');
@@ -1798,9 +1493,6 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        if (flameEngines.length > 0) {
-          flameEngines.forEach((eng) => eng.rebuildGlyphContours());
-        }
       }
 
       window.addEventListener('resize', handleResize);
@@ -2028,20 +1720,13 @@
               radiantScreen.classList.add('active');
               topBadge.classList.add('light-mode');
               soundToggle.classList.add('light-mode');
-              revealFlameLinesSequentially();
+              revealMessageLinesSequentially();
             }
 
             if (diveT >= 1.0) {
               state = 'RADIANT_MESSAGE';
               viewportWrapper.style.transform = 'none';
               diveStreaks.visible = false;
-            }
-          }
-
-          // تحريك ألسنة اللهب المنحوتة باستمرار عند ظهور الرسالة
-          if (state === 'RADIANT_MESSAGE' || lightFloodTriggered) {
-            for (let f = 0; f < flameEngines.length; f++) {
-              flameEngines[f].render(elapsed);
             }
           }
 
