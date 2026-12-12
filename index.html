@@ -1121,92 +1121,6 @@
       galaxyGroup.add(deepStars);
 
       // ==========================================
-      // منظومة كواكب مضيئة تدور حول المجرة
-      // ==========================================
-      const galaxyLight = new THREE.PointLight(0xdbeafe, 2.2, 190);
-      galaxyLight.position.set(0, 22, 12);
-      galaxyGroup.add(galaxyLight);
-
-      const orbitalPlanets = [];
-      const planetSpecs = [
-        { radius: 1.25, orbit: 22, speed: 0.19, phase: 0.4, color: 0x38bdf8, glow: 0x38bdf8, y: 0.8 },
-        { radius: 1.75, orbit: 29, speed: -0.13, phase: 2.1, color: 0xc4b5fd, glow: 0xa78bfa, y: -0.9 },
-        { radius: 1.05, orbit: 36, speed: 0.095, phase: 4.2, color: 0xfbbf24, glow: 0xf59e0b, y: 1.35 },
-        { radius: 0.82, orbit: 17, speed: -0.24, phase: 5.1, color: 0xf9a8d4, glow: 0xec4899, y: -1.6 }
-      ];
-
-      planetSpecs.forEach((spec, index) => {
-        const orbitPoints = [];
-        for (let j = 0; j < 120; j++) {
-          const a = (j / 120) * Math.PI * 2;
-          orbitPoints.push(new THREE.Vector3(Math.cos(a) * spec.orbit, spec.y, Math.sin(a) * spec.orbit));
-        }
-        const orbitGeo = new THREE.BufferGeometry().setFromPoints(orbitPoints);
-        const orbitLine = new THREE.LineLoop(orbitGeo, new THREE.LineBasicMaterial({
-          color: spec.glow, transparent: true, opacity: 0.13, blending: THREE.AdditiveBlending
-        }));
-        galaxyGroup.add(orbitLine);
-
-        const planetGroup = new THREE.Group();
-        const planet = new THREE.Mesh(
-          new THREE.SphereGeometry(spec.radius, 28, 22),
-          new THREE.MeshPhongMaterial({
-            color: spec.color, emissive: spec.glow, emissiveIntensity: 0.22,
-            shininess: 75, specular: 0xffffff
-          })
-        );
-        planetGroup.add(planet);
-
-        const atmosphere = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: coreTex, color: spec.glow, transparent: true, opacity: 0.38,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        atmosphere.scale.set(spec.radius * 4.8, spec.radius * 4.8, 1);
-        planetGroup.add(atmosphere);
-
-        if (index === 1) {
-          const saturnRing = new THREE.Mesh(
-            new THREE.TorusGeometry(spec.radius * 1.65, 0.12, 8, 64),
-            new THREE.MeshBasicMaterial({ color: 0xe9d5ff, transparent: true, opacity: 0.72 })
-          );
-          saturnRing.rotation.x = Math.PI / 2.35;
-          planetGroup.add(saturnRing);
-        }
-
-        galaxyGroup.add(planetGroup);
-        orbitalPlanets.push({ group: planetGroup, spec });
-      });
-
-      // ==========================================
-      // مذنبات ذات ذيول ضوئية تتحرك عبر أذرع المجرة
-      // ==========================================
-      const cosmicComets = [];
-      [
-        { radius: 43, speed: 0.34, phase: 0.7, tilt: 0.55, color: 0x93c5fd },
-        { radius: 51, speed: -0.23, phase: 3.5, tilt: -0.38, color: 0xfde68a },
-        { radius: 32, speed: 0.46, phase: 5.2, tilt: 0.82, color: 0xf0abfc }
-      ].forEach((spec) => {
-        const cometGroup = new THREE.Group();
-        const head = new THREE.Sprite(new THREE.SpriteMaterial({
-          map: coreTex, color: spec.color, transparent: true, opacity: 1,
-          blending: THREE.AdditiveBlending, depthWrite: false
-        }));
-        head.scale.set(3.8, 3.8, 1);
-        cometGroup.add(head);
-
-        const trailPositions = new Float32Array(24 * 3);
-        const trailGeo = new THREE.BufferGeometry();
-        trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPositions, 3));
-        const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
-          color: spec.color, transparent: true, opacity: 0.62,
-          blending: THREE.AdditiveBlending
-        }));
-        cometGroup.add(trail);
-        galaxyGroup.add(cometGroup);
-        cosmicComets.push({ group: cometGroup, head, trailGeo, spec });
-      });
-
-      // ==========================================
       // 4. إدارة المراحل والتفاعل باللمس والفأرة
       // ==========================================
       let warpStartTime = 0;
@@ -1476,40 +1390,6 @@
 
           galaxyGroup.rotation.x = currentRotX;
           galaxyGroup.rotation.y = currentRotY;
-
-          // حركة الكواكب حول مركز المجرة مع دورانها حول محاورها
-          orbitalPlanets.forEach(({ group, spec }, index) => {
-            const angle = elapsed * spec.speed + spec.phase;
-            group.position.set(
-              Math.cos(angle) * spec.orbit,
-              spec.y + Math.sin(angle * 1.7 + index) * 0.65,
-              Math.sin(angle) * spec.orbit
-            );
-            group.rotation.y += 0.012 + index * 0.002;
-            group.rotation.x = Math.sin(elapsed * 0.35 + index) * 0.12;
-          });
-
-          // تحديث مسارات المذنبات وذيولها في كل إطار
-          cosmicComets.forEach(({ group, head, trailGeo, spec }) => {
-            const angle = elapsed * spec.speed + spec.phase;
-            const x = Math.cos(angle) * spec.radius;
-            const z = Math.sin(angle) * spec.radius;
-            const y = Math.sin(angle * 1.35) * 5.5 + spec.tilt * 4;
-            group.position.set(x, y, z);
-            head.material.opacity = 0.72 + Math.sin(elapsed * 5 + spec.phase) * 0.2;
-
-            const arr = trailGeo.attributes.position.array;
-            for (let j = 0; j < 24; j++) {
-              const t = j / 23;
-              const tailAngle = angle - t * 0.17 * Math.sign(spec.speed || 1);
-              const tailRadius = spec.radius - t * 2.8;
-              arr[j * 3] = Math.cos(tailAngle) * tailRadius - x;
-              arr[j * 3 + 1] = -t * (1.8 + Math.abs(spec.speed) * 2.2);
-              arr[j * 3 + 2] = Math.sin(tailAngle) * tailRadius - z;
-            }
-            trailGeo.attributes.position.needsUpdate = true;
-          });
-
           camera.position.z = currentZoom;
           camera.position.x = 0;
           camera.position.y = 0;
