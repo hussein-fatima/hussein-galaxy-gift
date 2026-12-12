@@ -1015,6 +1015,48 @@
       const coreGroup = new THREE.Group();
       galaxyGroup.add(coreGroup);
 
+      // صورة صاحب الهدية في قلب المجرة
+      const portraitTexture = new THREE.TextureLoader().load('portrait.jpg');
+      portraitTexture.minFilter = THREE.LinearFilter;
+      const portraitSprite = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: portraitTexture,
+        transparent: true,
+        opacity: 0.98,
+        depthWrite: false
+      }));
+      portraitSprite.scale.set(27, 20.25, 1);
+      portraitSprite.position.set(0, 0, 1.15);
+      portraitSprite.renderOrder = 8;
+      coreGroup.add(portraitSprite);
+
+      // إطار ضوئي رقيق يحيط بالصورة
+      const portraitHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: ringTex,
+        color: 0xfde68a,
+        transparent: true,
+        opacity: 0.7,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      portraitHalo.scale.set(29, 22, 1);
+      portraitHalo.position.set(0, 0, 1.05);
+      portraitHalo.renderOrder = 7;
+      coreGroup.add(portraitHalo);
+
+      // وهج صغير فوق موضع الشفتين؛ وهو نقطة فتح الرسالة
+      const lipsBeacon = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: coreTex,
+        color: 0xffffff,
+        transparent: true,
+        opacity: 1,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      }));
+      lipsBeacon.scale.set(2.5, 2.5, 1);
+      lipsBeacon.position.set(0, 0.25, 1.8);
+      lipsBeacon.renderOrder = 10;
+      coreGroup.add(lipsBeacon);
+
       const coreGlow1 = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: coreTex,
@@ -1089,9 +1131,10 @@
       galaxyGroup.add(blastRing2);
 
       const coreHitMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(5.8, 16, 16),
+        new THREE.SphereGeometry(1.45, 20, 20),
         new THREE.MeshBasicMaterial({ visible: false })
       );
+      coreHitMesh.position.set(0, 0.25, 1.85);
       coreGroup.add(coreHitMesh);
 
       // نجوم الخلفية العميقة حول المجرة
@@ -1200,9 +1243,9 @@
 
         raycaster.setFromCamera(pointerNDC, camera);
         const hits = raycaster.intersectObject(coreHitMesh, false);
-        const screenDistFromCenter = Math.hypot(pointerNDC.x, pointerNDC.y);
 
-        if (hits.length > 0 || screenDistFromCenter < 0.16) {
+        // لا تفتح الرسالة إلا عند الضغط على الوهج الموجود فوق الشفتين
+        if (hits.length > 0) {
           triggerShockwave();
         }
       }
