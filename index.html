@@ -1,1 +1,528 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>إهداء من حسين إلى حسين</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #020308;
+      font-family: 'Tajawal', sans-serif;
+      color: #f8fafc;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* تلميح التفاعل السفلي */
+    .hint-pill {
+      position: fixed;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      background: rgba(12, 16, 33, 0.65);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding: 11px 24px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 25px rgba(251, 191, 36, 0.15);
+      transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .hint-pill:hover {
+      background: rgba(24, 32, 62, 0.85);
+      border-color: rgba(251, 191, 36, 0.75);
+      transform: translateX(-50%) translateY(-2px);
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65), 0 0 35px rgba(251, 191, 36, 0.3);
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 12px #fbbf24;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.6); opacity: 0.4; }
+    }
+
+    /* بطاقة الرسالة */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 4, 12, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.65s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .gift-card {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(155deg, rgba(16, 22, 44, 0.88), rgba(7, 10, 24, 0.94));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      border-radius: 26px;
+      padding: 36px 30px 30px;
+      text-align: center;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.8),
+        0 0 50px rgba(139, 92, 246, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transform: translateY(28px) scale(0.93);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.active .gift-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .card-top-tag {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #fcd34d;
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      margin-bottom: 18px;
+    }
+
+    .card-title {
+      font-family: 'Amiri', serif;
+      font-size: 30px;
+      font-weight: 700;
+      background: linear-gradient(90deg, #fffbeb, #fcd34d, #c4b5fd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+
+    .card-message {
+      font-size: 17px;
+      line-height: 1.9;
+      color: #e2e8f0;
+      margin-bottom: 24px;
+      padding: 12px;
+      border-radius: 14px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .card-message[contenteditable="true"] {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px dashed rgba(251, 191, 36, 0.55);
+      user-select: text;
+    }
+
+    .card-signature {
+      font-family: 'Amiri', serif;
+      font-size: 19px;
+      color: #a5b4fc;
+      margin-bottom: 26px;
+    }
+
+    .card-buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 22px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #070a14;
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container"></div>
+
+  <div class="hint-pill" id="hintBtn">
+    <span class="pulse-dot"></span>
+    <span>اضغط على قلب المجرة لفتح الرسالة</span>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="gift-card">
+      <div class="card-top-tag">من قلب هذا الكون</div>
+      <h1 class="card-title">إلى العزيز حسين</h1>
+      <div class="card-message" id="messageBody" contenteditable="false">
+        وسط هذا الاتساع المهيب وملايين النجوم المتلألئة، تبقى بعض الأرواح كالمدار الثابت الذي يمنح الفضاء معناه.<br><br>
+        صنعتُ لك هذه المجرة لتكون تذكاراً دائماً بأن أثرك الطيب يضيء كالنجم أينما حللت.
+      </div>
+      <div class="card-signature">إهداء من أخيك وصديقك: حسين</div>
+      <div class="card-buttons">
+        <button class="btn btn-primary" id="closeModalBtn">العودة للمجرة</button>
+        <button class="btn btn-secondary" id="editMessageBtn">تعديل الرسالة</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x020308, 0.018);
+
+    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 250);
+    camera.position.set(0, 11.5, 19);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.05;
+    controls.enablePan = false;
+    controls.minDistance = 5;
+    controls.maxDistance = 42;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.45;
+
+    // Post-processing Bloom
+    const renderScene = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      1.35,
+      0.65,
+      0.15
+    );
+    const composer = new EffectComposer(renderer);
+    composer.addPass(renderScene);
+    composer.addPass(bloomPass);
+
+    // إنشاء نسيج نجمي دائري ناعم
+    function createStarTexture() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,1)');
+      grad.addColorStop(0.25, 'rgba(255,250,235,0.85)');
+      grad.addColorStop(0.55, 'rgba(200,190,255,0.22)');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      return new THREE.CanvasTexture(canvas);
+    }
+
+    const starTexture = createStarTexture();
+
+    // بناء المجرة الحلزونية (22,000 نجم)
+    const parameters = {
+      count: 22000,
+      size: 0.16,
+      radius: 14,
+      branches: 4,
+      spin: 1.35,
+      randomness: 0.42,
+      randomnessPower: 3.1,
+      insideColor: '#ffebb3',
+      midColor: '#a78bfa',
+      outsideColor: '#38bdf8'
+    };
+
+    const geometry = new THREE.BufferGeometry();
+    const positions = new Float32Array(parameters.count * 3);
+    const colors = new Float32Array(parameters.count * 3);
+
+    const colorInside = new THREE.Color(parameters.insideColor);
+    const colorMid = new THREE.Color(parameters.midColor);
+    const colorOutside = new THREE.Color(parameters.outsideColor);
+
+    for (let i = 0; i < parameters.count; i++) {
+      const i3 = i * 3;
+      const radius = Math.pow(Math.random(), 1.45) * parameters.radius;
+      const spinAngle = radius * parameters.spin;
+      const branchAngle = ((i % parameters.branches) / parameters.branches) * Math.PI * 2;
+
+      const randomX = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+      const randomY = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * (parameters.randomness * 0.55) * radius;
+      const randomZ = Math.pow(Math.random(), parameters.randomnessPower) * (Math.random() < 0.5 ? 1 : -1) * parameters.randomness * radius;
+
+      positions[i3] = Math.cos(branchAngle + spinAngle) * radius + randomX;
+      positions[i3 + 1] = randomY * Math.exp(-radius * 0.08);
+      positions[i3 + 2] = Math.sin(branchAngle + spinAngle) * radius + randomZ;
+
+      const ratio = radius / parameters.radius;
+      const mixedColor = new THREE.Color();
+      if (ratio < 0.45) {
+        mixedColor.lerpColors(colorInside, colorMid, ratio / 0.45);
+      } else {
+        mixedColor.lerpColors(colorMid, colorOutside, (ratio - 0.45) / 0.55);
+      }
+
+      colors[i3] = mixedColor.r;
+      colors[i3 + 1] = mixedColor.g;
+      colors[i3 + 2] = mixedColor.b;
+    }
+
+    geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+    const material = new THREE.PointsMaterial({
+      size: parameters.size,
+      sizeAttenuation: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexColors: true,
+      map: starTexture,
+      transparent: true,
+      opacity: 0.92
+    });
+
+    const galaxy = new THREE.Points(geometry, material);
+    scene.add(galaxy);
+
+    // نجوم الخلفية العميقة
+    const bgGeo = new THREE.BufferGeometry();
+    const bgCount = 2500;
+    const bgPos = new Float32Array(bgCount * 3);
+    for (let i = 0; i < bgCount * 3; i++) {
+      bgPos[i] = (Math.random() - 0.5) * 140;
+    }
+    bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+    const bgMat = new THREE.PointsMaterial({
+      size: 0.22,
+      color: 0xcbd5e1,
+      map: starTexture,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const bgStars = new THREE.Points(bgGeo, bgMat);
+    scene.add(bgStars);
+
+    // قلب المجرة التفاعلي
+    const coreGroup = new THREE.Group();
+    scene.add(coreGroup);
+
+    const coreSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.68, 32, 32),
+      new THREE.MeshBasicMaterial({ color: 0xfffbeb })
+    );
+    coreGroup.add(coreSphere);
+
+    const haloSprite = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: starTexture,
+        color: 0xfde68a,
+        transparent: true,
+        opacity: 0.9,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    haloSprite.scale.set(5.2, 5.2, 1);
+    coreGroup.add(haloSprite);
+
+    // منطقة نقر أوسع لسهولة اللمس على الجوال
+    const hitSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(1.75, 16, 16),
+      new THREE.MeshBasicMaterial({ visible: false })
+    );
+    coreGroup.add(hitSphere);
+
+    // صوت كوني لطيف عند الفتح
+    function playChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        [440, 554.37, 659.25, 880].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.09);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.05, ctx.currentTime + i * 0.09 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.09 + 1.8);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.09);
+          osc.stop(ctx.currentTime + i * 0.09 + 1.9);
+        });
+      } catch (e) {}
+    }
+
+    // التفاعل والبطاقة
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const hintBtn = document.getElementById('hintBtn');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const editMessageBtn = document.getElementById('editMessageBtn');
+    const messageBody = document.getElementById('messageBody');
+
+    let isCoreHovered = false;
+    let targetCamDist = 19;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    function openCard() {
+      playChime();
+      targetCamDist = 10.5;
+      modalBackdrop.classList.add('active');
+      hintBtn.style.opacity = '0';
+      hintBtn.style.pointerEvents = 'none';
+    }
+
+    function closeCard() {
+      modalBackdrop.classList.remove('active');
+      targetCamDist = 19;
+      hintBtn.style.opacity = '1';
+      hintBtn.style.pointerEvents = 'auto';
+    }
+
+    hintBtn.addEventListener('click', openCard);
+    closeModalBtn.addEventListener('click', closeCard);
+
+    editMessageBtn.addEventListener('click', () => {
+      const isEditing = messageBody.getAttribute('contenteditable') === 'true';
+      messageBody.setAttribute('contenteditable', String(!isEditing));
+      editMessageBtn.textContent = isEditing ? 'تعديل الرسالة' : 'حفظ النص';
+      if (!isEditing) messageBody.focus();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(hitSphere);
+      isCoreHovered = hits.length > 0;
+      document.body.style.cursor = isCoreHovered ? 'pointer' : 'grab';
+    });
+
+    window.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    window.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return;
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObject(hitSphere);
+      if (hits.length > 0) {
+        openCard();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      composer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
+
+      galaxy.rotation.y = elapsed * 0.08;
+      bgStars.rotation.y = -elapsed * 0.015;
+
+      const pulse = 1 + Math.sin(elapsed * 3) * 0.08 + (isCoreHovered ? 0.22 : 0);
+      coreSphere.scale.setScalar(pulse);
+      haloSprite.scale.setScalar(5.2 * pulse);
+
+      // انتقال ناعم للكاميرا عند فتح/إغلاق البطاقة
+      const currentDist = camera.position.length();
+      if (Math.abs(currentDist - targetCamDist) > 0.05) {
+        const nextDist = THREE.MathUtils.lerp(currentDist, targetCamDist, 0.05);
+        camera.position.setLength(nextDist);
+      }
+
+      controls.update();
+      composer.render();
+    }
+
+    animate();
+  </script>
+</body>
+</html>
