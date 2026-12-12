@@ -650,42 +650,52 @@
         rebuildGlyphContours() {
           const isMobile = window.innerWidth < 640;
           this.logicalW = Math.min(window.innerWidth - 20, 820);
-          this.logicalH = isMobile ? this.cfg.heightMobile : this.cfg.heightDesktop;
           this.fontSize = isMobile ? this.cfg.fontSizeMobile : this.cfg.fontSizeDesktop;
+          this.maskCtx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
 
-          // تصغير حجم الخط تلقائياً إذا كان السطر عريضاً على الشاشة
-          this.maskCtx.font = `700 ${this.fontSize}px 'Amiri', 'Readex Pro', serif`;
-          let measured = this.maskCtx.measureText(this.cfg.text).width;
-          while (measured > this.logicalW - 44 && this.fontSize > 15) {
-            this.fontSize -= 1;
-            this.maskCtx.font = `700 ${this.fontSize}px 'Amiri', 'Readex Pro', serif`;
-            measured = this.maskCtx.measureText(this.cfg.text).width;
+          // تقسيم النص إلى أسطر متوازنة بدلاً من ضغط العبارة الطويلة في سطر واحد
+          const words = this.cfg.text.split(/\\s+/);
+          this.textLines = [];
+          let currentLine = '';
+          const maxTextWidth = this.logicalW - 44;
+          for (const word of words) {
+            const candidate = currentLine ? currentLine + ' ' + word : word;
+            if (currentLine && this.maskCtx.measureText(candidate).width > maxTextWidth) {
+              this.textLines.push(currentLine);
+              currentLine = word;
+            } else {
+              currentLine = candidate;
+            }
           }
+          if (currentLine) this.textLines.push(currentLine);
+
+          const lineHeight = this.fontSize * 1.28;
+          const baseHeight = isMobile ? this.cfg.heightMobile : this.cfg.heightDesktop;
+          this.logicalH = Math.max(baseHeight, Math.ceil(this.textLines.length * lineHeight + 22));
 
           this.canvas.style.width = `${this.logicalW}px`;
           this.canvas.style.height = `${this.logicalH}px`;
           this.canvas.width = Math.floor(this.logicalW * this.dpr);
           this.canvas.height = Math.floor(this.logicalH * this.dpr);
-
           this.maskCanvas.width = this.logicalW;
           this.maskCanvas.height = this.logicalH;
 
-          // رسم النص المرجعي لاستخراج حدود الحروف وأطرافها
           this.maskCtx.clearRect(0, 0, this.logicalW, this.logicalH);
-          this.maskCtx.font = `700 ${this.fontSize}px 'Amiri', 'Readex Pro', serif`;
+          this.maskCtx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
           this.maskCtx.textAlign = 'center';
           this.maskCtx.textBaseline = 'middle';
           this.maskCtx.direction = 'rtl';
           this.maskCtx.fillStyle = '#000000';
-          this.maskCtx.fillText(this.cfg.text, this.logicalW / 2, this.logicalH * 0.58);
+          const firstY = (this.logicalH - (this.textLines.length - 1) * lineHeight) / 2;
+          this.textLines.forEach((line, index) => {
+            this.maskCtx.fillText(line, this.logicalW / 2, firstY + index * lineHeight);
+          });
 
           const imgData = this.maskCtx.getImageData(0, 0, this.logicalW, this.logicalH).data;
           this.flameTufts = [];
-
-          const step = isMobile ? 3 : 4;
+          const step = isMobile ? 5 : 6;
           const s = this.cfg.flameScale;
 
-          // استخراج نقاط حواف الحروف لبناء ألسنة اللهب المنحوتة الخارجة من الحرف
           for (let y = 3; y < this.logicalH - 3; y += step) {
             for (let x = 3; x < this.logicalW - 3; x += step) {
               const idx = (y * this.logicalW + x) * 4 + 3;
@@ -694,13 +704,11 @@
                 const leftAlpha = imgData[(y * this.logicalW + (x - 2)) * 4 + 3];
                 const rightAlpha = imgData[(y * this.logicalW + (x + 2)) * 4 + 3];
                 const botAlpha = imgData[((y + 2) * this.logicalW + x) * 4 + 3];
-
                 const isTopEdge = topAlpha < 90;
                 const isSideEdge = leftAlpha < 90 || rightAlpha < 90;
                 const isBotEdge = botAlpha < 90;
 
                 if (isTopEdge || isSideEdge || isBotEdge) {
-                  // زاوية انحناء لسان اللهب (تتجه للأعلى وتنحني برشاقة مثل الحروف النارية في الصورة)
                   let baseAngle = -Math.PI / 2;
                   if (isTopEdge) {
                     baseAngle = -Math.PI / 2 + (Math.random() - 0.5) * 0.55;
@@ -711,19 +719,12 @@
                   } else {
                     baseAngle = Math.PI * 0.5 + (Math.random() - 0.5) * 0.5;
                   }
-
                   const length = isTopEdge
-                    ? (11 + Math.random() * 14) * s
-                    : (isSideEdge ? (8 + Math.random() * 10) * s : (4 + Math.random() * 5) * s);
-
-                  const baseRadius = (isTopEdge ? 3.8 : 3.2) * s;
-
+                    ? (8 + Math.random() * 10) * s
+                    : (isSideEdge ? (6 + Math.random() * 7) * s : (3 + Math.random() * 4) * s);
+                  const baseRadius = (isTopEdge ? 3.0 : 2.6) * s;
                   this.flameTufts.push({
-                    x,
-                    y,
-                    baseAngle,
-                    length,
-                    baseRadius,
+                    x, y, baseAngle, length, baseRadius,
                     curveDir: (Math.random() < 0.5 ? 1 : -1) * (0.35 + Math.random() * 0.45),
                     phase: Math.random() * Math.PI * 2,
                     speed: 2.6 + Math.random() * 2.2
@@ -763,7 +764,7 @@
           ctx.scale(this.dpr, this.dpr);
           ctx.clearRect(0, 0, this.logicalW, this.logicalH);
 
-          ctx.font = `700 ${this.fontSize}px 'Amiri', 'Readex Pro', serif`;
+          ctx.font = `700 ${this.fontSize}px 'IBM Plex Sans Arabic', sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.direction = 'rtl';
@@ -771,107 +772,84 @@
           ctx.lineCap = 'round';
 
           const centerX = this.logicalW / 2;
-          const centerY = this.logicalH * 0.58;
+          const lineHeight = this.fontSize * 1.28;
+          const firstY = (this.logicalH - (this.textLines.length - 1) * lineHeight) / 2;
           const s = this.cfg.flameScale;
 
-          // 1. الطبقة الخارجية: ألسنة اللهب الحمراء القرمزية الحادة الخارجة من حواف الحروف
+          // ألسنة حمراء قصيرة وواضحة تحيط بالحروف من دون طمس تفاصيلها
           for (let i = 0; i < this.flameTufts.length; i++) {
             const t = this.flameTufts[i];
             let sway = Math.sin(elapsed * t.speed + t.phase) * 0.18;
             let lenBoost = 1.0 + Math.sin(elapsed * (t.speed * 1.3) + t.phase) * 0.14;
             let curve = Math.sin(elapsed * 2.4 + t.phase) * 3.2 * t.curveDir;
-
-            // تفاعل حي مع المؤشر أو اللمس (انحناء ألسنة اللهب واشتدادها)
             if (this.pointer.active) {
               const dx = t.x - this.pointer.x;
               const dy = t.y - this.pointer.y;
               const dist = Math.hypot(dx, dy);
               if (dist < 85) {
                 const force = Math.pow(1 - dist / 85, 1.6);
-                lenBoost += force * 0.72;
-                sway += (dx / 85) * force * 0.55;
-                curve += (dx > 0 ? 1 : -1) * force * 7.5;
+                lenBoost += force * 0.55;
+                sway += (dx / 85) * force * 0.4;
+                curve += (dx > 0 ? 1 : -1) * force * 5.5;
               }
             }
-
-            this.drawCurvedFlameTongue(
-              ctx,
-              t.x,
-              t.y,
-              t.baseAngle + sway,
-              t.length * lenBoost,
-              t.baseRadius * 1.25,
-              curve,
-              '#dc2626' // أحمر ناري قرمزي واضح وحاد تماماً كالنموذج
-            );
+            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
+              t.length * lenBoost, t.baseRadius * 0.95, curve, '#dc2626');
           }
 
-          // إطار خارجي أحمر متصل يوحّد الحرف مع ألسنة اللهب
           ctx.strokeStyle = '#dc2626';
-          ctx.lineWidth = 6.2 * s;
-          ctx.strokeText(this.cfg.text, centerX, centerY);
+          ctx.lineWidth = 3.8 * s;
+          this.textLines.forEach((line, index) => {
+            ctx.strokeText(line, centerX, firstY + index * lineHeight);
+          });
 
-          // 2. الطبقة الوسطى: ألسنة اللهب البرتقالية المتوهجة داخل الألسنة الحمراء
+          // الطبقة البرتقالية تحتفظ بالتدرج الناري مع تخفيف سماكتها
           for (let i = 0; i < this.flameTufts.length; i++) {
             const t = this.flameTufts[i];
             let sway = Math.sin(elapsed * t.speed + t.phase) * 0.16;
             let lenBoost = 1.0 + Math.sin(elapsed * (t.speed * 1.3) + t.phase) * 0.12;
             let curve = Math.sin(elapsed * 2.4 + t.phase) * 2.4 * t.curveDir;
-
             if (this.pointer.active) {
               const dx = t.x - this.pointer.x;
               const dy = t.y - this.pointer.y;
               const dist = Math.hypot(dx, dy);
               if (dist < 85) {
                 const force = Math.pow(1 - dist / 85, 1.6);
-                lenBoost += force * 0.62;
-                sway += (dx / 85) * force * 0.48;
-                curve += (dx > 0 ? 1 : -1) * force * 5.8;
+                lenBoost += force * 0.45;
+                sway += (dx / 85) * force * 0.35;
+                curve += (dx > 0 ? 1 : -1) * force * 4.5;
               }
             }
-
-            this.drawCurvedFlameTongue(
-              ctx,
-              t.x,
-              t.y,
-              t.baseAngle + sway,
-              t.length * 0.72 * lenBoost,
-              t.baseRadius * 0.85,
-              curve,
-              '#f97316' // برتقالي ناري مشرق
-            );
+            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
+              t.length * 0.62 * lenBoost, t.baseRadius * 0.72, curve, '#f97316');
           }
 
           ctx.strokeStyle = '#f97316';
-          ctx.lineWidth = 3.2 * s;
-          ctx.strokeText(this.cfg.text, centerX, centerY);
+          ctx.lineWidth = 1.9 * s;
+          this.textLines.forEach((line, index) => {
+            ctx.strokeText(line, centerX, firstY + index * lineHeight);
+          });
 
-          // 3. قلب الحرف: تدرج ذهبي أصفر ساطع يتوهج بالحيوية
-          const coreGrad = ctx.createLinearGradient(0, centerY - this.fontSize * 0.55, 0, centerY + this.fontSize * 0.55);
+          // قلب الحروف بتدرج ذهبي واضح: أصفر مضيء إلى برتقالي عميق
+          const coreGrad = ctx.createLinearGradient(0, 0, 0, this.logicalH);
           coreGrad.addColorStop(0, '#fef08a');
           coreGrad.addColorStop(0.45, '#facc15');
           coreGrad.addColorStop(0.85, '#fb923c');
           coreGrad.addColorStop(1, '#ea580c');
           ctx.fillStyle = coreGrad;
-          ctx.fillText(this.cfg.text, centerX, centerY);
+          this.textLines.forEach((line, index) => {
+            ctx.fillText(line, centerX, firstY + index * lineHeight);
+          });
 
-          // عروق لهب صفراء ساطعة تصعد داخل ألسنة اللهب
+          // عروق ذهبية دقيقة داخل اللهب
           for (let i = 0; i < this.flameTufts.length; i += 2) {
             const t = this.flameTufts[i];
             const sway = Math.sin(elapsed * t.speed + t.phase) * 0.14;
-            this.drawCurvedFlameTongue(
-              ctx,
-              t.x,
-              t.y,
-              t.baseAngle + sway,
-              t.length * 0.42,
-              t.baseRadius * 0.45,
-              0,
-              '#fef08a'
-            );
+            this.drawCurvedFlameTongue(ctx, t.x, t.y, t.baseAngle + sway,
+              t.length * 0.34, t.baseRadius * 0.34, 0, '#fef08a');
           }
 
-          // 4. الشرارات النارية المتطايرة عند التفاعل
+          // الشرارات النارية المتطايرة عند التفاعل
           for (let i = this.sparks.length - 1; i >= 0; i--) {
             const sp = this.sparks[i];
             sp.x += sp.vx;
@@ -883,10 +861,11 @@
             }
             ctx.beginPath();
             ctx.arc(sp.x, sp.y, sp.size * sp.life, 0, Math.PI * 2);
-            ctx.fillStyle = sp.life > 0.5 ? `rgba(250, 204, 21, ${sp.life})` : `rgba(220, 38, 38, ${sp.life})`;
+            ctx.fillStyle = sp.life > 0.5
+              ? `rgba(250, 204, 21, ${sp.life})`
+              : `rgba(220, 38, 38, ${sp.life})`;
             ctx.fill();
           }
-
           ctx.restore();
         }
       }
