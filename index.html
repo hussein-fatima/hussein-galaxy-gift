@@ -1176,7 +1176,7 @@
               gl_Position = projectionMatrix * mvPosition;
 
               float sizeScale = aRandom.x * (1.15 + uBurnIntensity * 0.45 + uBlastProgress * 0.95);
-              gl_PointSize = clamp((sizeScale * 195.0 * uPixelRatio) / max(-mvPosition.z, 1.0), 2.5, 28.0);
+              gl_PointSize = clamp((sizeScale * 195.0 * uPixelRatio) / max(-mvPosition.z, 1.0), 2.5, 22.0);
 
               vColor = finalColor;
               vPhase = aRandom.y + uTime * 2.2;
@@ -1190,6 +1190,10 @@
 
             void main() {
               vec2 uv = gl_PointCoord - 0.5;
+              // حجب الأطراف الخارجية للمربع تماماً لتجنب ظهور أي حواف مربعة
+              float edgeMask = 1.0 - smoothstep(0.36, 0.5, length(uv));
+              if (edgeMask <= 0.001) discard;
+
               float brightness = 0.0;
 
               vec2 offsets[13];
@@ -1212,11 +1216,12 @@
                 vec2 p = uv - offsets[i] * (0.86 + 0.14 * sin(vPhase + fi * 1.3));
                 float d = length(p);
                 float twinkle = 0.72 + 0.28 * sin(vPhase * 1.5 + fi * 2.1);
-                float radius = i == 0 ? 0.165 : (i < 7 ? 0.125 : 0.095);
+                float radius = i == 0 ? 0.14 : (i < 7 ? 0.105 : 0.08);
                 float weight = i == 0 ? 1.35 : (i < 7 ? 0.88 : 0.65);
                 brightness += smoothstep(radius, 0.0, d) * twinkle * weight;
               }
 
+              brightness *= edgeMask;
               if (brightness < 0.03) discard;
               gl_FragColor = vec4(vColor * brightness * 1.65, clamp(brightness * vAlpha, 0.0, 1.0));
             }
@@ -1226,35 +1231,50 @@
         const galaxyPoints = new THREE.Points(galaxyGeo, galaxyShaderMat);
         galaxyGroup.add(galaxyPoints);
 
-        // نجوم خلفية فضائية كثيفة واضحة محيطة بالمجرة في كل الاتجاهات
-        const bgStarsCount = 26000;
-        const bgPos = new Float32Array(bgStarsCount * 3);
-        const bgCol = new Float32Array(bgStarsCount * 3);
+        // خطوط نجوم فضائية ناعمة محيطة بالمجرة بدلاً من النقاط التي تظهر كمربعات عند الاقتراب
+        const bgStarsCount = 6500;
+        const bgPos = new Float32Array(bgStarsCount * 2 * 3);
+        const bgCol = new Float32Array(bgStarsCount * 2 * 3);
         for (let i = 0; i < bgStarsCount; i++) {
           const theta = Math.random() * Math.PI * 2;
           const phi = Math.acos(2 * Math.random() - 1);
-          const r = 230 + Math.random() * 880;
-          bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
-          bgPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
-          bgPos[i * 3 + 2] = r * Math.cos(phi);
+          const r = 240 + Math.random() * 860;
+          const x = r * Math.sin(phi) * Math.cos(theta);
+          const y = r * Math.sin(phi) * Math.sin(theta);
+          const z = r * Math.cos(phi);
+          const streak = 1.4 + Math.random() * 2.8;
+
+          const idx = i * 6;
+          bgPos[idx] = x;
+          bgPos[idx + 1] = y;
+          bgPos[idx + 2] = z;
+          bgPos[idx + 3] = x * (1 + streak * 0.002);
+          bgPos[idx + 4] = y * (1 + streak * 0.002);
+          bgPos[idx + 5] = z * (1 + streak * 0.002);
 
           const tint = Math.random();
-          bgCol[i * 3] = tint > 0.45 ? 1.0 : 0.9;
-          bgCol[i * 3 + 1] = tint > 0.65 ? 0.95 : 0.86;
-          bgCol[i * 3 + 2] = 1.0;
+          const cr = tint > 0.45 ? 1.0 : 0.9;
+          const cg = tint > 0.65 ? 0.95 : 0.86;
+          const cb = 1.0;
+
+          bgCol[idx] = cr;
+          bgCol[idx + 1] = cg;
+          bgCol[idx + 2] = cb;
+          bgCol[idx + 3] = cr * 0.65;
+          bgCol[idx + 4] = cg * 0.65;
+          bgCol[idx + 5] = cb * 0.75;
         }
         const bgGeo = new THREE.BufferGeometry();
         bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
         bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
-        const bgMat = new THREE.PointsMaterial({
+        const bgMat = new THREE.LineBasicMaterial({
           vertexColors: true,
-          size: 1.45,
           transparent: true,
-          opacity: 0.9,
+          opacity: 0.78,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
-        const bgPoints = new THREE.Points(bgGeo, bgMat);
+        const bgPoints = new THREE.LineSegments(bgGeo, bgMat);
         galaxyGroup.add(bgPoints);
 
         // قلب مجرة دائري متوهج بقوة نارية عظيمة (بدون أي حلقات أو أقراص صلبة تسبب ظلالاً داكنة)
@@ -1843,6 +1863,15 @@
               const flareFlicker = 1.0 + Math.sin(detonationElapsed * 36.0) * 0.16 * p2 + Math.cos(detonationElapsed * 55.0) * 0.11 * p2;
               galaxyUniforms.uWave1Strength.value = Math.max(0.0, (1.0 - p2 * 2.2) * 0.5);
               galaxyUniforms.uBurnIntensity.value = 1.15 + Math.pow(p2, 1.1) * 1.45;
+
+              const burnScale = (48.0 + Math.pow(p2, 1.2) * 38.0) * flareFlicker;
+              if (coreDiscMesh) {
+                const discBurn = (3.8 + p2 * 7.2) * flareFlicker;
+                coreDiscMesh.scale.set(discBurn, discBurn, 1);
+                coreDiscMesh.material.color.setHex(p2 > 0.55 ? 0xffffff : 0xfef08a);
+              }
+              coreGlow1.scale.set(burnScale, burnScale, 1);
+              coreGlow1.material.color.setHex(p2 > 0.65 ? 0xffffff : 0xfef9c3);
 
               coreCorona.scale.set(burnScale * 1.95, burnScale * 1.95, 1);
               coreCorona.material.color.setHex(p2 > 0.35 ? 0xf97316 : 0xfacc15);
