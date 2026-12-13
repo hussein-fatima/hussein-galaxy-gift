@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
   <title>هدية خاصة من حسين إلى حسين</title>
-  <meta name="claude:search" content="تجربة تفاعلية ثلاثية الأبعاد على شكل هدية: إشارة كونية، قفزة بسرعة الضوء نحو مجرة حلزونية بنفسجية، ثم لمس قلب المجرة لتفجيرها وظهور رسالة شكر. تشبه مشاهد الفضاء السينمائية وتعمل باللمس والفأرة والصوت." />
 
-  <!-- خط القاهرة العربي الأصيل للأناقة والوضوح التام -->
+  <!-- خط القاهرة العربي الأصيل للرسم البكسلي والوضوح التام -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800;900&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet" />
 
-  <!-- مكتبة Three.js لرسم الكون والمجرة ثلاثية الأبعاد -->
+  <!-- مكتبة Three.js لرسم الصحراء والكون والمجرة ثلاثية الأبعاد -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
+    :root {
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
@@ -28,7 +31,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #02040a;
+      background-color: #05040c;
       font-family: 'Cairo', sans-serif;
       color: #f8fafc;
       touch-action: none;
@@ -69,30 +72,798 @@
     /* الشارة العلوية: هدية خاصة من حسين إلى حسين */
     #top-gift-badge {
       position: fixed;
-      top: max(18px, env(safe-area-inset-top));
+      top: max(16px, env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%);
       z-index: 40;
-      padding: 8px 22px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      font-size: clamp(0.85rem, 2.2vw, 1rem);
-      font-weight: 700;
-      color: #e2e8f0;
+      padding: 7px 20px;
+      border-radius: 6px;
+      background: rgba(16, 11, 28, 0.76);
+      border: 2px solid rgba(253, 186, 116, 0.38);
+      box-shadow:
+        0 8px 28px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      font-size: clamp(0.84rem, 2.2vw, 0.98rem);
+      font-weight: 800;
+      color: #fef3c7;
       letter-spacing: 0.3px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
       white-space: nowrap;
-      pointer-events: none;
-      transition: opacity 0.8s ease, transform 0.8s ease;
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.3s steps(4);
+      animation: badgeIn 1s steps(8) 0.15s both;
+    }
+
+    #top-gift-badge:hover {
+      transform: translateX(-50%) translateY(-2px);
+      border-color: rgba(253, 224, 71, 0.75);
     }
 
     #top-gift-badge span {
-      color: #c084fc;
-      font-weight: 800;
+      color: #f0abfc;
+      font-weight: 900;
     }
+
+    @keyframes badgeIn {
+      from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+      to { opacity: 1; transform: translateX(-50%) translateY(0); }
+    }
+
+    /* ستارة الدخول وطبقات الغلاف الجوي والخط البكسلي */
+    #curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 54;
+      background: #05040c;
+      opacity: 1;
+      pointer-events: none;
+      transition: opacity 1.8s ease;
+    }
+
+    #strata {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 53;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.9s ease;
+      background: #000;
+    }
+
+    #cine {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      pointer-events: none;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    #cine-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: max(11vh, 70px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      transition: opacity 1.2s steps(8);
+    }
+
+    #cine-top.out {
+      opacity: 0;
+    }
+
+    .pxc {
+      display: block;
+      margin: 4px auto;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: pixelated;
+      filter:
+        drop-shadow(0 2px 6px rgba(0, 0, 0, 0.9))
+        drop-shadow(0 0 12px rgba(255, 175, 95, 0.85))
+        drop-shadow(0 0 26px rgba(255, 95, 60, 0.5));
+    }
+
+    .pxc.rv {
+      animation: pxRev 1.4s steps(18) both;
+    }
+
+    @keyframes pxRev {
+      from { clip-path: inset(0 0 0 100%); }
+      to { clip-path: inset(0); }
+    }
+
+    #px-year {
+      display: flex;
+      direction: ltr;
+      gap: 6px;
+    }
+
+    /* صندوق الحوار البكسلي التفاعلي - شفاف تماماً بدون خلفية أو إطار */
+    #cine-bubble {
+      position: absolute;
+      left: 50%;
+      width: min(94vw, 680px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 6px 10px;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 10px);
+      transition: opacity 0.45s steps(6), transform 0.55s steps(6);
+      bottom: max(28px, calc(env(safe-area-inset-bottom) + 20px));
+    }
+
+    #cine-bubble.in {
+      opacity: 1;
+      pointer-events: none;
+      transform: translate(-50%, 0);
+    }
+
+    #cine-bubble.follow {
+      bottom: auto;
+    }
+
+    #cine-arrow {
+      width: 34px;
+      height: 34px;
+      fill: #f0abfc;
+      filter: drop-shadow(0 2px 0 rgba(35, 10, 55, 0.95)) drop-shadow(0 0 12px #e879f9);
+      animation: bob 0.9s steps(4) infinite;
+      display: none;
+    }
+
+    #cine-bubble.follow #cine-arrow {
+      display: block;
+    }
+
+    @keyframes bob {
+      50% { translate: 0 -7px; }
+    }
+
+    #px-msg {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent !important;
+      border: none !important;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .cosmic-btn {
+      position: relative;
+      overflow: hidden;
+      min-height: 50px;
+      padding: 10px 26px;
+      border-radius: 6px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.04rem;
+      font-weight: 900;
+      cursor: pointer;
+      border: 2px solid rgba(253, 224, 71, 0.72);
+      background: linear-gradient(180deg, rgba(147, 51, 234, 0.92) 0%, rgba(76, 29, 149, 0.96) 100%);
+      color: #fef9c3;
+      box-shadow:
+        0 5px 0 #2e1065,
+        0 12px 28px rgba(168, 85, 247, 0.55),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+      transition: transform 0.15s steps(2), box-shadow 0.15s steps(2), border-color 0.2s ease;
+      touch-action: manipulation;
+    }
+
+    .cosmic-btn:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: #fef08a;
+      box-shadow:
+        0 7px 0 #2e1065,
+        0 16px 36px rgba(232, 121, 249, 0.75),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.26);
+    }
+
+    .cosmic-btn:active {
+      transform: translateY(3px) scale(0.98);
+      box-shadow:
+        0 2px 0 #2e1065,
+        0 6px 14px rgba(147, 51, 234, 0.45);
+    }
+
+    #cine-btn {
+      pointer-events: auto;
+      display: none;
+      margin-top: 2px;
+    }
+
+    #cine-btn .pxc {
+      margin: 0 auto;
+    }
+
+    #cine-bubble.btn #cine-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dg {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dg canvas {
+      display: block;
+      image-rendering: -moz-crisp-edges;
+      image-rendering: pixelated;
+      filter:
+        drop-shadow(0 2px 0 rgba(45, 16, 12, 0.95))
+        drop-shadow(0 0 12px rgba(255, 205, 115, 0.9));
+      transition: transform 0.85s steps(7), opacity 0.85s steps(7);
+    }
+
+    .dg canvas + canvas {
+      position: absolute;
+      inset: 0;
+      transform: translateY(110%);
+      opacity: 0;
+    }
+
+    .dg.flip canvas:first-child {
+      transform: translateY(-110%);
+      opacity: 0;
+    }
+
+    .dg.flip canvas + canvas {
+      transform: none;
+      opacity: 1;
+    }
+
+    #cine-layer {
+      position: absolute;
+      top: max(70px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 6px 20px;
+      border-radius: 4px;
+      background: rgba(12, 10, 26, 0.72);
+      border: 2px solid rgba(253, 186, 116, 0.4);
+      text-align: center;
+      color: #ffe9c0;
+      font-weight: 800;
+      font-size: clamp(0.95rem, 4vw, 1.25rem);
+      text-shadow: 0 2px 0 #1e1035, 0 0 14px rgba(255, 150, 60, 0.8);
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      white-space: nowrap;
+    }
+
+    #cine-layer.on {
+      opacity: 1;
+    }
+
+    /* مؤشر السفر بسرعة الضوء */
+    #warp-hud {
+      position: fixed;
+      bottom: max(36px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      width: min(86vw, 370px);
+      padding: 12px 18px;
+      border-radius: 6px;
+      background: rgba(12, 10, 26, 0.78);
+      border: 2px solid rgba(216, 180, 254, 0.38);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    #warp-hud.visible {
+      opacity: 1;
+    }
+
+    .warp-label {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: #f3e8ff;
+      margin-bottom: 9px;
+      text-shadow: 0 0 14px rgba(216, 180, 254, 0.65);
+    }
+
+    .warp-bar-bg {
+      width: 100%;
+      height: 8px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      overflow: hidden;
+    }
+
+    #warp-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #c084fc, #fde68a, #ffffff);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
+      transition: none;
+    }
+
+    .warp-meta {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* تلميح التفاعل المباشر مع قلب المجرة */
+    #galaxy-hint-box {
+      position: fixed;
+      bottom: max(28px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      z-index: 45;
+      width: min(92vw, 450px);
+      padding: 13px 20px;
+      border-radius: 6px;
+      background: rgba(15, 12, 34, 0.82);
+      border: 2px solid rgba(216, 180, 254, 0.45);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.7), 0 0 26px rgba(168, 85, 247, 0.25);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, transform 0.5s steps(6);
+    }
+
+    body:not(.armed) #galaxy-hint-box {
+      display: none !important;
+    }
+
+    #galaxy-hint-box.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #galaxy-hint-text {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #fef3c7;
+      margin-bottom: 4px;
+    }
+
+    #galaxy-sub-text {
+      font-size: 0.82rem;
+      color: #e9d5ff;
+    }
+
+    /* طبقة الوميض الأبيض */
+    #flash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* حلقات موجة الصدمة عند الانفجار */
+    .shock-ring {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      width: 40vmin;
+      height: 40vmin;
+      margin: -20vmin 0 0 -20vmin;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 235, 190, 0.95);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 51;
+      box-shadow: 0 0 60px rgba(255, 160, 50, 0.9), inset 0 0 60px rgba(255, 120, 30, 0.6);
+      transform: scale(0.05);
+    }
+
+    .shock-ring.r2 {
+      animation-delay: 0.35s;
+      border-color: rgba(255, 150, 60, 0.9);
+    }
+
+    .shock-ring.go {
+      animation: shockOut 2.4s cubic-bezier(0.12, 0.7, 0.2, 1) both;
+    }
+
+    @keyframes shockOut {
+      0% { opacity: 1; transform: scale(0.05); border-width: 8px; }
+      100% { opacity: 0; transform: scale(10); border-width: 1px; }
+    }
+
+    /* حلقة اللمس */
+    .tap-ring {
+      position: fixed;
+      width: 12px;
+      height: 12px;
+      margin: -6px 0 0 -6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(253, 230, 138, 0.95);
+      box-shadow: 0 0 14px rgba(253, 230, 138, 0.6);
+      pointer-events: none;
+      z-index: 48;
+      animation: ring 0.85s var(--ease-out) forwards;
+    }
+
+    @keyframes ring {
+      to { transform: scale(8); opacity: 0; }
+    }
+
+    /* زر الصوت */
+    #sound-toggle {
+      position: fixed;
+      z-index: 46;
+      top: max(14px, env(safe-area-inset-top));
+      left: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      background: rgba(16, 11, 28, 0.78);
+      border: 2px solid rgba(253, 186, 116, 0.35);
+      color: #fef3c7;
+      transition: transform 0.2s steps(2), background 0.2s ease;
+    }
+
+    #sound-toggle:hover {
+      background: rgba(45, 25, 75, 0.88);
+      transform: scale(1.05);
+    }
+
+    #sound-toggle svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    #sound-toggle .slash {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #sound-toggle.muted .slash {
+      opacity: 1;
+    }
+
+    #sound-toggle.muted .waves {
+      opacity: 0.25;
+    }
+
+    button:focus-visible {
+      outline: 2px solid #f0abfc;
+      outline-offset: 3px;
+    }
+
+    /* ===== شاشة الرسالة النهائية النارية / النورانية ===== */
+    #final-message-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      perspective: 1400px;
+      touch-action: none;
+      background: radial-gradient(circle at 50% 46%, #fff3c4 0%, #ffc547 11%, #ff8a1f 28%, #e0420d 48%, #6e130a 72%, #1d0505 100%);
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 1.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #final-message-screen::before {
+      content: '';
+      position: absolute;
+      width: min(125vmax, 1150px);
+      height: min(125vmax, 1150px);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 250, 225, 1) 0%, rgba(255, 196, 80, 0.65) 24%, rgba(255, 96, 24, 0.3) 50%, rgba(255, 60, 10, 0) 80%);
+      transform: scale(0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 2.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.6s ease;
+    }
+
+    #final-message-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 50% 105%, rgba(255, 110, 10, 0.7), rgba(255, 60, 10, 0.25) 45%, transparent 70%);
+      animation: fireBreath 2.6s ease-in-out infinite;
+    }
+
+    #final-message-screen.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    #final-message-screen.visible::before {
+      transform: scale(1.08);
+      opacity: 1;
+      animation: coreRadiancePulse 5.5s ease-in-out 2.1s infinite;
+    }
+
+    @keyframes coreRadiancePulse {
+      0%, 100% { transform: scale(1.04); opacity: 0.92; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    @keyframes fireBreath {
+      0%, 100% { opacity: 0.55; transform: scaleY(0.94); }
+      50% { opacity: 1; transform: scaleY(1.06); }
+    }
+
+    #final-fx {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .final-rays {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 170vmax;
+      height: 170vmax;
+      margin: -85vmax 0 0 -85vmax;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform;
+      background: repeating-conic-gradient(from 0deg, rgba(255, 214, 110, 0.26) 0deg 5deg, rgba(255, 120, 20, 0) 5deg 16deg);
+      -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+      mask-image: radial-gradient(circle, #000 0%, transparent 38%);
+      transition: opacity 3s ease 0.6s;
+      animation: raySpin 90s linear infinite;
+    }
+
+    #final-message-screen.visible .final-rays {
+      opacity: 1;
+    }
+
+    @keyframes raySpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .final-pglow {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: min(70vmin, 560px);
+      height: min(70vmin, 560px);
+      z-index: 1;
+      pointer-events: none;
+      border-radius: 50%;
+      opacity: 0;
+      will-change: transform;
+      background: radial-gradient(circle, rgba(255, 244, 180, 0.8) 0%, rgba(255, 150, 40, 0.42) 34%, rgba(225, 50, 12, 0.2) 56%, transparent 72%);
+      transition: opacity 1.2s ease;
+    }
+
+    #final-message-screen.visible .final-pglow {
+      opacity: 0.9;
+      transition-delay: 1.2s;
+    }
+
+    @keyframes luminousCardReveal {
+      0% {
+        opacity: 0;
+        clip-path: inset(48% 48% 48% 48% round 6px);
+        transform: translateY(14px) scale(0.76);
+        filter: blur(10px) brightness(2.1);
+        box-shadow: 0 0 130px rgba(255, 255, 255, 0.98), 0 0 180px rgba(255, 160, 40, 0.85), 0 0 220px rgba(255, 60, 10, 0.7);
+      }
+      38% {
+        opacity: 1;
+        clip-path: inset(24% 24% 24% 24% round 18px);
+        filter: blur(4px) brightness(1.45);
+      }
+      72% {
+        opacity: 1;
+        clip-path: inset(4% 4% 4% 4% round 28px);
+        filter: blur(1px) brightness(1.12);
+      }
+      100% {
+        opacity: 1;
+        clip-path: inset(0% 0% 0% 0% round 32px);
+        transform: translateY(0) scale(1);
+        filter: blur(0) brightness(1);
+        box-shadow: 0 24px 80px rgba(0, 0, 0, 0.35), inset 0 0 46px rgba(255, 150, 40, 0.28);
+      }
+    }
+
+    @keyframes textLuminescenceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.94);
+        filter: blur(4px);
+        text-shadow: 0 0 26px #fff, 0 0 44px rgba(251, 146, 60, 0.9), 0 0 60px rgba(255, 60, 10, 0.8);
+      }
+      60% {
+        opacity: 1;
+        filter: blur(1px);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+        text-shadow: 0 0 10px rgba(255, 190, 80, 0.75), 0 0 24px rgba(255, 100, 20, 0.5);
+      }
+    }
+
+    @keyframes wordGlow {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.94);
+        filter: blur(6px);
+        text-shadow: 0 0 26px #fff, 0 0 44px rgba(251, 146, 60, 0.9), 0 0 60px rgba(255, 60, 10, 0.8);
+      }
+      55% {
+        opacity: 1;
+        filter: blur(1px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        filter: blur(0);
+        text-shadow: 0 0 10px rgba(255, 190, 80, 0.75), 0 0 24px rgba(255, 100, 20, 0.5);
+      }
+    }
+
+    @keyframes ember {
+      0%, 100% { text-shadow: 0 0 10px rgba(255, 190, 80, 0.75), 0 0 24px rgba(255, 100, 20, 0.5); }
+      50% { text-shadow: 0 0 16px rgba(255, 226, 130, 0.95), 0 0 38px rgba(255, 120, 30, 0.75), 0 0 62px rgba(220, 40, 10, 0.4); }
+    }
+
+    .final-card {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      width: 100%;
+      text-align: center;
+      padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 40px);
+      border-radius: 32px;
+      background: rgba(26, 6, 3, 0.58);
+      border: 1px solid rgba(255, 196, 100, 0.45);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+      clip-path: inset(48% 48% 48% 48% round 6px);
+      transform: translateY(14px) scale(0.76);
+      filter: blur(10px);
+      will-change: rotate;
+    }
+
+    .final-glare {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 190, 80, 0.26), rgba(255, 100, 20, 0.12) 36%, transparent 62%);
+    }
+
+    #final-message-screen.visible .final-card {
+      animation: luminousCardReveal 2.25s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+
+    #final-message-screen.visible .final-tag,
+    #final-message-screen.visible .final-title,
+    #final-message-screen.visible .final-signature {
+      animation: textLuminescenceIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both, ember 3.4s ease-in-out infinite;
+    }
+
+    #final-message-screen.visible #btn-return-galaxy {
+      animation: textLuminescenceIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: calc(1.55s + var(--wend, 2s));
+    }
+
+    #final-message-screen.visible .final-tag { animation-delay: 0.42s, 1.87s; }
+    #final-message-screen.visible .final-title { animation-delay: 0.62s, 2.07s; }
+    #final-message-screen.visible .final-signature { animation-delay: calc(1.3s + var(--wend, 2s)), calc(2.75s + var(--wend, 2s)); }
+
+    .final-tag {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #ffcf7a;
+      margin-bottom: 10px;
+    }
+
+    .final-title {
+      font-size: clamp(1.5rem, 4.8vw, 2.05rem);
+      font-weight: 900;
+      color: #fff4d8;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .final-body {
+      font-size: clamp(1.05rem, 3.1vw, 1.24rem);
+      font-weight: 600;
+      color: #ffe9bf;
+      line-height: 1.95;
+      margin-bottom: 28px;
+    }
+
+    .final-body .w {
+      display: inline-block;
+      cursor: default;
+      color: #fff1cf;
+      text-shadow: 0 0 10px rgba(255, 190, 80, 0.75), 0 0 24px rgba(255, 100, 20, 0.5);
+      transition: transform 0.45s var(--ease-out), text-shadow 0.45s ease, color 0.45s ease;
+    }
+
+    .final-body .w.hot {
+      filter: brightness(calc(1 + var(--h, 0) * 0.7));
+      transform: translateY(calc(var(--h, 0) * -4px)) scale(calc(1 + var(--h, 0) * 0.1));
+    }
+
+    #final-message-screen.visible .final-body .w {
+      animation: wordGlow 1.3s var(--ease-out) backwards;
+      animation-delay: calc(1.05s + var(--i) * 0.07s);
+    }
+
+    .final-body .w:hover {
+      color: #fff;
+      transform: translateY(-4px) scale(1.1);
+    }
+
+    .final-signature {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: #ffb35c;
+      margin-bottom: 26px;
+    }
+
+    #btn-return-galaxy {
+      padding: 13px 28px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #ffa21f, #e0420d);
+      color: #fff8e6;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(255, 110, 20, 0.5);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    #btn-return-galaxy:active {
+      transform: scale(0.96);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      #top-gift-badge, .tap-ring, .final-rays, #final-message-screen::after, #final-message-screen.visible .final-body .w {
+        animation: none !important;
+      }
+    }
+  
+/* ===== بوابة الدخول ===== */
+
 
     /* بطاقة الدعوة الوسطى على الشاشة الأرضية الليلية */
     #landing-card-wrapper {
@@ -106,6 +877,7 @@
       pointer-events: none;
       transition: opacity 0.7s ease, transform 0.7s ease;
     }
+
 
     #landing-card {
       pointer-events: auto;
@@ -123,6 +895,7 @@
       text-align: center;
     }
 
+
     .signal-pill {
       display: inline-flex;
       align-items: center;
@@ -137,6 +910,7 @@
       margin-bottom: 14px;
     }
 
+
     .signal-dot {
       width: 8px;
       height: 8px;
@@ -146,10 +920,6 @@
       animation: pulseDot 1.6s infinite ease-in-out;
     }
 
-    @keyframes pulseDot {
-      0%, 100% { transform: scale(0.9); opacity: 0.7; }
-      50% { transform: scale(1.35); opacity: 1; }
-    }
 
     #landing-card h1 {
       font-size: clamp(1.45rem, 4.5vw, 1.85rem);
@@ -159,12 +929,14 @@
       line-height: 1.35;
     }
 
+
     #landing-card p {
       font-size: clamp(0.92rem, 2.6vw, 1.03rem);
       color: #cbd5e1;
       line-height: 1.7;
       margin-bottom: 24px;
     }
+
 
     .btn-row {
       display: flex;
@@ -174,23 +946,6 @@
       z-index: 60;
     }
 
-    .cosmic-btn {
-      flex: 1;
-      min-height: 52px;
-      padding: 12px 20px;
-      border-radius: 16px;
-      font-family: 'Cairo', sans-serif;
-      font-size: 1.08rem;
-      font-weight: 800;
-      cursor: pointer;
-      border: none;
-      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
-      touch-action: manipulation;
-    }
-
-    .cosmic-btn:active {
-      transform: scale(0.96);
-    }
 
     #btn-yes {
       background: linear-gradient(135deg, #9333ea 0%, #6366f1 100%);
@@ -198,9 +953,11 @@
       box-shadow: 0 10px 28px rgba(147, 51, 234, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
     }
 
+
     #btn-yes:hover {
       box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);
     }
+
 
     #btn-no {
       background: rgba(30, 41, 59, 0.85);
@@ -208,10 +965,12 @@
       border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
+
     #btn-no:hover {
       background: rgba(51, 65, 85, 0.9);
       color: #ffffff;
     }
+
 
     /* رسالة لطيفة عند الضغط على "لا" */
     #no-feedback-toast {
@@ -223,310 +982,27 @@
       transition: opacity 0.3s ease;
     }
 
-    /* مؤشر السفر بسرعة الضوء */
-    #warp-hud {
-      position: fixed;
-      bottom: max(36px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 45;
-      width: min(86vw, 360px);
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.5s ease;
-    }
-
-    #warp-hud.visible {
-      opacity: 1;
-    }
-
-    .warp-label {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #e2e8f0;
-      margin-bottom: 10px;
-      text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
-    }
-
-    .warp-bar-bg {
-      width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-    }
-
-    #warp-bar-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #c084fc, #ffffff);
-      box-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
-      transition: width 0.08s linear;
-    }
-
-    /* تلميح التفاعل المباشر مع قلب المجرة */
-    #galaxy-hint-box {
-      position: fixed;
-      bottom: max(28px, env(safe-area-inset-bottom));
-      left: 50%;
-      transform: translateX(-50%) translateY(12px);
-      z-index: 45;
-      width: min(92vw, 440px);
-      padding: 12px 18px;
-      border-radius: 20px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      text-align: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.6s ease, transform 0.6s ease;
-    }
-
-    #galaxy-hint-box.visible {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    #galaxy-hint-text {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #f5d0fe;
-      margin-bottom: 3px;
-    }
-
-    #galaxy-sub-text {
-      font-size: 0.82rem;
-      color: #cbd5e1;
-    }
-
-    /* طبقة الوميض الأبيض النووي */
-    #flash-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 52;
-      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #faf5ff 55%, #f3e8ff 100%);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.45s ease;
-    }
-
-    /* شاشة الرسالة الصافية النهائية على خلفية النور الأبيض النقي المستمد من قلب المجرة */
-    #final-message-screen {
-      position: fixed;
-      inset: 0;
-      z-index: 65;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 1) 0%, rgba(250, 245, 255, 0.98) 38%, rgba(248, 250, 252, 0.99) 72%, #f1f5f9 100%);
-      opacity: 0;
-      pointer-events: none;
-      overflow: hidden;
-      transition: opacity 1.7s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    /* هالة النور المنبعثة من قلب المجرة خلف الرسالة */
-    #final-message-screen::before {
-      content: '';
-      position: absolute;
-      width: min(125vmax, 1150px);
-      height: min(125vmax, 1150px);
-      border-radius: 50%;
-      background: radial-gradient(
-        circle,
-        rgba(255, 255, 255, 1) 0%,
-        rgba(254, 249, 195, 0.72) 22%,
-        rgba(216, 180, 254, 0.42) 48%,
-        rgba(147, 51, 234, 0.14) 68%,
-        rgba(255, 255, 255, 0) 82%
-      );
-      transform: scale(0.25);
-      opacity: 0;
-      filter: blur(18px);
-      pointer-events: none;
-      transition: transform 2.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.6s ease;
-    }
-
-    #final-message-screen.visible {
-      opacity: 1;
-      pointer-events: auto;
-    }
-
-    #final-message-screen.visible::before {
-      transform: scale(1.08);
-      opacity: 1;
-      animation: coreRadiancePulse 5.5s ease-in-out 2.1s infinite;
-    }
-
-    @keyframes coreRadiancePulse {
-      0%, 100% {
-        transform: scale(1.04);
-        opacity: 0.92;
-      }
-      50% {
-        transform: scale(1.14);
-        opacity: 1;
-      }
-    }
-
-    @keyframes luminousCardReveal {
-      0% {
-        opacity: 0;
-        clip-path: inset(48% 48% 48% 48% round 6px);
-        transform: translateY(14px) scale(0.76);
-        filter: blur(10px) brightness(2.1);
-        box-shadow: 0 0 130px rgba(255, 255, 255, 0.98), 0 0 180px rgba(251, 146, 60, 0.8), 0 0 220px rgba(192, 132, 252, 0.75);
-      }
-      38% {
-        opacity: 1;
-        clip-path: inset(24% 24% 24% 24% round 18px);
-        filter: blur(4px) brightness(1.45);
-      }
-      72% {
-        opacity: 1;
-        clip-path: inset(4% 4% 4% 4% round 28px);
-        filter: blur(1px) brightness(1.12);
-      }
-      100% {
-        opacity: 1;
-        clip-path: inset(0% 0% 0% 0% round 32px);
-        transform: translateY(0) scale(1);
-        filter: blur(0) brightness(1);
-        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08), 0 0 55px rgba(192, 132, 252, 0.22);
-      }
-    }
-
-    @keyframes textLuminescenceIn {
-      0% {
-        opacity: 0;
-        transform: translateY(12px) scale(0.94);
-        filter: blur(4px);
-        text-shadow: 0 0 26px rgba(255, 255, 255, 0.98), 0 0 44px rgba(251, 146, 60, 0.85), 0 0 60px rgba(216, 180, 254, 0.85);
-      }
-      60% {
-        opacity: 1;
-        filter: blur(1px);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-        text-shadow: 0 0 0 rgba(216, 180, 254, 0);
-      }
-    }
-
-    .final-card {
-      position: relative;
-      z-index: 2;
-      max-width: 620px;
-      width: 100%;
-      text-align: center;
-      padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 40px);
-      border-radius: 32px;
-      background: rgba(255, 255, 255, 0.94);
-      border: 1px solid rgba(216, 180, 254, 0.5);
-      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
-      opacity: 0;
-      clip-path: inset(48% 48% 48% 48% round 6px);
-      transform: translateY(14px) scale(0.76);
-      filter: blur(10px);
-    }
-
-    #final-message-screen.visible .final-card {
-      animation: luminousCardReveal 2.25s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
-    }
-
-    #final-message-screen.visible .final-tag,
-    #final-message-screen.visible .final-title,
-    #final-message-screen.visible .final-body,
-    #final-message-screen.visible .final-signature,
-    #final-message-screen.visible #btn-return-galaxy {
-      animation: textLuminescenceIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    #final-message-screen.visible .final-tag { animation-delay: 0.42s; }
-    #final-message-screen.visible .final-title { animation-delay: 0.62s; }
-    #final-message-screen.visible .final-body { animation-delay: 0.85s; }
-    #final-message-screen.visible .final-signature { animation-delay: 1.08s; }
-    #final-message-screen.visible #btn-return-galaxy { animation-delay: 1.26s; }
-
-    .final-tag {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #7e22ce;
-      margin-bottom: 10px;
-    }
-
-    .final-title {
-      font-size: clamp(1.5rem, 4.8vw, 2.05rem);
-      font-weight: 900;
-      color: #0f172a;
-      line-height: 1.4;
-      margin-bottom: 18px;
-    }
-
-    .final-body {
-      font-size: clamp(1.05rem, 3.1vw, 1.24rem);
-      font-weight: 600;
-      color: #334155;
-      line-height: 1.95;
-      margin-bottom: 28px;
-    }
-
-    .final-signature {
-      font-size: 1.1rem;
-      font-weight: 800;
-      color: #6b21a8;
-      margin-bottom: 26px;
-    }
-
-    #btn-return-galaxy {
-      padding: 13px 28px;
-      border-radius: 16px;
-      border: none;
-      background: linear-gradient(135deg, #7e22ce 0%, #4f46e5 100%);
-      color: #ffffff;
-      font-family: 'Cairo', sans-serif;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 12px 30px rgba(126, 34, 206, 0.28);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    #btn-return-galaxy:active {
-      transform: scale(0.96);
-    }
-
-    /* ===== تحسينات الحركة والتفاعل ===== */
-    :root { --ease-out: cubic-bezier(0.16, 1, 0.3, 1); }
-
-    /* مشهد افتتاحي واحد منسّق: الشارة ثم البطاقة ثم عناصرها بالتتابع */
-    @keyframes badgeIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
-    }
     @keyframes cardIn {
       from { opacity: 0; transform: translateY(26px) scale(0.965); filter: blur(8px); }
       to { opacity: 1; transform: none; filter: blur(0); }
     }
+
     @keyframes partIn {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: none; }
     }
-    #top-gift-badge { animation: badgeIn 1.1s var(--ease-out) 0.15s both; }
+
     #landing-card { animation: cardIn 1.25s var(--ease-out) 0.45s both; }
+
     #landing-card > * { animation: partIn 0.9s var(--ease-out) both; }
+
     #landing-card > :nth-child(1) { animation-delay: 0.85s; }
     #landing-card > :nth-child(2) { animation-delay: 1.0s; }
+
     #landing-card > :nth-child(3) { animation-delay: 1.15s; }
+
     #landing-card > :nth-child(4) { animation-delay: 1.3s; }
+
 
     /* هزّة لطيفة عند الضغط على "لا" */
     @keyframes nudge {
@@ -534,58 +1010,44 @@
       25% { transform: translateX(-6px); }
       60% { transform: translateX(4px); }
     }
+
     #landing-card.nudge { animation: nudge 0.45s var(--ease-out); }
+
 
     /* موجة الإشارة بدل النقطة */
     .signal-wave { display: inline-flex; align-items: center; gap: 2.5px; height: 14px; }
+
     .signal-wave i {
       width: 2.5px; height: 100%; border-radius: 2px; background: #c084fc;
       transform-origin: center; animation: wave 1.2s ease-in-out infinite;
     }
+
     .signal-wave i:nth-child(2) { animation-delay: -0.9s; }
+
     .signal-wave i:nth-child(3) { animation-delay: -0.6s; }
+
     .signal-wave i:nth-child(4) { animation-delay: -0.3s; }
+
     .signal-wave i:nth-child(5) { animation-delay: -1.05s; }
+
     @keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
 
-    /* أزرار أدق */
-    .cosmic-btn { position: relative; overflow: hidden; transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), background 0.3s ease, color 0.3s ease; }
-    .cosmic-btn:hover { transform: translateY(-2px); }
-    .cosmic-btn:active { transform: scale(0.96); transition-duration: 0.1s; }
     #btn-yes { animation: breathe 3.2s ease-in-out 2.2s infinite; }
+
     #btn-yes::after {
       content: ''; position: absolute; inset: 0;
       background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
       transform: translateX(120%); transition: transform 0.8s var(--ease-out);
     }
+
     #btn-yes:hover::after { transform: translateX(-120%); }
-    @keyframes breathe {
-      0%, 100% { box-shadow: 0 10px 28px rgba(147,51,234,0.42), inset 0 1px 0 rgba(255,255,255,0.3); }
-      50% { box-shadow: 0 12px 40px rgba(147,51,234,0.72), inset 0 1px 0 rgba(255,255,255,0.3); }
-    }
+
     #no-feedback-toast { transition: opacity 0.4s ease; }
 
-    button:focus-visible { outline: 2px solid #f0abfc; outline-offset: 3px; }
 
-    /* حلقات موجة الصدمة عند الانفجار */
-    .shock-ring {
-      position: fixed; left: 50%; top: 50%; width: 40vmin; height: 40vmin; margin: -20vmin 0 0 -20vmin;
-      border-radius: 50%; border: 3px solid rgba(255,235,190,0.95); opacity: 0; pointer-events: none; z-index: 51;
-      box-shadow: 0 0 60px rgba(255,160,50,0.9), inset 0 0 60px rgba(255,120,30,0.6); transform: scale(0.05);
-    }
-    .shock-ring.r2 { animation-delay: 0.35s; border-color: rgba(255,150,60,0.9); }
-    .shock-ring.go { animation: shockOut 2.4s cubic-bezier(0.12, 0.7, 0.2, 1) both; }
-    @keyframes shockOut {
-      0% { opacity: 1; transform: scale(0.05); border-width: 8px; }
-      100% { opacity: 0; transform: scale(10); border-width: 1px; }
-    }
+    /* ===== الرحلة السينمائية ===== */
+    
 
-    /* قراءة مؤشر السفر */
-    .warp-meta {
-      display: flex; justify-content: space-between; margin-top: 9px;
-      font-size: 0.82rem; color: #cbd5e1; font-variant-numeric: tabular-nums;
-    }
-    #warp-bar-fill { transition: none; }
 
     /* حلقة اللمس */
     .tap-ring {
@@ -593,141 +1055,72 @@
       border: 1.5px solid rgba(253, 230, 138, 0.95); box-shadow: 0 0 14px rgba(253, 230, 138, 0.6);
       pointer-events: none; z-index: 48; animation: ring 0.85s var(--ease-out) forwards;
     }
-    @keyframes ring { to { transform: scale(8); opacity: 0; } }
+@media (prefers-reduced-motion: reduce){
+      #top-gift-badge, #landing-card, #landing-card > *, #btn-yes, .signal-wave i, .tap-ring { animation: none !important; }}
+#landing-card-wrapper{z-index:56!important}
+body.gate-off #landing-card-wrapper{display:none!important}
+/* ===== نظام تصميم موحّد للنصوص والأزرار ===== */
+#cine-bubble{width:min(88vw,460px)!important;gap:10px!important}
+#cine-bubble.in{bottom:max(26px,env(safe-area-inset-bottom))!important}
+#cine-btn.cosmic-btn,#cine-bubble .cosmic-btn{min-height:0!important;padding:8px 20px!important;border-radius:999px!important;background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 0 18px rgba(168,85,247,.28)!important}
+#px-msg{opacity:.96}
+#cine-layer{font-size:clamp(12px,3.2vw,15px)!important;letter-spacing:.02em;background:rgba(10,12,30,.45)!important;backdrop-filter:blur(8px);border-radius:999px!important;transition:opacity 1s ease!important}
 
-    /* زر الصوت */
-    #sound-toggle {
-      position: fixed; z-index: 46; top: max(14px, env(safe-area-inset-top)); left: 14px;
-      width: 42px; height: 42px; border-radius: 50%; cursor: pointer; display: grid; place-items: center;
-      background: rgba(15, 23, 42, 0.65); border: 1px solid rgba(148, 163, 184, 0.28); color: #e2e8f0;
-      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-      transition: transform 0.3s var(--ease-out), background 0.3s ease;
-    }
-    #sound-toggle:hover { background: rgba(51, 65, 85, 0.8); transform: scale(1.06); }
-    #sound-toggle svg { width: 20px; height: 20px; }
-    #sound-toggle .slash { opacity: 0; transition: opacity 0.2s ease; }
-    #sound-toggle.muted .slash { opacity: 1; }
-    #sound-toggle.muted .waves { opacity: 0.25; }
 
-    /* ===== رسالة الإهداء التفاعلية ===== */
-    #final-message-screen {
-      perspective: 1400px;
-      touch-action: none;
-      background: radial-gradient(circle at 50% 46%, #ffffff 0%, #fdf8ff 32%, #f1e6ff 66%, #e6d6fb 100%);
-    }
-    #final-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
-    .final-rays {
-      position: absolute; left: 50%; top: 46%; width: 170vmax; height: 170vmax; margin: -85vmax 0 0 -85vmax;
-      z-index: 0; pointer-events: none; opacity: 0;
-      background: repeating-conic-gradient(from 0deg, rgba(251,191,36,0.2) 0deg 5deg, rgba(255,255,255,0) 5deg 16deg);
-      -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 38%);
-      mask-image: radial-gradient(circle, #000 0%, transparent 38%);
-      transition: opacity 3s ease 0.6s; animation: raySpin 90s linear infinite;
-    }
-    #final-message-screen.visible .final-rays { opacity: 1; }
-    @keyframes raySpin { to { transform: rotate(360deg); } }
-    .final-pglow {
-      position: absolute; left: 0; top: 0; width: min(70vmin, 560px); height: min(70vmin, 560px);
-      z-index: 1; pointer-events: none; border-radius: 50%; filter: blur(6px); opacity: 0; will-change: transform;
-      background: radial-gradient(circle, rgba(253,224,71,0.55) 0%, rgba(244,114,182,0.22) 32%, rgba(167,139,250,0.16) 52%, transparent 70%);
-      transition: opacity 1.2s ease;
-    }
-    #final-message-screen.visible .final-pglow { opacity: 0.9; transition-delay: 1.2s; }
-    .final-card { will-change: rotate; }
-    .final-glare {
-      position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-      background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(251,191,36,0.2), rgba(192,132,252,0.14) 34%, transparent 62%);
-    }
-    .final-body .w {
-      display: inline-block; cursor: default;
-      transition: transform 0.45s var(--ease-out), text-shadow 0.45s ease, color 0.45s ease;
-    }
-    .final-body .w:hover { transform: translateY(-3px); color: #6b21a8; text-shadow: 0 0 16px rgba(251,191,36,0.95), 0 0 30px rgba(192,132,252,0.7); }
-    @keyframes wordGlow {
-      from { opacity: 0; transform: translateY(10px) scale(0.94); filter: blur(6px); text-shadow: 0 0 26px #fff, 0 0 44px rgba(251,146,60,0.9); }
-      55% { opacity: 1; filter: blur(1px); text-shadow: 0 0 22px rgba(251,191,36,0.95), 0 0 40px rgba(192,132,252,0.8); }
-      to { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 0 rgba(251,191,36,0); }
-    }
-    #final-message-screen.visible .final-body { animation: none; }
-    #final-message-screen.visible .final-body .w { animation: wordGlow 1.3s var(--ease-out) backwards; animation-delay: calc(1.05s + var(--i) * 0.07s); }
-    #final-message-screen.visible .final-signature { animation-delay: calc(1.3s + var(--wend, 2s)); }
-    #final-message-screen.visible #btn-return-galaxy { animation-delay: calc(1.55s + var(--wend, 2s)); }
+.tx{display:block;text-align:center;font-family:'Reem Kufi','Cairo',sans-serif;font-weight:700;font-size:clamp(1.05rem,3.6vw,1.45rem);line-height:1.9;color:var(--c,#fff);text-shadow:0 0 14px rgba(240,171,252,.55),0 2px 10px #000}
+.tx>span{display:inline-block;opacity:0;animation:wIn 1s var(--ease-out) forwards}
+@keyframes wIn{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(7px)}60%{text-shadow:0 0 26px #fff}to{opacity:1;transform:none;filter:blur(0)}}
+#cine-btn,.cosmic-btn{font-family:'Reem Kufi','Cairo',sans-serif!important;font-size:clamp(.95rem,3.2vw,1.15rem)!important;padding:10px 30px!important;min-width:0!important;width:auto!important;border:0!important;color:#fff!important;background:linear-gradient(120deg,rgba(124,58,237,.75),rgba(236,72,153,.7))!important;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);box-shadow:0 0 28px rgba(192,132,252,.55)!important;position:relative;overflow:hidden}
+#cine-bubble.in #cine-btn{animation:bIn 1s var(--ease-out) .5s both}
+#cine-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shn 3.2s ease-in-out 1.6s infinite}
+@keyframes shn{to{transform:translateX(120%)}}
+@keyframes bIn{from{opacity:0;transform:translateY(18px) scaleX(.7);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#pinch{position:fixed;inset:-10%;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-radial-gradient(circle at 50% 50%,rgba(180,160,255,.0) 0 22px,rgba(190,170,255,.35) 26px,rgba(120,200,255,.0) 34px),conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0),rgba(200,170,255,.28),rgba(255,255,255,0),rgba(120,210,255,.25),rgba(255,255,255,0));-webkit-mask:radial-gradient(circle,transparent 8%,#000 70%);mask:radial-gradient(circle,transparent 8%,#000 70%)}
+body:has(#cine-bubble.in) #galaxy-hint-box{opacity:0!important;pointer-events:none}
+#xf{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.55),rgba(150,190,255,.25) 35%,transparent 70%);mix-blend-mode:screen}
+#xf.go{animation:xfa .9s ease-out}
+@keyframes xfa{0%{opacity:0;transform:scale(.6)}25%{opacity:.85}100%{opacity:0;transform:scale(1.6)}}
+#vig{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 38%,rgba(8,0,30,.85) 100%)}
 
-    /* ===== خلفية نارية وخط نوراني من قلب المجرة ===== */
-    #final-message-screen { background: radial-gradient(circle at 50% 46%, #fff3c4 0%, #ffc547 11%, #ff8a1f 28%, #e0420d 48%, #6e130a 72%, #1d0505 100%); }
-    #final-message-screen::before { background: radial-gradient(circle, rgba(255,250,225,1) 0%, rgba(255,196,80,0.65) 24%, rgba(255,96,24,0.3) 50%, rgba(255,60,10,0) 80%); }
-    #final-message-screen::after {
-      content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
-      background: radial-gradient(ellipse at 50% 105%, rgba(255,110,10,0.7), rgba(255,60,10,0.25) 45%, transparent 70%);
-      animation: fireBreath 2.6s ease-in-out infinite;
-    }
-    @keyframes fireBreath { 0%, 100% { opacity: 0.55; transform: scaleY(0.94); } 50% { opacity: 1; transform: scaleY(1.06); } }
-    .final-rays { background: repeating-conic-gradient(from 0deg, rgba(255,214,110,0.26) 0deg 5deg, rgba(255,120,20,0) 5deg 16deg); }
-    .final-pglow { mix-blend-mode: screen; background: radial-gradient(circle, rgba(255,244,180,0.8) 0%, rgba(255,150,40,0.42) 34%, rgba(225,50,12,0.2) 56%, transparent 72%); }
-    .final-card { background: rgba(28,7,3,0.42); border-color: rgba(255,196,100,0.45); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
-    .final-glare { background: radial-gradient(circle at var(--gx,50%) var(--gy,50%), rgba(255,190,80,0.26), rgba(255,100,20,0.12) 36%, transparent 62%); }
-    .final-tag { color: #ffcf7a; }
-    .final-title { color: #fff4d8; }
-    .final-body { color: #ffe9bf; }
-    .final-signature { color: #ffb35c; }
-    #btn-return-galaxy { background: linear-gradient(135deg, #ffa21f, #e0420d); color: #fff8e6; box-shadow: 0 12px 34px rgba(255,110,20,0.5); }
-
-    @keyframes luminousCardReveal {
-      0% { opacity: 0; clip-path: inset(48% 48% 48% 48% round 6px); transform: translateY(14px) scale(0.76); filter: blur(10px) brightness(2.1); box-shadow: 0 0 130px rgba(255,255,255,0.98), 0 0 180px rgba(255,160,40,0.85), 0 0 220px rgba(255,60,10,0.7); }
-      38% { opacity: 1; clip-path: inset(24% 24% 24% 24% round 18px); filter: blur(4px) brightness(1.45); }
-      72% { opacity: 1; clip-path: inset(4% 4% 4% 4% round 28px); filter: blur(1px) brightness(1.12); }
-      100% { opacity: 1; clip-path: inset(0% 0% 0% 0% round 32px); transform: translateY(0) scale(1); filter: blur(0) brightness(1); box-shadow: 0 24px 80px rgba(0,0,0,0.35), inset 0 0 46px rgba(255,150,40,0.28); }
-    }
-    @keyframes textLuminescenceIn {
-      0% { opacity: 0; transform: translateY(12px) scale(0.94); filter: blur(4px); text-shadow: 0 0 26px #fff, 0 0 44px rgba(251,146,60,0.9), 0 0 60px rgba(255,60,10,0.8); }
-      60% { opacity: 1; filter: blur(1px); }
-      100% { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 10px rgba(255,190,80,0.75), 0 0 24px rgba(255,100,20,0.5); }
-    }
-    @keyframes wordGlow {
-      from { opacity: 0; transform: translateY(10px) scale(0.94); filter: blur(6px); text-shadow: 0 0 26px #fff, 0 0 44px rgba(251,146,60,0.9), 0 0 60px rgba(255,60,10,0.8); }
-      55% { opacity: 1; filter: blur(1px); }
-      to { opacity: 1; transform: none; filter: blur(0); text-shadow: 0 0 10px rgba(255,190,80,0.75), 0 0 24px rgba(255,100,20,0.5); }
-    }
-    @keyframes ember {
-      0%, 100% { text-shadow: 0 0 10px rgba(255,190,80,0.75), 0 0 24px rgba(255,100,20,0.5); }
-      50% { text-shadow: 0 0 16px rgba(255,226,130,0.95), 0 0 38px rgba(255,120,30,0.75), 0 0 62px rgba(220,40,10,0.4); }
-    }
-    #final-message-screen.visible .final-tag, #final-message-screen.visible .final-title, #final-message-screen.visible .final-signature {
-      animation: textLuminescenceIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both, ember 3.4s ease-in-out infinite;
-    }
-    #final-message-screen.visible .final-tag { animation-delay: 0.42s, 1.87s; }
-    #final-message-screen.visible .final-title { animation-delay: 0.62s, 2.07s; }
-    #final-message-screen.visible .final-signature { animation-delay: calc(1.3s + var(--wend, 2s)), calc(2.75s + var(--wend, 2s)); }
-    .final-body .w {
-      color: #fff1cf;
-      filter: brightness(calc(1 + var(--h, 0) * 0.7));
-      transform: translateY(calc(var(--h, 0) * -4px)) scale(calc(1 + var(--h, 0) * 0.1));
-    }
-    #final-message-screen.visible .final-body .w {
-      animation: wordGlow 1.3s var(--ease-out) backwards, ember 3.4s ease-in-out infinite;
-      animation-delay: calc(1.05s + var(--i) * 0.07s), calc(2.35s + var(--i) * 0.07s);
-    }
-    .final-body .w:hover { color: #fff; transform: translateY(-4px) scale(1.1); }
-
-    /* تخفيف أعباء الرسم لإزالة التقطيع */
-    #final-message-screen::before { filter: none; }
-    #final-message-screen::after { mix-blend-mode: normal; }
-    .final-pglow { filter: none; mix-blend-mode: normal; }
-    .final-rays { will-change: transform; }
-    .final-card { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(26,6,3,0.58); }
-    .final-body .w { filter: none; transform: none; text-shadow: 0 0 10px rgba(255,190,80,0.75), 0 0 24px rgba(255,100,20,0.5); }
-    .final-body .w.hot { filter: brightness(calc(1 + var(--h, 0) * 0.7)); transform: translateY(calc(var(--h, 0) * -4px)) scale(calc(1 + var(--h, 0) * 0.1)); }
-    #final-message-screen.visible .final-body .w { animation: wordGlow 1.3s var(--ease-out) backwards; animation-delay: calc(1.05s + var(--i) * 0.07s); }
-    @media (prefers-reduced-motion: reduce) { #final-message-screen::after { animation: none; } #final-message-screen.visible .final-body .w { animation: none; } }
-    @media (prefers-reduced-motion: reduce) {
-      .final-rays { animation: none; }
-      #final-message-screen.visible .final-body .w { animation: none; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      #top-gift-badge, #landing-card, #landing-card > *, #btn-yes, .signal-wave i, .tap-ring { animation: none !important; }
-    }
-  </style>
+/* ===== نظام النصوص البكسلية الموحد ===== */
+.pxc{image-rendering:pixelated;image-rendering:crisp-edges;margin:4px auto;transform:translateZ(0);backface-visibility:hidden;
+ filter:drop-shadow(0 2px 0 rgba(8,0,24,.92)) drop-shadow(0 0 6px rgba(var(--g1,255,190,255),.62)) drop-shadow(0 0 16px rgba(var(--g2,160,100,255),.42))}
+.pxc.rv{animation:pxIn var(--dur,1.15s) cubic-bezier(.16,1,.3,1) calc(var(--i,0)*.17s) both,pxFloat 5.5s ease-in-out calc(var(--i,0)*.17s + 1.5s) infinite}
+.pxc:not(.rv):not(.still){animation:pxSoft .7s cubic-bezier(.16,1,.3,1) both}
+.pxc.still{animation:none!important}
+@keyframes pxIn{0%{opacity:0;transform:translate3d(0,16px,0) scale(.93);clip-path:inset(0 0 0 100%)}50%{opacity:1;clip-path:inset(0 0 0 0)}100%{opacity:1;transform:translate3d(0,0,0) scale(1);clip-path:inset(0 0 0 0)}}
+@keyframes pxSoft{from{opacity:0;transform:translate3d(0,7px,0)}to{opacity:1;transform:none}}
+@keyframes pxFloat{50%{translate:0 -3px}}
+#cine-top{--g1:255,175,95;--g2:255,95,60;--dur:1.5s;text-align:center;transition:opacity 1.2s ease,transform 1.2s cubic-bezier(.16,1,.3,1)!important}
+#cine-top.out{transform:translate3d(0,-18px,0) scale(.97)}
+#cine-bubble{--g1:240,171,252;--g2:150,90,255;text-align:center}
+#cine-layer{--g1:125,211,252;--g2:90,120,255;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(10,12,30,.6)!important}
+#warp-hud{--g1:216,180,254;--g2:120,90,255;text-align:center}
+#galaxy-hint-box{--g1:254,240,138;--g2:255,150,60;text-align:center}
+#final-message-screen{--g1:255,200,100;--g2:255,90,20}
+.warp-meta{align-items:center}
+.final-body{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 0;line-height:1!important;direction:rtl}
+.final-body br{display:block;flex-basis:100%;height:0}
+.final-body .w{margin-block:2px}.final-body .w .pxc{margin:0;display:block}
+.final-card{text-align:center}
+/* ===== أزرار بكسلية ثلاثية الأبعاد ===== */
+#cine-btn,#btn-return-galaxy{position:relative!important;isolation:isolate;overflow:visible!important;padding:12px 30px!important;min-height:0!important;min-width:0!important;width:auto!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;clip-path:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;cursor:pointer;color:inherit;--g1:255,230,160;--g2:200,110,255;transition:transform .22s cubic-bezier(.16,1,.3,1);will-change:transform}
+#cine-btn::before,#btn-return-galaxy::before{content:'';position:absolute;inset:0;z-index:-1;transform:none!important;animation:none!important;opacity:1!important;
+ clip-path:polygon(0 6px,6px 6px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 6px) calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 6px),0 calc(100% - 6px));
+ background:linear-gradient(180deg,#b86cff 0%,#7c3aed 52%,#4c1d95 100%);
+ box-shadow:inset 0 4px 0 rgba(255,255,255,.42),inset 0 -6px 0 rgba(20,0,60,.6),inset 4px 0 0 rgba(255,255,255,.14),inset -4px 0 0 rgba(20,0,60,.3)}
+#cine-btn::after,#btn-return-galaxy::after{content:'';position:absolute;inset:-16px -22px;z-index:-2;pointer-events:none;background:radial-gradient(closest-side,rgba(205,120,255,.6),rgba(150,80,255,.18) 60%,transparent);opacity:.7;transform:none;animation:btnHalo 2.8s ease-in-out infinite}
+#btn-return-galaxy::before{background:linear-gradient(180deg,#ffc15a 0%,#f0600f 52%,#8f2208 100%)}
+#btn-return-galaxy::after{background:radial-gradient(closest-side,rgba(255,170,70,.65),rgba(255,90,20,.2) 60%,transparent)}
+@keyframes btnHalo{50%{opacity:1;transform:scale(1.1)}}
+#cine-bubble.in #cine-btn{animation:btnIn .9s cubic-bezier(.16,1,.3,1) .4s backwards}
+@keyframes btnIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.8)}to{opacity:1;transform:none}}
+@media (hover:hover){#cine-btn:hover,#btn-return-galaxy:hover{transform:translate3d(0,-3px,0) scale(1.06)}#cine-btn:hover::after,#btn-return-galaxy:hover::after{opacity:1;animation-duration:1.2s}}
+#cine-btn:active,#btn-return-galaxy:active{transform:translate3d(0,2px,0) scale(.95)!important}
+#cine-btn:active::before,#btn-return-galaxy:active::before{filter:brightness(1.25)}
+#cine-btn:focus-visible,#btn-return-galaxy:focus-visible{outline:3px dashed rgba(255,255,255,.85);outline-offset:6px}
+@media (prefers-reduced-motion:reduce){.pxc.rv,.pxc{animation:none!important}}
+</style>
 </head>
 <body>
 
@@ -737,24 +1130,26 @@
   <!-- طبقة التمزق اللوني والوهج -->
   <div id="chromatic-glitch-layer"></div>
 
-  <!-- الشارة العلوية -->
-  <div id="top-gift-badge">هدية خاصة من <span>حسين</span> إلى <span>حسين</span></div>
 
-  <!-- بطاقة الدعوة الوسطى -->
-  <div id="landing-card-wrapper">
-    <div id="landing-card">
-      <div class="signal-pill">
-        <span class="signal-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-        <span>إشارة كونية واردة</span>
-      </div>
-      <h1>هل تريد السفر إليها؟</h1>
-      <p>تم رصد مجرة حلزونية نابضة بالحياة في أعماق الفضاء السحيق تحمل رسالة خاصة لك.</p>
-      <div class="btn-row">
-        <button id="btn-yes" class="cosmic-btn" type="button">نعم</button>
-        <button id="btn-no" class="cosmic-btn" type="button">لا</button>
-      </div>
-      <div id="no-feedback-toast" role="status" aria-live="polite">الكون ينتظرك متى ما كنت مستعداً للانطلاق...</div>
+  <!-- الشارة العلوية -->
+  
+
+  <!-- ستارة الدخول وطبقة الغلاف الجوي وعناصر الحوار البكسلية -->
+  <div id="curtain"></div>
+  <canvas id="strata" aria-hidden="true"></canvas>
+  <div id="cine" role="status" aria-live="polite">
+    <div id="cine-top">
+      <div id="px-title"></div>
+      <div id="px-year"></div>
     </div>
+    <div id="cine-bubble">
+      <svg id="cine-arrow" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+        <path d="M5 0h2v2H5zM3 2h6v2H3zM1 4h10v2H1zM4 6h4v6H4z"/>
+      </svg>
+      <div id="px-msg"></div>
+      <button id="cine-btn" class="cosmic-btn" type="button"></button>
+    </div>
+    <div id="cine-layer"></div>
   </div>
 
   <!-- مؤشر السفر بسرعة الضوء -->
@@ -774,13 +1169,7 @@
 
   <div class="shock-ring" aria-hidden="true"></div>
   <div class="shock-ring r2" aria-hidden="true"></div>
-  <button id="sound-toggle" type="button" aria-label="كتم الصوت" aria-pressed="false">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/>
-      <g class="waves"><path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18 6.5a7.5 7.5 0 0 1 0 11"/></g>
-      <path class="slash" d="M4 4l16 16"/>
-    </svg>
-  </button>
+  
 
   <!-- طبقة الوميض الأبيض -->
   <div id="flash-overlay"></div>
@@ -857,7 +1246,6 @@
         }
       }
 
-      // همهمة فضائية عميقة هادئة في الخلفية
       function startAmbientSpaceDrone() {
         if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
@@ -905,6 +1293,7 @@
         wet.connect(masterGain);
         return reverbNode;
       }
+
       function makeNoiseBuffer(sec) {
         const n = Math.floor(audioCtx.sampleRate * sec);
         const b = audioCtx.createBuffer(1, n, audioCtx.sampleRate);
@@ -912,13 +1301,15 @@
         for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
         return b;
       }
+
       function makeDistortion(k) {
         const n = 1024, c = new Float32Array(n);
         for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
         return c;
       }
 
-      // صوت الفضاء: هواء كوني متحرك + أوتار شبحية + نجوم بعيدة تومض بصدى طويل
+      const PENTA = [392, 440, 523.25, 587.33, 659.25, 783.99];
+
       function startSpaceAtmosphere() {
         if (!audioCtx || !masterGain) return;
         const t = audioCtx.currentTime, rv = getReverb();
@@ -960,7 +1351,6 @@
         })();
       }
 
-      // صوت الموجة النبضية: نبضات قلب كونية تتسارع + هفهفة تتصاعد مع اتساع الموجة + رنين عند الذروة
       function playPulseWaveSound(t0) {
         if (!audioCtx || !masterGain) return;
         const rv = getReverb();
@@ -999,8 +1389,6 @@
         r.start(t0 + 3.2); r.stop(t0 + 6.3);
       }
 
-      // طبقات الانفجار الغليظة والحادة: طقة + لكمة + جسم مشوّه + زئير + ارتدادات
-      // صوت برق ورعد وانفجار نووي: ومضات كهربائية حادة + رعد متدحرج + موجة ضغط تصل متأخرة + رنين في الأذن
       function playThunderLayer(ts) {
         if (!audioCtx || !masterGain) return;
         const rv = getReverb(), nb = makeNoiseBuffer(0.4);
@@ -1150,7 +1538,7 @@
         o.connect(g); g.connect(masterGain);
         o.start(t); o.stop(t + dur + 0.05);
       }
-      const PENTA = [392, 440, 523.25, 587.33, 659.25, 783.99];
+
       let lastPingAt = 0;
       function playTouchChime() {
         const n = performance.now();
@@ -1158,11 +1546,11 @@
         lastPingAt = n;
         playPing(PENTA[(Math.random() * PENTA.length) | 0], 1.4, 0.07);
       }
+
       function playFinalChord() {
         [220, 329.63, 440, 554.37].forEach((f, i) => setTimeout(() => playPing(f, 6, 0.07), i * 260));
       }
 
-      // صوت السفر بسرعة الضوء (6.5 ثوانٍ)
       function playWarpJumpSound(durationSec) {
         if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
@@ -1202,12 +1590,10 @@
         subOsc.stop(now + durationSec + 0.05);
       }
 
-      // صوت التسلسل الدرامي الثلاثي للانفجار (19.5 ثانية)
       function playStagedApocalypticAudio() {
         if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
 
-        // 1) المرحلة الأولى (0 -> 4.5s): نبض كوني عميق متدرج
         const pulseOsc = audioCtx.createOscillator();
         const pulseGain = audioCtx.createGain();
         pulseOsc.type = 'sine';
@@ -1224,7 +1610,6 @@
         pulseOsc.start(now);
         pulseOsc.stop(now + 4.7);
 
-        // 2) المرحلة الثانية (4.5s -> 9.5s): احتراق النواة وتصاعد الضغط الحراري
         const burnOsc = audioCtx.createOscillator();
         const burnFilter = audioCtx.createBiquadFilter();
         const burnGain = audioCtx.createGain();
@@ -1247,11 +1632,9 @@
         burnOsc.start(now + 4.3);
         burnOsc.stop(now + 9.75);
 
-        // 3) المرحلة الثالثة (9.5s -> 19.5s): الانفجار الأعظم الغليظ والحاد والقاسي جداً
         const detonateStart = now + 9.5;
         const detonateDur = 10.0;
 
-        // ضوضاء الانفجار النووي الغليظة
         const bufferSize = Math.floor(audioCtx.sampleRate * detonateDur);
         const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
         const output = noiseBuffer.getChannelData(0);
@@ -1278,7 +1661,6 @@
         rumbleGain.connect(masterGain);
         whiteNoise.start(detonateStart);
 
-        // موجة Sub-Bass زلزالية غليظة
         const subBoom = audioCtx.createOscillator();
         const subGain = audioCtx.createGain();
         subBoom.type = 'sawtooth';
@@ -1299,7 +1681,6 @@
         subBoom.start(detonateStart);
         subBoom.stop(detonateStart + detonateDur);
 
-        // نبرة معدنية حادة وقاسية جداً تمزق الفضاء وتتصاعد نحو النور
         const harshOsc = audioCtx.createOscillator();
         const harshGain = audioCtx.createGain();
         harshOsc.type = 'square';
@@ -1333,15 +1714,11 @@
       }
 
       /* =====================================================================
-         2. إعداد المشهد ثلاثي الأبعاد ومحرك 120Hz الهجين الذكي (Delta-Time + DRS)
+         2. إعداد المشهد ثلاثي الأبعاد ومحرك 120Hz الهجين الذكي
          ===================================================================== */
       const container = document.getElementById('canvas-container');
       const glitchLayer = document.getElementById('chromatic-glitch-layer');
-      const topGiftBadge = document.getElementById('top-gift-badge');
-      const landingCardWrapper = document.getElementById('landing-card-wrapper');
-      const btnYes = document.getElementById('btn-yes');
-      const btnNo = document.getElementById('btn-no');
-      const noFeedbackToast = document.getElementById('no-feedback-toast');
+      const topGiftBadge = document.createElement('div');
       const warpHud = document.getElementById('warp-hud');
       const warpBarFill = document.getElementById('warp-bar-fill');
       const galaxyHintBox = document.getElementById('galaxy-hint-box');
@@ -1352,16 +1729,17 @@
       const warpStage = document.getElementById('warp-stage');
       const warpSpeed = document.getElementById('warp-speed');
       const warpPct = document.getElementById('warp-pct');
-      const soundToggle = document.getElementById('sound-toggle');
-      const landingCard = document.getElementById('landing-card');
+      const soundToggle = document.createElement('button');
 
       const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const MK = REDUCED ? 0.15 : 1;
       let kickTimes = [], kickIdx = 0, blastFired = false;
+
       function buzz(p) {
         if (REDUCED) return;
         try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* غير مدعوم */ }
       }
+
       function fireBlastFx() {
         document.querySelectorAll('.shock-ring').forEach(function (r) {
           r.classList.remove('go'); void r.offsetWidth; r.classList.add('go');
@@ -1377,6 +1755,956 @@
           });
         });
       }
+
+      /* ================= الرحلة السينمائية: الخط البكسلي ومدير المراحل ================= */
+      let cineArmed = false;
+      const cine = { stage: 'intro', gate: true, t: 0, ready: false, lightK: 0, dive: 0, follow: false, hole: false, layer: -2 };
+      const SC = document.getElementById('strata'), sx = SC.getContext('2d');
+      const elTitle = document.getElementById('px-title');
+      const elYear = document.getElementById('px-year');
+      const elTop = document.getElementById('cine-top');
+      const elBubble = document.getElementById('cine-bubble');
+      const elMsg = document.getElementById('px-msg');
+      const elBtn = document.getElementById('cine-btn');
+      const elArrow = document.getElementById('cine-arrow');
+      const elLayer = document.getElementById('cine-layer');
+      const elCurtain = document.getElementById('curtain');
+
+      const MSG1 = 'الله! شوفي شنو طلع بالسماء';
+      const MSG2 = 'شتكولين تروحين تشوفين شنو مصدر هذا الضوء؟';
+      const MSG3 = 'هسه طلعتي من كوكب الأرض بنيتي، اضغطي على الزر حتى تكملين الرحلة';
+      const MSG4 = 'وصلنا بنيتي! هسه قربي للمجرة بعد واضغطي على قلب المجرة حتى تبدي التأثيرات';
+      const LAYERS = [
+        ['الغلاف الجوي السفلي', '#2a1740', '#14102e', 0.14],
+        ['طبقة السحب', '#3a2a5c', '#241a45', 0.3],
+        ['الستراتوسفير', '#1d2a6b', '#101a4a', 0.5],
+        ['الميزوسفير', '#142058', '#0a1038', 0.68],
+        ['الثرموسفير — شفق قطبي', '#2f1f7a', '#0a0a2a', 0.86],
+        ['حافة الفضاء', '#0a0618', '#02010a', 1]
+      ];
+      let grains = [], debris = [], stars = [], holeStars = [];
+
+      // رسم الخط البكسلي مع هوامش آمنة لمنع قص الحروف العربية
+      function pxCanvas(text, color) {
+        const px = 14;
+        const f = '900 ' + px + 'px Cairo, sans-serif';
+        const c = document.createElement('canvas');
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.font = f;
+        x.direction = 'rtl';
+        const w = Math.ceil(x.measureText(text).width) + 20;
+        const h = px + 14;
+        c.width = w;
+        c.height = h;
+        x.font = f;
+        x.direction = 'rtl';
+        x.textAlign = 'center';
+        x.textBaseline = 'middle';
+        x.fillStyle = color || '#fff';
+        x.fillText(text, w / 2, h / 2 + 1);
+        const d = x.getImageData(0, 0, w, h);
+        const a = d.data;
+        for (let i = 3; i < a.length; i += 4) {
+          a[i] = a[i] > 105 ? 255 : 0;
+        }
+        x.putImageData(d, 0, 0);
+        return c;
+      }
+
+      const PXD = Math.min(window.devicePixelRatio || 1, 3);
+      function pxK(css) { return Math.max(1, Math.round(css * PXD)); }
+      function pxMount(c, k) { c.style.width = (c.width * k / PXD) + 'px'; c.style.height = (c.height * k / PXD) + 'px'; }
+      function setTx(el, t) { if (el.dataset.pxt === t) return; el.textContent = t; }
+      function pxBlock(el, text, color, rev, maxWidthRatio) {
+        el.textContent = '';
+        if (!text) return;
+        el.setAttribute('aria-label', text);
+        const mob = window.innerWidth < 640, mc = mob ? 24 : 34, lines = [];
+        let cur = '';
+        text.split(' ').forEach(function (w) {
+          if ((cur + ' ' + w).trim().length > mc && cur) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim();
+        });
+        lines.push(cur);
+        const cvs = lines.map(function (l) { return pxCanvas(l, color); });
+        const widest = Math.max.apply(null, cvs.map(function (c) { return c.width; }));
+        const allowed = Math.min(window.innerWidth * (maxWidthRatio || 0.88), 760);
+        const k = Math.max(1, Math.min(Math.floor(allowed * PXD / widest), pxK(mob ? 1.5 : 2)));
+        cvs.forEach(function (c, i) { c.className = 'pxc' + (rev ? ' rv' : ''); pxMount(c, k); c.style.setProperty('--i', i); el.appendChild(c); });
+      }
+      function pxFinal() {
+        const F = finalMessageScreen;
+        [['.final-tag', '#ffcf7a', 0.8], ['.final-title', '#fff4d8', 0.9], ['.final-signature', '#ffb35c', 0.8], ['#btn-return-galaxy', '#fff8e6', 0.6]].forEach(function (d) {
+          const el = F.querySelector(d[0]); if (!el || el.dataset.px) return; el.dataset.px = '1'; pxBlock(el, el.textContent.trim(), d[1], false, d[2]);
+        });
+        const kw = pxK(window.innerWidth < 640 ? 1.25 : 1.6);
+        F.querySelectorAll('.final-body .w').forEach(function (w) {
+          if (w.dataset.px) return; w.dataset.px = '1';
+          const c = pxCanvas(w.textContent, '#fff1cf'); c.className = 'pxc still'; pxMount(c, kw); w.setAttribute('aria-label', w.textContent); w.textContent = ''; w.appendChild(c); w.style.margin = '0 ' + (-6 * kw / PXD) + 'px';
+        });
+      }
+      function pxFinalWhenReady(n) {
+        if (document.fonts && document.fonts.check && !document.fonts.check('900 14px Cairo') && n < 25) return setTimeout(function () { pxFinalWhenReady(n + 1); }, 300);
+        pxFinal();
+      }
+
+      function showBubble(msg, btn, follow) {
+        elBubble.classList.remove('in');
+        setTimeout(function () {
+          pxBlock(elMsg, msg, '#fbe9ff', true, 0.88);
+          elBubble.classList.toggle('follow', !!follow);
+          elBubble.classList.toggle('btn', !!btn);
+          cine.follow = !!follow;
+          if (!follow) elBubble.style.top = '';
+          if (btn) {
+            pxBlock(elBtn, btn, '#fef9c3', false, 0.4);
+          } else {
+            elBtn.textContent = '';
+          }
+          elBubble.classList.add('in');
+          playPing(660, 0.5, 0.05);
+        }, 340);
+      }
+
+      function hideBubble() {
+        elBubble.classList.remove('in');
+        cine.follow = false;
+      }
+
+      function cineResize() {
+        const d = Math.min(window.devicePixelRatio || 1, 1.5);
+        SC.width = Math.floor(window.innerWidth * d);
+        SC.height = Math.floor(window.innerHeight * d);
+      }
+
+      let cineBooted = false;
+      function cineInit() {
+        if (cineBooted) return;
+        cineBooted = true;
+        cineResize();
+        window.addEventListener('resize', cineResize);
+        elBtn.addEventListener('click', cineBtn);
+
+        topGiftBadge.addEventListener('pointerdown', function (e) {
+          e.stopPropagation();
+          unlockAndInitAudio();
+          spawnRipple(e.clientX, e.clientY);
+          playTouchChime();
+        });
+
+        const go = function () {
+          cine.ready = true;
+          requestAnimationFrame(function () { elCurtain.style.opacity = '0'; });
+        };
+        if (document.fonts && document.fonts.load) {
+          document.fonts.load('900 14px Cairo').then(go, go);
+        } else {
+          go();
+        }
+        // ضمان إزالة ستارة الدخول حتى لو تأخر الخط
+        setTimeout(go, 450);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', cineInit);
+      } else {
+        cineInit();
+      }
+      window.addEventListener('load', cineInit);
+
+      function cineBtn() {
+        unlockAndInitAudio();
+        if (cine.stage === 'prompt') startDive();
+        else if (cine.stage === 'space') startWarpNow();
+        else if (cine.stage === 'arrive') armGalaxy();
+      }
+
+      /* المرحلة 1: إظهار العنوان والسنة بالخط البكسلي المتوهج */
+      function showTitle() {
+        pxBlock(elTitle, 'عام جديد يا دلوعتي!', '#ffe2b8', true, 0.88);
+        playPing(440, 0.8, 0.05);
+      }
+
+      function showYear() {
+        elYear.textContent = '';
+        const sc = Math.max(1, Math.round(Math.max(2, Math.min(4.5, Math.min(window.innerWidth * 0.72, 420) / 140)) * PXD)) / PXD;
+        ['٢', '٠', '٢', '٦'].forEach(function (d, i) {
+          const box = document.createElement('div');
+          box.className = 'dg';
+          const c1 = pxCanvas(d, '#fff4d6');
+          c1.style.width = (c1.width * sc) + 'px';
+          c1.style.height = (c1.height * sc) + 'px';
+          box.appendChild(c1);
+          if (i === 3) {
+            box.id = 'year-last-dg';
+            const c2 = pxCanvas('٧', '#fde047');
+            c2.style.width = (c2.width * sc) + 'px';
+            c2.style.height = (c2.height * sc) + 'px';
+            box.appendChild(c2);
+          }
+          elYear.appendChild(box);
+        });
+        playPing(330, 1.0, 0.05);
+      }
+
+      function flipYear() {
+        const box = document.getElementById('year-last-dg');
+        if (box) box.classList.add('flip');
+        playPing(880, 0.6, 0.08);
+        playPing(110, 1.2, 0.2);
+      }
+
+      function skyHide() {
+        elTop.classList.add('out');
+      }
+
+      /* المرحلة 3: الهبوط عبر طبقات الأرض */
+      function sfxDescent() {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb();
+        const n = audioCtx.createBufferSource(); n.buffer = makeNoiseBuffer(14);
+        const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(180, t); lp.frequency.exponentialRampToValueAtTime(900, t + 9); lp.frequency.exponentialRampToValueAtTime(120, t + 14);
+        const g = audioCtx.createGain();
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.7, t + 2); g.gain.linearRampToValueAtTime(0.0001, t + 14);
+        n.connect(lp); lp.connect(g); g.connect(masterGain); g.connect(rv); n.start(t); n.stop(t + 14.1);
+        const o = audioCtx.createOscillator(), og = audioCtx.createGain(); o.type = 'sine';
+        o.frequency.setValueAtTime(48, t); o.frequency.exponentialRampToValueAtTime(30, t + 14);
+        og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.6, t + 1.5); og.gain.linearRampToValueAtTime(0.0001, t + 14);
+        o.connect(og); og.connect(masterGain); o.start(t); o.stop(t + 14.1);
+      }
+
+      function startDive() {
+        hideBubble();
+        cine.stage = 'dive';
+        cine.dive = 0;
+        sfxDescent();
+        playPing(300, 0.8, 0.08);
+      }
+
+      /* ===== رحلة الصعود عبر الغلاف الجوي (ثلاثية الأبعاد) + مشهد الفضاء + الإبحار نحو المجرة ===== */
+let atmo = null;
+const AT = { R: 900, T: 34, E: new THREE.Vector3(0, -914, 0), G: new THREE.Vector3(0, 1300, -4300) };
+const atSmooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
+const AT_SKY = [[0, 0x0d0c24], [250, 0x1a2a66], [650, 0x1c3f94], [1000, 0x0b1650], [1400, 0x04051c], [1800, 0x000004]];
+const AT_LAYERS = [[250, 'التروبوسفير — السحب والضباب'], [650, 'الستراتوسفير — طبقة الأوزون'], [1000, 'الميزوسفير — الشهب'], [1400, 'الثرموسفير — الشفق القطبي'], [1e9, 'الإكسوسفير — حافة الفضاء']];
+function atFbm(u, v, s) { let r = 0, a = 0.5, f = 2; for (let i = 0; i < 5; i++) { r += a * (Math.sin(u * f * 6.2832 + i * 1.7 + s) * Math.cos(v * f * 3.1416 + i * 2.3) + Math.sin((u * 2 + v) * f * 3.1 + i + s) * 0.5); a *= 0.5; f *= 2; } return r; }
+function atTex(w, h, fn) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'), im = x.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const p = fn(i / w, j / h), o = (j * w + i) * 4; im.data[o] = p[0]; im.data[o + 1] = p[1]; im.data[o + 2] = p[2]; im.data[o + 3] = p[3]; } x.putImageData(im, 0, 0); const t = new THREE.CanvasTexture(c); t.anisotropy = 4; return t; }
+function atGlow(draw) { const c = document.createElement('canvas'); c.width = c.height = 256; draw(c.getContext('2d')); return new THREE.CanvasTexture(c); }
+function atAurora(c1, c2, ph) {
+  return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    uniforms: { uT: { value: 0 }, uO: { value: 0 }, c1: { value: new THREE.Color(c1) }, c2: { value: new THREE.Color(c2) }, ph: { value: ph } },
+    vertexShader: 'varying vec2 vUv;uniform float uT,ph;void main(){vUv=uv;vec3 p=position;p.x+=sin(uv.x*9.+uT*.7+ph)*40.+sin(uv.x*23.-uT*1.3)*12.;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
+    fragmentShader: 'varying vec2 vUv;uniform float uT,uO,ph;uniform vec3 c1,c2;void main(){float r=.55+.45*sin(vUv.x*70.+uT*2.+ph*3.)*sin(vUv.x*31.-uT*.8);float v=pow(vUv.y,.6)*pow(1.-vUv.y,1.4)*4.;gl_FragColor=vec4(mix(c1,c2,vUv.y)*v*r,uO);}' });
+}
+function buildAtmo() {  if (atmo) return atmo;
+  const R = AT.R, g = new THREE.Group(); g.visible = false; scene.add(g);
+  const A = { g: g, ly: -1, clouds: [], met: [], aur: [], oz: [] };
+  /* الأرض والسحب */
+  const earthTex = atTex(512, 256, function (u, v) {
+    const h = atFbm(u, v, 0), lat = Math.abs(v - 0.5) * 2;
+    if (lat > 0.88 + h * 0.05) return [235, 242, 250, 255];
+    if (h > 0.05) { const k = Math.min(1, (h - 0.05) * 1.6); return [60 + 90 * k, 90 + 40 * (1 - k), 45 + 25 * (1 - k), 255]; }
+    const d = Math.min(1, (0.05 - h) * 2.2); return [10, 40 + 30 * (1 - d), 90 + 70 * (1 - d), 255];
+  });
+  const cloudTex = atTex(512, 256, function (u, v) { const n = atFbm(u, v, 9) + atFbm(u * 2, v * 2, 3) * 0.5; const a = Math.max(0, Math.min(1, (n - 0.1) * 1.6)); return [255, 255, 255, a * 210]; });
+  A.earth = new THREE.Mesh(new THREE.SphereGeometry(R, 96, 64), new THREE.MeshStandardMaterial({ map: earthTex, roughness: 0.95, metalness: 0 }));
+  A.cl = new THREE.Mesh(new THREE.SphereGeometry(R * 1.007, 80, 56), new THREE.MeshLambertMaterial({ map: cloudTex, transparent: true, depthWrite: false }));
+  A.earth.position.copy(AT.E); A.cl.position.copy(AT.E); g.add(A.earth, A.cl); A.cl.visible = false;
+  A.shell = new THREE.Mesh(new THREE.SphereGeometry(R * 1.09, 64, 48), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide, uniforms: { uO: { value: 0 } },
+    vertexShader: 'varying vec3 vN;void main(){vN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec3 vN;uniform float uO;void main(){float i=pow(max(0.,.62-dot(vN,vec3(0.,0.,1.))),3.);gl_FragColor=vec4(.25,.55,1.,1.)*i*uO*2.4;}' }));
+  A.shell.position.copy(AT.E); g.add(A.shell);
+  /* الإضاءة: الشمس */
+  const sunPos = new THREE.Vector3(1300, 600, -3200);
+  A.sunL = new THREE.DirectionalLight(0xfff1d6, 2.3); A.sunL.position.set(2200, 900, 1800); g.add(A.sunL);
+  A.amb = new THREE.AmbientLight(0x4466aa, 0.4); g.add(A.amb);
+  const glowT = atGlow(function (x) { const r = x.createRadialGradient(128, 128, 0, 128, 128, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.18, 'rgba(255,230,170,.85)'); r.addColorStop(0.5, 'rgba(255,150,60,.22)'); r.addColorStop(1, 'rgba(255,120,40,0)'); x.fillStyle = r; x.fillRect(0, 0, 256, 256); });
+  A.sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  A.sun.position.copy(sunPos); A.sun.scale.set(1100, 1100, 1); g.add(A.sun);
+  /* القمر */
+  const moonTex = atGlow(function (x) { x.fillStyle = '#b9b6ad'; x.fillRect(0, 0, 256, 256); for (let i = 0; i < 70; i++) { const px = Math.random() * 256, py = Math.random() * 256, r = 3 + Math.random() * 20; x.fillStyle = 'rgba(70,68,64,' + (0.15 + Math.random() * 0.25) + ')'; x.beginPath(); x.arc(px, py, r, 0, 6.3); x.fill(); x.fillStyle = 'rgba(235,232,222,.25)'; x.beginPath(); x.arc(px - r * 0.2, py - r * 0.2, r * 0.7, 0, 6.3); x.fill(); } });
+  A.moon = new THREE.Mesh(new THREE.SphereGeometry(230, 48, 32), new THREE.MeshStandardMaterial({ map: moonTex, roughness: 1 }));
+  A.moon.position.set(-1250, 350, -2500); g.add(A.moon);
+  /* مجرة بعيدة */
+  const galT = atGlow(function (x) { x.translate(128, 128); const r = x.createRadialGradient(0, 0, 0, 0, 0, 128); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.12, 'rgba(240,171,252,.8)'); r.addColorStop(0.5, 'rgba(120,50,200,.25)'); r.addColorStop(1, 'rgba(60,20,120,0)'); x.fillStyle = r; x.fillRect(-128, -128, 256, 256); for (let i = 0; i < 1400; i++) { const t = Math.random(), rad = t * 118, a = (i % 3) * 2.094 + t * 7 + (Math.random() - 0.5) * 0.4; x.fillStyle = 'rgba(' + (200 + 55 * (1 - t) | 0) + ',' + (150 + 60 * (1 - t) | 0) + ',255,' + (0.9 - t * 0.7) + ')'; x.fillRect(Math.cos(a) * rad, Math.sin(a) * rad * 0.62, 1.6, 1.6); } });
+  A.gal = new THREE.Sprite(new THREE.SpriteMaterial({ map: galT, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
+  A.gal.position.copy(AT.G); A.gal.scale.set(1000, 1000, 1); g.add(A.gal);
+  /* نجوم الفضاء */
+  const sp = new Float32Array(5000 * 3); for (let i = 0; i < 5000; i++) { const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1), r = 7000; sp[i * 3] = r * Math.sin(b) * Math.cos(a); sp[i * 3 + 1] = r * Math.cos(b); sp[i * 3 + 2] = r * Math.sin(b) * Math.sin(a); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3));
+  window.__atS = [window.__mkStars(5000, 6500, 1.4, 3.6, [0.6, 0.08, 0.95], 1), window.__mkStars(1500, 3400, 2.4, 6.5, [0.58, 0.1], 1), window.__mkStars(260, 1900, 4, 11, [0.12, 0.62], 1)]; window.__atS.forEach(function (L) { g.add(L); });
+  A.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false })); g.add(A.stars);
+  /* السحب */
+  const puff = atGlow(function (x) { for (let i = 0; i < 16; i++) { const px = 60 + Math.random() * 136, py = 100 + Math.random() * 56, r = 36 + Math.random() * 44, q = x.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = q; x.fillRect(0, 0, 256, 256); } });
+  for (let i = 0; i < 0; i++) { const hi = i > 78, s = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, transparent: true, depthWrite: false, opacity: 0.4, color: 0xffd9bf })); const sc = hi ? 520 + Math.random() * 320 : 110 + Math.random() * 190; s.scale.set(sc, sc * 0.5, 1); s.position.set((Math.random() - 0.5) * 2200, hi ? 380 + Math.random() * 140 : 30 + Math.random() * 230, 200 - Math.random() * 1700); s.userData.dx = 4 + Math.random() * 8; A.clouds.push(s); g.add(s); }
+  /* طبقة الأوزون */
+  const ozM = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: { uO: { value: 0 }, uT: { value: 0 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader: 'varying vec2 vUv;uniform float uO,uT;void main(){float d=length(vUv-.5)*2.;float a=(1.-smoothstep(.2,1.,d))*(.6+.4*sin(d*30.-uT*1.5));gl_FragColor=vec4(.3,.75,1.,a*uO*.13);}' });
+  for (let i = 0; i < 3; i++) { const m = new THREE.Mesh(new THREE.CircleGeometry(3200, 48), ozM); m.rotation.x = -Math.PI / 2; m.position.y = 520 + i * 55; A.oz.push(m); g.add(m); } A.ozM = ozM;
+  /* الشهب */
+  const mp = new Float32Array(14 * 6), mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+  A.metMat = new THREE.LineBasicMaterial({ color: 0xffe6c0, transparent: true, opacity: 0, blending: THREE.AdditiveBlending }); A.metGeo = mg; g.add(new THREE.LineSegments(mg, A.metMat));
+  for (let i = 0; i < 14; i++) A.met.push({ p: new THREE.Vector3(), v: new THREE.Vector3(), l: -Math.random() * 3 });
+  /* الشفق القطبي */
+  [[0x22ff99, 0xaa44ff, 0], [0x33ffcc, 0x5577ff, 1.7], [0x66ff88, 0xff44bb, 3.1], [0x22ffaa, 0x8844ff, 4.4]].forEach(function (c, i) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(760, 300, 48, 1), atAurora(c[0], c[1], c[2])); const a = -0.9 + i * 0.6;
+    const nn = new THREE.Vector3(Math.sin(a) * 0.55, 1, -0.55 - 0.1 * i).normalize();
+    m.position.copy(AT.E).addScaledVector(nn, AT.R * 1.015 + 140); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), nn); A.aur.push(m); g.add(m);
+  });
+  const mc = moonTex.image, mx = mc.getContext('2d');
+  for (let i = 0; i < 7; i++) { const px = Math.random() * 256, py = 30 + Math.random() * 196, r = 20 + Math.random() * 38, q = mx.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, 'rgba(40,40,48,.55)'); q.addColorStop(1, 'rgba(40,40,48,0)'); mx.fillStyle = q; mx.fillRect(px - r, py - r, r * 2, r * 2); }
+  for (let i = 0; i < 60; i++) { const px = Math.random() * 256, py = Math.random() * 256, r = 2 + Math.random() * 7; mx.strokeStyle = 'rgba(245,242,232,.5)'; mx.lineWidth = 1.2; mx.beginPath(); mx.arc(px, py, r, 0.6, 3.5); mx.stroke(); mx.strokeStyle = 'rgba(30,30,36,.5)'; mx.beginPath(); mx.arc(px, py, r, 3.7, 6.7); mx.stroke(); }
+  moonTex.needsUpdate = true; A.moon.material.bumpMap = moonTex; A.moon.material.bumpScale = 4; A.moon.material.needsUpdate = true;
+  const hT = atGlow(function (x) { const r = x.createRadialGradient(128, 128, 20, 128, 128, 128); r.addColorStop(0, 'rgba(255,200,120,.5)'); r.addColorStop(.4, 'rgba(255,120,60,.14)'); r.addColorStop(1, 'rgba(255,80,30,0)'); x.fillStyle = r; x.fillRect(0, 0, 256, 256); });
+  const rT = atGlow(function (x) { x.translate(128, 128); for (let i = 0; i < 28; i++) { x.rotate(6.283 / 28); const g = x.createLinearGradient(0, 0, 0, 126); g.addColorStop(0, 'rgba(255,230,170,.5)'); g.addColorStop(1, 'rgba(255,200,120,0)'); x.fillStyle = g; x.fillRect(-1.2, 0, 2.4, 126 * (0.5 + 0.5 * ((i * 7) % 5) / 5)); } });
+  const sm = function (m) { return new THREE.SpriteMaterial({ map: m, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }); };
+  const xT = atGlow(function (x) { x.translate(128, 128); const r = x.createRadialGradient(0, 0, 0, 0, 0, 40); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.35, 'rgba(240,171,252,.55)'); r.addColorStop(1, 'rgba(160,80,255,0)'); x.fillStyle = r; x.fillRect(-128, -128, 256, 256); [0, 1.5708].forEach(function (a) { x.save(); x.rotate(a); const l = x.createLinearGradient(-126, 0, 126, 0); l.addColorStop(0, 'rgba(216,180,254,0)'); l.addColorStop(.5, 'rgba(255,255,255,.95)'); l.addColorStop(1, 'rgba(216,180,254,0)'); x.fillStyle = l; x.fillRect(-126, -1.4, 252, 2.8); x.restore(); }); });
+  A.galF = new THREE.Sprite(sm(xT)); g.add(A.galF);
+  A.fl = [[.35, 260, 0xffc880], [.6, 420, 0x9ec5ff], [.85, 200, 0xffa0e0]].map(function (c) { const f = new THREE.Sprite(sm(glowT)); f.material.color.setHex(c[2]); f.userData = { f: c[0], s: c[1] }; f.visible = false; g.add(f); return f; });
+  A.sunH = new THREE.Sprite(sm(hT)); A.sunR = new THREE.Sprite(sm(rT)); g.add(A.sunH, A.sunR);
+  const spn = 140, spp = new Float32Array(spn * 3), spd = [];
+  for (let i = 0; i < spn; i++) spd.push({ a: Math.random() * 6.283, r: 500 + Math.random() * 900, v: (0.1 + Math.random() * 0.3) * (Math.random() < .5 ? 1 : -1), h: (Math.random() - .5) * 500 });
+  const spg = new THREE.BufferGeometry(); spg.setAttribute('position', new THREE.BufferAttribute(spp, 3));
+  A.sp = new THREE.Points(spg, new THREE.PointsMaterial({ map: glowT, color: 0xffd9a0, size: 150, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); A.sp.frustumCulled = false; A.spd = spd; g.add(A.sp);
+  const dn = 700, dp = new Float32Array(dn * 3);
+  for (let i = 0; i < dn; i++) { dp[i * 3] = (Math.random() - .5) * 1400; dp[i * 3 + 1] = Math.random() * 1900; dp[i * 3 + 2] = -300 + Math.random() * 4000; }
+  const dg = new THREE.BufferGeometry(); dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  A.dust = new THREE.Points(dg, new THREE.PointsMaterial({ map: glowT, color: 0xcfe0ff, size: 3, sizeAttenuation: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 })); A.dust.frustumCulled = false; g.add(A.dust);
+  A.oz.forEach(function (m) { m.visible = false; });
+  A.rings = [[250, 0x7dd3fc], [650, 0xa78bfa], [1000, 0xfbbf24], [1400, 0x34d399]].map(function (c) {
+    const r = c[0] + 914;
+    const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      uniforms: { uT: { value: 0 }, uO: { value: 0 }, uF: { value: 1 }, uTa: { value: 6 }, uHit: { value: new THREE.Vector3() }, uHit2: { value: new THREE.Vector3() }, uE: { value: AT.E.clone() }, uC: { value: new THREE.Color(c[1]) } },
+      vertexShader: 'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
+      fragmentShader: 'varying vec3 vW;uniform float uT,uO,uF,uTa;uniform vec3 uC,uHit,uHit2,uE;void main(){vec3 n=normalize(vW-uE);vec3 vd=normalize(cameraPosition-vW);float fr=pow(1.-abs(dot(n,vd)),2.6);float lat=asin(clamp(n.y,-1.,1.));float lon=atan(n.z,n.x);float gr=pow(abs(sin(lat*36.)),30.)+.7*pow(abs(sin(lon*36.+uT*.25)),30.);float d=distance(vW,uHit);float rip=max(0.,sin(d*.05-uT*5.))*exp(-d*.0045);float wd=distance(vW,uHit2);float wv=exp(-pow((wd-uTa*850.)/130.,2.))*exp(-uTa*.55);float sp=pow(.5+.5*sin(lat*14.-uT*1.3),14.);float a=fr*.5+gr*(.07+.1*fr)+rip*.3+wv*.9+sp*.06+uO*(.18+fr*.8);gl_FragColor=vec4(uC+vec3(wv*.4),a*uF);}' });
+    const o = new THREE.Mesh(new THREE.SphereGeometry(r, 128, 80), m); o.position.copy(AT.E); o.frustumCulled = false; g.add(o); return { m: m, y: c[0], r: r, mesh: o };
+  });
+  atmo = A; return A;
+}
+function startAtmo() {
+  const A = buildAtmo(); hideBubble();
+  cine.stage = 'atmo'; cine.t = 0; state = 'ATMO'; A.g.visible = true; A.ly = -1;
+  A.p0 = camera.position.clone(); const d = new THREE.Vector3(); camera.getWorldDirection(d); A.l0 = camera.position.clone().addScaledVector(d, 200);
+  scene.background = new THREE.Color(0x0d0c24);
+  A.G0 = distantGalaxySprite.position.clone(); A.gO = Math.max(0.6, distantGalaxySprite.material.opacity);
+  [distantGalaxySprite, distantGalaxyCorePoint, distantGalaxyStarCross, distantGalaxyHalo].forEach(function (o) { o.visible = false; });
+  camera.far = 14000; camera.updateProjectionMatrix();
+  elCurtain.style.transition = 'opacity 1.1s ease'; elCurtain.style.opacity = '0';
+  playPing(220, 1.4, 0.07); sfxAscent();
+}
+function atGalF(t) { const A = atmo, s = A.gal.scale.x * 2.4 * (1 + Math.sin(t * 3) * 0.07); A.galF.position.copy(A.gal.position); A.galF.scale.set(s, s, 1); A.galF.material.opacity = 0.85 * A.gal.material.opacity; A.galF.material.rotation = t * 0.15; }
+function atCamPose(u, out, look) {
+  const y0 = atmo.p0.y, vv = u * u * u * (u * (6 * u - 15) + 10), y = y0 + (1800 - y0) * (0.22 * u + 0.78 * vv), z = 3600 * Math.pow(vv, 2.2);
+  out.set(0, y, z);
+  const s = atSmooth(0.3, 1, u), k = atSmooth(0, 0.1, u);
+  look.set(0, y - 20, -600).lerp(new THREE.Vector3(0, -450, -1000), s).lerp(atmo.l0, 1 - k);
+  const pn = window.__pnt || { x: 0, y: 0 }, pf = 1 - atSmooth(0.88, 1, u);
+  out.x += pn.x * 70 * pf; look.x += pn.x * 260 * pf; look.y -= pn.y * 140 * pf;
+  return y;
+}
+function atmoFrame(dt) {
+  const A = atmo, t = totalElapsedSec, u = Math.min(cine.t / AT.T, 1), look = new THREE.Vector3();
+  const y = atCamPose(u, camera.position, look);
+  camera.lookAt(look);
+  if (A.sk > 0) { camera.position.x += (Math.random() - 0.5) * A.sk * 14; camera.position.y += (Math.random() - 0.5) * A.sk * 10; A.sk = Math.max(0, A.sk - dt * 1.6); }
+  /* لون السماء */
+  let i = 0; while (i < AT_SKY.length - 2 && y > AT_SKY[i + 1][0]) i++;
+  const k = atSmooth(AT_SKY[i][0], AT_SKY[i + 1][0], y);
+  scene.background.setHex(AT_SKY[i][1]).lerp(new THREE.Color(AT_SKY[i + 1][1]), k);
+  const clr = new THREE.Color(0xc9a8a0).lerp(new THREE.Color(0x5d6ea8), atSmooth(150, 600, y));
+  A.clouds.forEach(function (c) { c.position.x += c.userData.dx * dt; if (c.position.x > 1100) c.position.x = -1100; c.material.color.copy(clr); c.material.opacity = 0.42 * (1 - atSmooth(450, 800, y)); });
+  if (y > 450 && landingGroup.visible) landingGroup.visible = false;
+  A.cl.rotation.y += dt * 0.004; A.earth.rotation.y += dt * 0.002;
+  A.stars.material.opacity = 0; window.__starO.value = atSmooth(250, 1100, y);
+  A.shell.material.uniforms.uO.value = atSmooth(450, 1500, y);
+  A.sun.material.opacity = 0; A.moon.visible = false; A.sun.visible = false;
+  A.gal.material.opacity = A.gO + (0.9 - A.gO) * atSmooth(0, 0.3, u);
+  { const vv = u * u * u * (u * (6 * u - 15) + 10); A.gal.position.lerpVectors(A.G0, AT.G, vv); const gs = 12 + 248 * Math.pow(vv, 1.3); A.gal.scale.set(gs, gs * (0.667 + 0.333 * vv), 1); atGalF(t); }
+  A.dust.material.opacity = 0.75 * atSmooth(0, 0.12, u) * (1 - atSmooth(0.8, 0.98, u)); A.dust.material.size = 2.5 + 2.5 * u;
+  A.sunH.visible = A.sunR.visible = A.sp.visible = false; A.fl.forEach(function (f) { f.visible = false; });
+  camera.fov = 58 + 9 * Math.sin(u * Math.PI) * (0.4 + u); camera.updateProjectionMatrix();
+  A.sunL.intensity = 0.4 + 1.9 * atSmooth(0.2, 0.9, u); A.amb.intensity = 0.4 + 0.3 * Math.sin(u * 3);
+  /* الأوزون */
+  A.ozM.uniforms.uO.value = Math.max(0, 1 - Math.abs(y - 580) / 260); A.ozM.uniforms.uT.value = t;
+  { const pn = window.__pnt || { x: 0, y: 0 }, rd = new THREE.Vector3(pn.x * 2, -pn.y * 2, 0.5).unproject(camera).sub(camera.position).normalize(), nt = window.__tapNew; window.__tapNew = false;
+    A.rings.forEach(function (R, i) {
+      const U = R.m.uniforms, dd = (camera.position.y - R.y) / 70, bl = Math.min(1, Math.max(0, (camera.position.y - R.y) / 600));
+      U.uT.value = t; U.uO.value = Math.exp(-dd * dd); U.uF.value = (1 - atSmooth(0.78, 1, u)) * (1 - bl * bl) * 0.95;
+      const oc = camera.position.clone().sub(AT.E), bq = oc.dot(rd), hq = bq * bq - (oc.lengthSq() - R.r * R.r), sq = Math.sqrt(Math.max(hq, 0)), t1 = -bq - sq, tt = hq > 0 ? (t1 > 0 ? t1 : -bq + sq) : 3000;
+      U.uHit.value.copy(camera.position).addScaledVector(rd, Math.max(tt, 0));
+      if (nt) { U.uHit2.value.copy(U.uHit.value); U.uTa.value = 0; }
+      U.uTa.value = Math.min(U.uTa.value + dt, 6); R.mesh.scale.setScalar(1 + Math.sin(t * 0.8 + i * 1.7) * 0.004); R.mesh.rotation.y += dt * (0.01 + i * 0.006);
+    }); }
+  /* الشهب */
+  const mw = Math.max(0, 1 - Math.abs(y - 880) / 480); A.metMat.opacity = mw * 0.95;
+  const mp = A.metGeo.attributes.position.array;
+  A.met.forEach(function (m, j) {
+    m.l += dt; if (m.l > 1.1) { m.l = -Math.random() * 2.2; m.p.set((Math.random() - 0.3) * 1800, y + (Math.random() - 0.2) * 450, camera.position.z - 500 - Math.random() * 1200); m.v.set(-1, -0.28, 0.05).multiplyScalar(1300 + Math.random() * 700); }
+    const h = m.l < 0 ? m.p : m.p.clone().addScaledVector(m.v, m.l), tl = h.clone().addScaledVector(m.v, -0.09);
+    const o = j * 6, vis = m.l >= 0; mp[o] = h.x; mp[o + 1] = h.y; mp[o + 2] = h.z; mp[o + 3] = vis ? tl.x : h.x; mp[o + 4] = vis ? tl.y : h.y; mp[o + 5] = vis ? tl.z : h.z;
+  });
+  A.metGeo.attributes.position.needsUpdate = true;
+  /* الشفق */
+  const aw = atSmooth(850, 1100, y) * (1 - atSmooth(1500, 1750, y));
+  A.aur.forEach(function (m) { m.material.uniforms.uT.value = t; m.material.uniforms.uO.value = aw; m.visible = aw > 0.01; });
+  /* اسم الطبقة */
+  let li = 0; while (y > AT_LAYERS[li][0]) li++;
+  if (li !== A.ly) { const first0 = A.ly < 0; A.ly = li; if (!first0) { sfxLayer(li); window.__layerFx(); A.sk = 1; } elLayer.classList.remove('on'); setTimeout(function () { elLayer.textContent = AT_LAYERS[li][1]; elLayer.classList.add('on'); }, 380); }
+  if (u >= 1) { cine.stage = 'space'; cine.t = 0; elLayer.classList.remove('on'); }
+}
+function spaceFrame3(dt) {
+  const A = atmo, t = cine.t;
+  const k = atSmooth(0, 3.5, t); A.moon.visible = A.sun.visible = true;
+  const hf = Math.atan(Math.tan(0.506) * Math.max(0.4, camera.aspect)), sxo = 6600 * Math.tan(hf * 0.62);
+  A.sun.position.set(sxo, 1500, -3000); A.sun.scale.setScalar(1500 + Math.sin(t * 1.7) * 40); A.sun.material.opacity = k;
+  A.moon.position.set(-sxo, 1250, -3000); A.moon.scale.setScalar(1.4); A.moon.material.opacity = 1;
+  camera.fov = 58; camera.updateProjectionMatrix();
+  const ep = new THREE.Vector3().lerpVectors(AT.E, new THREE.Vector3(0, -810, 600), k);
+  A.earth.position.copy(ep); A.cl.position.copy(ep); A.shell.position.copy(ep); A.shell.material.uniforms.uO.value = 1;
+  A.sunH.visible = A.sunR.visible = A.sp.visible = true; atGalF(t); if (!A.sp3) { A.sp3 = true; sfxSpace(); }
+  const fc = new THREE.Vector3(0, 380, -2200); A.fl.forEach(function (f) { f.visible = true; f.position.lerpVectors(A.sun.position, fc, f.userData.f); f.scale.setScalar(f.userData.s * (1 + Math.sin(t * 1.3 + f.userData.f * 9) * 0.1)); f.material.opacity = 0.2 * k; });
+  A.sunH.position.copy(A.sun.position); A.sunH.scale.setScalar(3600 + Math.sin(t * 1.1) * 150); A.sunH.material.opacity = 0.45 * k;
+  A.sunR.position.copy(A.sun.position); A.sunR.scale.setScalar(2600); A.sunR.material.rotation += dt * 0.05; A.sunR.material.opacity = 0.32 * k;
+  const spa = A.sp.geometry.attributes.position.array;
+  A.spd.forEach(function (q, i) { q.a += q.v * dt; spa[i * 3] = A.sun.position.x + Math.cos(q.a) * q.r; spa[i * 3 + 1] = A.sun.position.y + q.h + Math.sin(q.a * 2) * 60; spa[i * 3 + 2] = A.sun.position.z + Math.sin(q.a) * q.r * 0.4; });
+  A.sp.geometry.attributes.position.needsUpdate = true; A.sp.material.opacity = 0.7 * k;
+  A.moon.rotation.x = 0.15; A.moon.rotation.y += dt * 0.08;
+  camera.position.set(Math.sin(t * 0.15) * 40, 1800 + Math.cos(t * 0.2) * 14, 3600);
+  camera.lookAt(0, 380 + Math.sin(t * 0.17) * 12, -2200);
+  A.moon.rotation.y += dt * 0.05; A.cl.rotation.y += dt * 0.006;
+  A.gal.material.opacity = 0.85 + Math.sin(t * 1.3) * 0.08; A.gal.material.rotation += dt * 0.02;
+  if (!cine.m3 && t > 3.5) { cine.m3 = true; showBubble(MSG3, 'يلا سوسي', false); }
+}
+function startCruise() {
+  hideBubble(); cine.stage = 'cruise'; cine.t = 0; cine.wst = false; playPing(523.25, 1.2, 0.08); sfxCruise();
+}
+function cruiseFrame(dt) {
+  const A = atmo, t = cine.t, dir = AT.G.clone().sub(camera.position), dist = dir.length(); dir.normalize();
+  const sp = 6 + Math.pow(t, 2.1) * 1.13;
+  if (dist > 700) camera.position.addScaledVector(dir, sp * dt);
+  camera.lookAt(AT.G);
+  A.gal.material.opacity = 0.9; { const ap = 1 - Math.min(1, Math.max(0, (dist - 700) / 6500)), gs2 = 260 + 740 * ap * ap; A.gal.scale.set(gs2, gs2, 1); atGalF(t); }
+  if (!cine.wst && t > 11) { cine.wst = true; state = 'WARP'; warpElapsed = 0; warpGroup.visible = true; warpHud.classList.add('visible'); playWarpJumpSound(WARP_DURATION); }
+  if (cine.wst) { warpMat.opacity = 0.92 * atSmooth(0, 5, warpElapsed); warpGroup.position.copy(camera.position); warpGroup.quaternion.copy(camera.quaternion); }
+}
+
+      function startStrata() { startAtmo(); }
+      function startStrataLegacy() {
+        cine.stage = 'strata'; cine.t = 0; cine.layer = -2;
+        landingGroup.visible = false;
+        grains = []; debris = []; stars = [];
+        for (let i = 0; i < 240; i++) grains.push({ x: Math.random(), d: -0.3 + Math.random() * 1.4, s: 1 + Math.random() * 3, l: Math.random() > 0.6 });
+        for (let i = 0; i < 70; i++) debris.push({ a: Math.random() * 6.283, r: Math.random(), z: 0.3 + Math.random() });
+        for (let i = 0; i < 240; i++) stars.push({ a: Math.random() * 6.283, r: 10 + Math.random() * 600, v: 6 + Math.random() * 30, z: 1 + Math.random() * 2, f: 0.6 + Math.random() * 1.4 });
+        SC.style.opacity = '1';
+      }
+
+      function strataFrame(dt) {
+        const T = 13, W = SC.width, H = SC.height, cx = W / 2, cy = H / 2, Rm = Math.hypot(cx, cy);
+        const u0 = Math.min(cine.t / T, 1), u = u0 < 0.5 ? 2 * u0 * u0 : 1 - Math.pow(-2 * u0 + 2, 2) / 2;
+        const span = H * 3.4, Y = function (w) { return cy - (w - u) * span; };
+        sx.globalCompositeOperation = 'source-over';
+        sx.fillStyle = '#05060f'; sx.fillRect(0, 0, W, H);
+        for (let i = 0; i < LAYERS.length; i++) {
+          const L = LAYERS[i], y0 = Y(i ? LAYERS[i - 1][3] : -0.3), y1 = Y(L[3]);
+          if (y0 < 0 || y1 > H) continue;
+          const g = sx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, L[1]); g.addColorStop(1, L[2]);
+          sx.fillStyle = g; sx.fillRect(0, y1, W, y0 - y1 + 1);
+          sx.fillStyle = 'rgba(255,255,255,0.22)'; sx.fillRect(0, y1 - 1, W, 2);
+        }
+        const u1 = H / 400;
+        for (let i = 0; i < grains.length; i++) {
+          const g = grains[i], y = Y(g.d);
+          if (y < -9 || y > H + 9) continue;
+          sx.fillStyle = g.l ? 'rgba(255,255,255,0.10)' : 'rgba(0,0,0,0.22)';
+          sx.fillRect(g.x * W, y, g.s * u1 * 6, g.s * u1 * 3);
+        }
+        const sp = 0.3 + 1.7 * Math.sin(Math.PI * u0);
+        sx.fillStyle = 'rgba(255,255,255,0.10)';
+        for (let i = 0; i < debris.length; i++) {
+          const d = debris[i];
+          d.r += (0.12 + 0.9 * d.r) * sp * dt * d.z;
+          if (d.r > 1.1) { d.r = 0.02 + Math.random() * 0.1; d.a = Math.random() * 6.283; }
+          const rr = d.r * Rm, s = (2 + d.r * 16) * (H / 800);
+          sx.fillRect(cx + Math.cos(d.a) * rr, cy + Math.sin(d.a) * rr, s * 1.4, s);
+        }
+        sx.globalCompositeOperation = 'lighter';
+        const hot = Math.pow(u, 2.2), gl = sx.createRadialGradient(cx, cy, 0, cx, cy, Rm * 0.8);
+        gl.addColorStop(0, 'rgba(150,110,255,' + (hot * 0.5).toFixed(3) + ')'); gl.addColorStop(1, 'rgba(90,50,200,0)');
+        sx.fillStyle = gl; sx.fillRect(0, 0, W, H);
+        sx.globalCompositeOperation = 'source-over';
+        const vg = sx.createRadialGradient(cx, cy, Rm * 0.25, cx, cy, Rm);
+        vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.62)');
+        sx.fillStyle = vg; sx.fillRect(0, 0, W, H);
+        const li = LAYERS.findIndex(function (L) { return u < L[3]; });
+        if (li !== cine.layer && li >= 0) {
+          cine.layer = li; elLayer.classList.remove('on');
+          setTimeout(function () { elLayer.textContent = LAYERS[li][0]; elLayer.classList.add('on'); }, 250);
+          playPing(70 - li * 6, 0.7, 0.5);
+        }
+        if (cine.t > T - 0.5 && !cine.fl) { cine.fl = true; elCurtain.style.background = '#fff'; elCurtain.style.transition = 'opacity 0.5s ease'; elCurtain.style.opacity = '1'; }
+        if (cine.t >= T) {
+          cine.stage = 'space'; cine.t = 0; cine.fl = false; elLayer.classList.remove('on');
+          elCurtain.style.transition = 'opacity 1.6s ease'; elCurtain.style.opacity = '0';
+          setTimeout(function () { elCurtain.style.background = '#05040c'; elCurtain.style.transition = 'opacity 2.2s ease'; }, 1700);
+        }
+      }
+
+      function spaceFrame(dt) {
+        const W = SC.width, H = SC.height, cx = W * 0.5, cy = H * 0.42, t = cine.t, Rm = Math.hypot(W, H) * 0.6;
+        sx.globalCompositeOperation = 'source-over';
+        const bg = sx.createRadialGradient(cx, cy, 0, cx, cy, H);
+        bg.addColorStop(0, '#1a0b33'); bg.addColorStop(0.5, '#080515'); bg.addColorStop(1, '#000');
+        sx.fillStyle = bg; sx.fillRect(0, 0, W, H);
+        for (let i = 0; i < stars.length; i++) {
+          const s = stars[i];
+          s.r += s.v * dt * (1 + t * 0.05);
+          if (s.r > Rm) { s.r = 8 + Math.random() * 40; s.a = Math.random() * 6.283; }
+          sx.fillStyle = 'rgba(255,255,255,' + (0.25 + 0.5 * Math.abs(Math.sin(t * s.f + s.a))).toFixed(2) + ')';
+          sx.fillRect(cx + Math.cos(s.a) * s.r, cy + Math.sin(s.a) * s.r, s.z, s.z);
+        }
+        sx.globalCompositeOperation = 'lighter';
+        const k = Math.min(t / 9, 1), rad = (0.02 + 0.05 * k) * H * (1 + 0.08 * Math.sin(t * 2.4));
+        const g1 = sx.createRadialGradient(cx, cy, 0, cx, cy, rad * 6);
+        g1.addColorStop(0, 'rgba(216,180,254,0.9)'); g1.addColorStop(0.2, 'rgba(147,51,234,0.5)'); g1.addColorStop(1, 'rgba(76,29,149,0)');
+        sx.fillStyle = g1; sx.fillRect(0, 0, W, H);
+        const g2 = sx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        g2.addColorStop(0, 'rgba(255,255,255,1)'); g2.addColorStop(1, 'rgba(216,180,254,0)');
+        sx.fillStyle = g2; sx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+        if (!cine.m3 && t > 3.5) { cine.m3 = true; showBubble(MSG3, 'يلا سوسي', false); }
+      }
+
+      /* المرحلة 4: السفر بسرعة الضوء */
+      function startWarpNow() { startCruise(); }
+      function startWarpLegacy() {
+        hideBubble(); cine.stage = 'warp'; SC.style.opacity = '0';
+        state = 'WARP'; warpElapsed = 0;
+        landingGroup.visible = false; warpGroup.visible = true;
+        camera.position.set(0, 0, 12); camera.lookAt(0, 0, -100);
+        warpHud.classList.add('visible');
+        playPing(523.25, 1.2, 0.08); playWarpJumpSound(WARP_DURATION);
+      }
+
+      /* المرحلة 5: الثقب الأسود */
+      function sfxHole() {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb();
+        const o = audioCtx.createOscillator(), og = audioCtx.createGain(); o.type = 'sine';
+        o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(24, t + 4.8);
+        og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.6, t + 3.5); og.gain.exponentialRampToValueAtTime(0.0001, t + 5.2);
+        o.connect(og); og.connect(masterGain); og.connect(rv); o.start(t); o.stop(t + 5.3);
+        const n = audioCtx.createBufferSource(); n.buffer = makeNoiseBuffer(5.2);
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+        bp.frequency.setValueAtTime(3200, t); bp.frequency.exponentialRampToValueAtTime(140, t + 4.8);
+        const ng = audioCtx.createGain(); ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(0.35, t + 3); ng.gain.linearRampToValueAtTime(0.0001, t + 5.2);
+        n.connect(bp); bp.connect(ng); ng.connect(masterGain); ng.connect(rv); n.start(t); n.stop(t + 5.3);
+      }
+
+      function sfxAscent() {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb(), D = AT.T;
+        const n = audioCtx.createBufferSource(); n.buffer = makeNoiseBuffer(D + 1);
+        const lp = audioCtx.createBiquadFilter(); lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(160, t); lp.frequency.exponentialRampToValueAtTime(2400, t + D * 0.8); lp.frequency.exponentialRampToValueAtTime(300, t + D);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 3); g.gain.linearRampToValueAtTime(0.38, t + D * 0.8); g.gain.linearRampToValueAtTime(0.0001, t + D);
+        n.connect(lp); lp.connect(g); g.connect(masterGain); g.connect(rv); n.start(t); n.stop(t + D + 1);
+        const o = audioCtx.createOscillator(), og = audioCtx.createGain(), of = audioCtx.createBiquadFilter(); o.type = 'sawtooth'; of.type = 'lowpass'; of.frequency.value = 420;
+        o.frequency.setValueAtTime(38, t); o.frequency.exponentialRampToValueAtTime(220, t + D * 0.85);
+        og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(0.15, t + 4); og.gain.linearRampToValueAtTime(0.0001, t + D);
+        o.connect(of); of.connect(og); og.connect(masterGain); o.start(t); o.stop(t + D + 0.1);
+      }
+      function sfxLayer(i) {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb();
+        const n = audioCtx.createBufferSource(); n.buffer = makeNoiseBuffer(1.8);
+        const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2; bp.frequency.setValueAtTime(300, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 1.3);
+        const g = audioCtx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.5, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+        n.connect(bp); bp.connect(g); g.connect(masterGain); g.connect(rv); n.start(t); n.stop(t + 1.8);
+        const o = audioCtx.createOscillator(), og = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(38, t + 0.8);
+        og.gain.setValueAtTime(0.5, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.9); o.connect(og); og.connect(masterGain); o.start(t); o.stop(t + 1);
+        playPing(523.25 * Math.pow(1.2599, i), 1.4, 0.06); playPing(784 * Math.pow(1.2599, i), 1.6, 0.04);
+      }
+      function sfxSpace() {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb();
+        [110, 220, 330, 440, 554.4, 660].forEach(function (f, i) {
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = i % 2 ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = (i - 3) * 4;
+          g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 3.5); g.gain.linearRampToValueAtTime(0.0001, t + 11);
+          o.connect(g); g.connect(masterGain); g.connect(rv); o.start(t); o.stop(t + 11.1);
+        });
+      }
+      function sfxCruise() {
+        if (!audioCtx || !masterGain || muted) return;
+        const t = audioCtx.currentTime, rv = getReverb();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass';
+        o.frequency.setValueAtTime(42, t); o.frequency.exponentialRampToValueAtTime(150, t + 22); f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(1500, t + 22);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 4); g.gain.linearRampToValueAtTime(0.0001, t + 23);
+        o.connect(f); f.connect(g); g.connect(masterGain); g.connect(rv); o.start(t); o.stop(t + 23.1);
+      }
+
+      function startHole() {
+        if (atmo) { atmo.g.visible = false; scene.background = null; camera.far = 2400; camera.updateProjectionMatrix(); }
+        cine.hole = true; cine.stage = 'hole'; cine.t = 0; cine.done = false;
+        holeStars = [];
+        for (let i = 0; i < 280; i++) holeStars.push({ a: Math.random() * 6.283, r: 0.15 + Math.random() * 0.9, v: 0.02 + Math.random() * 0.08, c: Math.random() });
+        sx.globalCompositeOperation = 'source-over'; sx.fillStyle = '#000'; sx.fillRect(0, 0, SC.width, SC.height);
+        if (!window.__galSt) { window.__galSt = new THREE.Group(); window.__galSt.add(window.__mkStars(4200, 1100, 1.3, 4, [0.6, 0.1, 0.8], 1), window.__mkStars(1400, 900, 2.4, 7, [0.58, 0.08, 0.95], 1), window.__mkStars(240, 700, 4, 12, [0.12, 0.62], 1)); scene.add(window.__galSt); window.__galSt.visible = false; }
+        window.__starO.value = 1; window.__pinch.style.opacity = '0';
+        SC.style.transition = 'opacity 0.6s ease'; SC.style.opacity = '1';
+        warpHud.classList.remove('visible');
+        sfxHole();
+      }
+
+      function holeFrame(dt) {
+        const W = SC.width, H = SC.height, cx = W / 2, cy = H / 2, R = Math.hypot(cx, cy), p = Math.min(cine.t / 5, 1);
+        const hr = (0.05 + 0.95 * Math.pow(p, 3.2)) * R * 1.05;
+        sx.globalCompositeOperation = 'source-over';
+        sx.fillStyle = 'rgba(0,0,0,0.2)'; sx.fillRect(0, 0, W, H);
+        sx.globalCompositeOperation = 'lighter';
+        sx.lineWidth = Math.max(1, H / 700);
+        for (let i = 0; i < holeStars.length; i++) {
+          const s = holeStars[i], rr = s.r * R;
+          const x0 = cx + Math.cos(s.a) * rr, y0 = cy + Math.sin(s.a) * rr * 0.8;
+          s.a += (0.5 + 5 * Math.pow(1 - s.r, 2) + p * 2) * dt;
+          s.r -= (s.v + p * p * 0.5) * dt;
+          const nr = s.r * R;
+          if (nr < hr * 1.02 || nr < 6) { s.r = 0.7 + Math.random() * 0.4; s.a = Math.random() * 6.283; continue; }
+          sx.strokeStyle = s.c > 0.66 ? 'rgba(255,190,120,0.8)' : s.c > 0.33 ? 'rgba(216,180,254,0.85)' : 'rgba(255,255,255,0.8)';
+          sx.beginPath(); sx.moveTo(x0, y0); sx.lineTo(cx + Math.cos(s.a) * nr, cy + Math.sin(s.a) * nr * 0.8); sx.stroke();
+        }
+        sx.save(); sx.translate(cx, cy); sx.rotate(-0.35); sx.scale(1, 0.3);
+        for (let k = 0; k < 6; k++) {
+          sx.strokeStyle = k < 3 ? 'rgba(255,' + (150 + k * 25) + ',60,' + (0.5 - k * 0.08).toFixed(2) + ')' : 'rgba(167,120,255,' + (0.4 - k * 0.04).toFixed(2) + ')';
+          sx.lineWidth = hr * 0.09; sx.beginPath(); sx.arc(0, 0, hr * (1.15 + 0.2 * k), 0, 6.283); sx.stroke();
+        }
+        sx.restore();
+        sx.globalCompositeOperation = 'source-over';
+        sx.fillStyle = '#000'; sx.beginPath(); sx.arc(cx, cy, hr, 0, 6.283); sx.fill();
+        sx.strokeStyle = 'rgba(255,255,255,0.7)'; sx.lineWidth = Math.max(1.5, H / 500); sx.beginPath(); sx.arc(cx, cy, hr * 1.02, 0, 6.283); sx.stroke();
+        { const th = Math.pow(p, 2.4) * 3.85, as = Math.max(W / H, H / W), cv = Math.abs(Math.cos(th)) + Math.abs(Math.sin(th)) * as; SC.style.transform = 'rotate(' + th.toFixed(3) + 'rad) scale(' + Math.max(cv, 1 + Math.pow(p, 4) * 2.6).toFixed(3) + ')'; }
+        if (cine.t >= 5.2 && !cine.done) holeDone();
+      }
+
+      function holeDone() {
+        cine.done = true; cine.stage = 'arrive-wait';
+        container.style.transform = 'none'; container.style.filter = 'none'; glitchLayer.style.opacity = '0';
+        flashOverlay.style.transition = 'none';
+        flashOverlay.style.background = 'radial-gradient(circle, #fff 0%, #cdb4ff 12%, #1a0b33 46%, #000 82%)';
+        flashOverlay.style.opacity = '1';
+        SC.style.transition = 'none'; SC.style.opacity = '0'; SC.style.transform = ''; window.__pinch.style.opacity = '0';
+        warpElapsed = WARP_DURATION;
+        playPing(40, 1.8, 0.9); playPing(1046.5, 2.2, 0.06); playPing(1568, 2.6, 0.04); window.__vig.style.opacity = '0';
+        setTimeout(function () { flashOverlay.style.background = ''; SC.style.transition = ''; }, 2600);
+      }
+
+      /* المرحلة 6: الوصول وتفعيل قلب المجرة */
+      function cineNear() { return currentZoomDist < getInitialFullGalaxyZoom() * 0.72; }
+      function cineFar() {
+        galaxyHintText.textContent = 'اقتربي أكثر من قلب المجرة ثم المسيه';
+        galaxyHintBox.classList.remove('visible'); void galaxyHintBox.offsetWidth; galaxyHintBox.classList.add('visible');
+        playPing(180, 0.4, 0.08);
+      }
+      function armGalaxy() {
+        hideBubble(); cine.stage = 'armed'; cineArmed = true;
+        document.body.classList.add('armed');
+        galaxyHintBox.classList.add('visible');
+        playPing(784, 0.9, 0.08);
+      }
+
+      const cinePtr = { x: 0, y: 0, sx: 0, sy: 0 };
+      const galaxyInteract = { hover: 0, surge: 0 };
+      const desertRaycaster = new THREE.Raycaster();
+      const desertMouseNDC = new THREE.Vector2();
+      const desertHitPoint = new THREE.Vector3();
+
+      function interactWithDesert(clientX, clientY) {
+        if (state !== 'LANDING' || !desertMesh) return;
+        desertMouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        desertMouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        desertRaycaster.setFromCamera(desertMouseNDC, camera);
+        const hits = desertRaycaster.intersectObject(desertMesh, false);
+        if (hits.length > 0) {
+          desertHitPoint.copy(hits[0].point);
+          spawnDesertSandSparkle(desertHitPoint);
+        }
+      }
+
+      function checkGalaxyBeaconTouch(clientX, clientY, isTap) {
+        if (state !== 'LANDING' || cine.stage === 'intro' || !distantGalaxyCorePoint) return;
+        const proj = distantGalaxyCorePoint.position.clone().project(camera);
+        const gx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+        const gy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+        const dist = Math.hypot(clientX - gx, clientY - gy);
+        const threshold = Math.min(window.innerWidth, window.innerHeight) * 0.24;
+        const proximity = Math.max(0, 1 - dist / threshold);
+        galaxyInteract.hover = Math.max(galaxyInteract.hover, proximity);
+        if (isTap && proximity > 0.15) {
+          galaxyInteract.surge = 1.0;
+          spawnGalaxyPulseWave(1.0);
+          spawnGalaxySparks(18);
+          playPing(880, 0.9, 0.09);
+        }
+      }
+
+      window.addEventListener('pointermove', function (e) {
+        cinePtr.x = e.clientX / window.innerWidth * 2 - 1;
+        cinePtr.y = e.clientY / window.innerHeight * 2 - 1;
+        checkGalaxyBeaconTouch(e.clientX, e.clientY, false);
+      });
+
+      window.addEventListener('pointerdown', function (e) {
+        cinePtr.x = e.clientX / window.innerWidth * 2 - 1;
+        cinePtr.y = e.clientY / window.innerHeight * 2 - 1;
+        if (state !== 'LANDING' || !(cine.stage === 'intro' || cine.stage === 'light' || cine.stage === 'prompt')) return;
+        if (e.target.closest && e.target.closest('button')) return;
+        spawnRipple(e.clientX, e.clientY);
+        spawnShoot(e.clientX, e.clientY);
+        interactWithDesert(e.clientX, e.clientY);
+        checkGalaxyBeaconTouch(e.clientX, e.clientY, true);
+        playTouchChime();
+      });
+
+      function spawnShoot(cx, cy) {
+        const s = shoots.find(function (q) { return q.life <= 0; });
+        if (!s) return;
+        const d = new THREE.Vector3((cx / window.innerWidth) * 2 - 1, -(cy / window.innerHeight) * 2 + 1, 0.5).unproject(camera).sub(camera.position).normalize();
+        s.p.copy(camera.position).addScaledVector(d, 150);
+        s.v.set(-70 - Math.random() * 40, -22 - Math.random() * 14, 0);
+        s.life = 1.1;
+      }
+
+      /* =====================================================================
+         تحديث مشهد الصحراء الليلية والظهور التدريجي المتوهج للمجرة في المنتصف
+         ===================================================================== */
+      function cineLandingUpdate(dt) {
+        const t = totalElapsedSec;
+
+        galaxyInteract.hover *= Math.exp(-3.8 * dt);
+        galaxyInteract.surge *= Math.exp(-2.4 * dt);
+
+        const k = cine.lightK; const dvE = cine.stage === 'dive' ? cine.dive * cine.dive * (3 - 2 * cine.dive) : 0;
+        const interactiveBoost = 1.0 + galaxyInteract.hover * 0.36 + galaxyInteract.surge * 0.65;
+        const pulseBeat = (0.86 + 0.14 * Math.sin(t * 2.9) + 0.06 * Math.cos(t * 5.3)) * interactiveBoost;
+
+        const targetGx = cinePtr.sx * 3.8 * k;
+        const targetGy = 36 + 110 * dvE - cinePtr.sy * 2.6 * k + Math.sin(t * 1.4) * 0.65 * k;
+        distantGalaxyPos.x += (targetGx - distantGalaxyPos.x) * Math.min(1, dt * 4.5);
+        distantGalaxyPos.y += (targetGy - distantGalaxyPos.y) * Math.min(1, dt * 4.5);
+
+        distantGalaxySprite.position.copy(distantGalaxyPos);
+        distantGalaxyCorePoint.position.copy(distantGalaxyPos);
+        distantGalaxyHalo.position.copy(distantGalaxyPos);
+        distantGalaxyStarCross.position.copy(distantGalaxyPos);
+
+        if (cine.stage === 'intro') {
+          distantGalaxySprite.material.opacity = 0;
+          distantGalaxyCorePoint.material.opacity = 0;
+          distantGalaxyHalo.material.opacity = 0;
+          distantGalaxyStarCross.material.opacity = 0;
+          distantGalaxySprite.visible = false;
+          distantGalaxyCorePoint.visible = false;
+          distantGalaxyHalo.visible = false;
+          distantGalaxyStarCross.visible = false;
+        } else {
+          distantGalaxySprite.visible = true;
+          distantGalaxyCorePoint.visible = true;
+          distantGalaxyHalo.visible = true;
+          distantGalaxyStarCross.visible = true;
+
+          const whisperPhase = Math.min(k / 0.45, 1.0);
+          const radiantPhase = Math.max(0, (k - 0.38) / 0.62);
+          const radiantEase = radiantPhase * radiantPhase * (3 - 2 * radiantPhase);
+
+          distantGalaxySprite.material.opacity = Math.min(0.95, (0.012 + 0.14 * whisperPhase + 0.72 * radiantEase) * pulseBeat);
+          const nebScale = (5.5 + 13 * whisperPhase + 34 * radiantEase) * (1 + galaxyInteract.hover * 0.22);
+          distantGalaxySprite.scale.set(nebScale * 1.38, nebScale * 0.88, 1);
+          distantGalaxySprite.material.rotation = t * 0.24 + galaxyInteract.surge * 0.8;
+
+          distantGalaxyCorePoint.material.opacity = Math.min(1.0, (0.018 + 0.2 * whisperPhase + 0.86 * Math.pow(radiantEase, 1.15)) * (0.9 + 0.1 * Math.sin(t * 7.2)));
+          const pointScale = (1.4 + 3.8 * whisperPhase + 17.5 * Math.pow(radiantEase, 1.3) * pulseBeat);
+          distantGalaxyCorePoint.scale.set(pointScale, pointScale, 1);
+
+          distantGalaxyStarCross.material.opacity = Math.min(0.95, (0.01 + 0.1 * whisperPhase + 0.78 * radiantEase) * (0.82 + 0.18 * Math.sin(t * 4.2)));
+          const crossScale = (4 + 12 * whisperPhase + 44 * radiantEase) * (1 + galaxyInteract.hover * 0.32 + galaxyInteract.surge * 0.45);
+          distantGalaxyStarCross.scale.set(crossScale, crossScale, 1);
+          distantGalaxyStarCross.material.rotation = -t * 0.16;
+
+          distantGalaxyHalo.material.opacity = Math.min(0.85, (0.008 + 0.08 * whisperPhase + 0.56 * radiantEase) * (0.85 + 0.15 * Math.cos(t * 2.2)));
+          const haloScale = (9 + 20 * whisperPhase + 68 * radiantEase) * (1 + galaxyInteract.hover * 0.25);
+          distantGalaxyHalo.scale.set(haloScale, haloScale, 1);
+
+          galaxyPulseTimer -= dt * (1 + galaxyInteract.hover * 1.4);
+          if (radiantEase > 0.25 && galaxyPulseTimer <= 0) {
+            galaxyPulseTimer = 2.4 - radiantEase * 0.8;
+            spawnGalaxyPulseWave(0.45 + radiantEase * 0.55);
+          }
+        }
+
+        for (let i = galaxyPulseRings.length - 1; i >= 0; i--) {
+          const r = galaxyPulseRings[i];
+          r.life -= dt * 0.68;
+          if (r.life <= 0) {
+            landingGroup.remove(r.sprite);
+            r.sprite.material.dispose();
+            galaxyPulseRings.splice(i, 1);
+            continue;
+          }
+          r.sprite.position.copy(distantGalaxyPos);
+          const progress = 1 - r.life;
+          const sz = 6 + progress * (52 * r.power);
+          r.sprite.scale.set(sz, sz, 1);
+          r.sprite.material.opacity = Math.pow(r.life, 1.4) * 0.58 * r.power;
+        }
+
+        for (let i = galaxySparks.length - 1; i >= 0; i--) {
+          const sp = galaxySparks[i];
+          sp.life -= dt * 1.1;
+          if (sp.life <= 0) {
+            landingGroup.remove(sp.points);
+            sp.points.geometry.dispose();
+            sp.points.material.dispose();
+            galaxySparks.splice(i, 1);
+            continue;
+          }
+          const arr = sp.points.geometry.attributes.position.array;
+          for (let j = 0; j < sp.vels.length; j++) {
+            arr[j * 3] += sp.vels[j].x * dt;
+            arr[j * 3 + 1] += sp.vels[j].y * dt;
+            arr[j * 3 + 2] += sp.vels[j].z * dt;
+          }
+          sp.points.geometry.attributes.position.needsUpdate = true;
+          sp.points.material.opacity = sp.life;
+        }
+
+        // حركة النجوم المتلألئة
+        skyStars.rotation.y += dt * 0.004;
+
+        skyStarsBright.rotation.y -= dt * 0.003;
+
+        // حركة السحب السديمية البعيدة
+        for (let i = 0; i < nebs.length; i++) {
+          const n = nebs[i];
+          n.sp.position.x = n.x + Math.sin(t * 0.06 + i * 1.4) * 10 + cinePtr.sx * (8 + i * 4);
+          n.sp.position.y = n.y + Math.cos(t * 0.08 + i) * 3 - cinePtr.sy * (4 + i * 2);
+          n.sp.material.opacity = 0.12 + 0.06 * Math.sin(t * 0.3 + i * 2.1);
+        }
+
+        // حركة ذرات الرمال الذهبية التي تذروها الرياح الصحراوية فوق الكثبان
+        const windPos = windSandGeo.attributes.position.array;
+        for (let i = 0; i < WIND_SAND_COUNT; i++) {
+          const idx = i * 3;
+          windPos[idx] += (4.5 + (i % 7) * 1.1) * dt;
+          windPos[idx + 1] += Math.sin(t * 1.8 + i * 0.4) * 0.35 * dt;
+          windPos[idx + 2] += Math.cos(t * 1.2 + i * 0.3) * 0.5 * dt;
+          if (windPos[idx] > 180) {
+            windPos[idx] = -180;
+          }
+        }
+        windSandGeo.attributes.position.needsUpdate = true;
+
+        // تحديث شرارات الرمال عند النقر على الصحراء
+        for (let i = desertBursts.length - 1; i >= 0; i--) {
+          const b = desertBursts[i];
+          b.life -= dt * 1.3;
+          if (b.life <= 0) {
+            landingGroup.remove(b.points);
+            b.points.geometry.dispose();
+            b.points.material.dispose();
+            desertBursts.splice(i, 1);
+            continue;
+          }
+          const arr = b.points.geometry.attributes.position.array;
+          for (let j = 0; j < b.vels.length; j++) {
+            arr[j * 3] += b.vels[j].x * dt;
+            arr[j * 3 + 1] += b.vels[j].y * dt;
+            arr[j * 3 + 2] += b.vels[j].z * dt;
+            b.vels[j].y -= 7.2 * dt;
+          }
+          b.points.geometry.attributes.position.needsUpdate = true;
+          b.points.material.opacity = b.life;
+        }
+
+        // الشهب المتساقطة
+        cine.nextShoot -= dt;
+        if (cine.nextShoot <= 0 && cine.stage !== 'dive') {
+          cine.nextShoot = 2.8 + Math.random() * 3.8;
+          spawnShoot(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.42);
+        }
+        for (let i = 0; i < shoots.length; i++) {
+          const q = shoots[i];
+          if (q.life <= 0) { q.l.material.opacity = 0; continue; }
+          q.life -= dt; q.p.addScaledVector(q.v, dt);
+          const a = q.l.geometry.attributes.position.array;
+          a[0] = q.p.x; a[1] = q.p.y; a[2] = q.p.z;
+          a[3] = q.p.x - q.v.x * 0.16; a[4] = q.p.y - q.v.y * 0.16; a[5] = q.p.z;
+          q.l.geometry.attributes.position.needsUpdate = true;
+          q.l.material.opacity = Math.min(1, q.life * 1.6);
+        }
+
+        // حركة الكاميرا السينمائية فوق الكثبان الصحراوية
+        if (cine.stage === 'dive') {
+          cine.dive = Math.min(cine.dive + dt / 6.4, 1);
+          const d = cine.dive, e2 = d < 0.5 ? 2 * d * d : 1 - Math.pow(-2 * d + 2, 2) / 2;
+          camera.position.set(0, 8.2 + 90 * e2, 4 - 8 * e2);
+          camera.lookAt(0, 18 + 100 * e2, -160);
+          if (d >= 1) startAtmo();
+        } else {
+          const kk = Math.min(1, dt * 3.0);
+          cinePtr.sx += (cinePtr.x - cinePtr.sx) * kk;
+          cinePtr.sy += (cinePtr.y - cinePtr.sy) * kk;
+          camera.position.set(
+            Math.sin(t * 0.24) * 2.4 + cinePtr.sx * 3.8,
+            8.2 + Math.cos(t * 0.32) * 0.5 - cinePtr.sy * 1.0,
+            4.0
+          );
+          camera.lookAt(cinePtr.sx * 12, 22 - cinePtr.sy * 8, -100);
+        }
+      }
+
+      function cineTick(dt) {
+        if (!cine.ready || cine.gate) return;
+        cine.t += dt;
+        const t = cine.t;
+        if (cine.stage === 'intro') {
+          if (!cine.s1 && t > 2.2) { cine.s1 = 1; showTitle(); }
+          if (!cine.s2 && t > 4.6) { cine.s2 = 1; showYear(); }
+          if (!cine.s3 && t > 7.8) { cine.s3 = 1; flipYear(); }
+          if (!cine.s4 && t > 11.4) { cine.s4 = 1; skyHide(); cine.stage = 'light'; cine.t = 0; }
+        } else if (cine.stage === 'light') {
+          cine.lightK = Math.min(t / 9.0, 1);
+          if (!cine.m1 && t > 4.8) { cine.m1 = 1; showBubble(MSG1, '', true); }
+          if (!cine.m2 && t > 10.6) { cine.m2 = 1; showBubble(MSG2, 'اي حسيني خل أروح أشوفه', true); cine.stage = 'prompt'; }
+        } else if (cine.stage === 'strata') strataFrame(dt);
+        else if (cine.stage === 'atmo') atmoFrame(dt);
+        else if (cine.stage === 'space') spaceFrame3(dt);
+        else if (cine.stage === 'cruise') cruiseFrame(dt);
+        else if (cine.stage === 'hole') holeFrame(dt);
+        else if (cine.stage === 'arrive-wait') {
+          if (state === 'GALAXY' && glideT > 2.6) { cine.stage = 'arrive'; showBubble(MSG4, 'ولكككك يلا تحمست', false); }
+        } else if (cine.stage === 'armed' && state === 'GALAXY') {
+          const nr = cineNear();
+          if (nr !== cine.nr) {
+            cine.nr = nr;
+            galaxyHintText.textContent = nr ? 'المسي قلب المجرة المتوهج الآن' : 'قرّبي من المجرة بإصبعين نحو قلبها';
+          }
+        }
+        if (cine.follow) {
+          const v = distantGalaxyCorePoint.position.clone().project(camera);
+          const lx = (v.x * 0.5 + 0.5) * window.innerWidth;
+          const ly = (-v.y * 0.5 + 0.5) * window.innerHeight;
+          const halfW = Math.min(window.innerWidth * 0.47, 340);
+          const X = window.innerWidth / 2;
+          const Yp = Math.max(115, Math.min(window.innerHeight * 0.56, ly + 46));
+          elBubble.style.left = X + 'px';
+          elBubble.style.top = Yp + 'px';
+          elArrow.style.rotate = (Math.atan2(lx - X, Yp - ly) * 57.2958).toFixed(1) + 'deg';
+        } else if (elBubble.style.left) {
+          elBubble.style.left = '';
+          elArrow.style.rotate = '';
+        }
+      }
+
       let glideT = 99;
       let reassembleT = 0;
       let lastWarpPct = -1;
@@ -1387,11 +2715,13 @@
       const fa = new Intl.NumberFormat('ar-EG', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
       const fi = new Intl.NumberFormat('ar-EG');
 
-      // ضجيج انسيابي مستقل عن معدل الإطارات بدل العشوائية الحادة
       function shakeN(t, seed) {
         return Math.sin(t * 37 + seed) * 0.5 + Math.sin(t * 61 + seed * 2.3) * 0.3 + Math.sin(t * 97 + seed * 4.1) * 0.2;
       }
-      function easeInOutCubic(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
 
       function spawnRipple(x, y) {
         const r = document.createElement('div');
@@ -1413,7 +2743,8 @@
       document.addEventListener('pointerdown', unlockAndInitAudio, { passive: true });
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x02040a, 0.0018);
+      // بدون ضباب حتى يظل النطاق البعيد بنفس لون الصحراء وتفاصيلها تماماً
+      scene.fog = null;
 
       const camera = new THREE.PerspectiveCamera(
         58,
@@ -1421,13 +2752,12 @@
         0.1,
         2400
       );
-      camera.position.set(0, 14, 46);
-      camera.lookAt(0, 6, -30);
+      camera.position.set(0, 8.2, 4);
+      camera.lookAt(0, 22, -100);
 
-      // إدارة دقة البكسلات الديناميكية لضمان 120fps على الآيباد
       const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, 1.35);
       let currentDPR = MAX_DPR_TARGET;
-      let avgFrameMs = 8.33;
+      let avgFrameMs = 8.33; let _fs = [], _fb = 0, _fc = 0, _lastDrop = 0;
 
       const renderer = new THREE.WebGLRenderer({
         antialias: false,
@@ -1437,10 +2767,9 @@
       });
       renderer.setPixelRatio(currentDPR);
       renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setClearColor(0x02040a, 1);
+      renderer.setClearColor(0x05040c, 1);
       container.appendChild(renderer.domElement);
 
-      // دالة مساعدة لتوليد خامة توهج دائرية ناعمة دون أي رابط خارجي
       function createRadialGlowTexture(innerColor, midColor, outerColor) {
         const size = 128;
         const c = document.createElement('canvas');
@@ -1472,93 +2801,536 @@
         'rgba(59,7,100,0)'
       );
 
+      function createStarFlareTexture() {
+        const size = 128;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const cx = size / 2;
+        const cy = size / 2;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < 4; i++) {
+          ctx.rotate(Math.PI / 4);
+          const w = i % 2 === 0 ? size * 0.48 : size * 0.34;
+          const h = i % 2 === 0 ? 3.2 : 2.0;
+          const g = ctx.createLinearGradient(-w, 0, w, 0);
+          g.addColorStop(0, 'rgba(255,255,255,0)');
+          g.addColorStop(0.5, 'rgba(255,250,235,0.95)');
+          g.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = g;
+          ctx.fillRect(-w, -h / 2, w * 2, h);
+        }
+        ctx.restore();
+
+        const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, size * 0.25);
+        core.addColorStop(0, 'rgba(255,255,255,1)');
+        core.addColorStop(1, 'rgba(240,171,252,0)');
+        ctx.fillStyle = core;
+        ctx.fillRect(0, 0, size, size);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      function createPulseRingTexture() {
+        const size = 128;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+        const cx = size / 2;
+        const grad = ctx.createRadialGradient(cx, cx, size * 0.28, cx, cx, size * 0.48);
+        grad.addColorStop(0, 'rgba(240,171,252,0)');
+        grad.addColorStop(0.55, 'rgba(245,208,254,0.85)');
+        grad.addColorStop(0.82, 'rgba(192,132,252,0.45)');
+        grad.addColorStop(1, 'rgba(147,51,234,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+        return new THREE.CanvasTexture(c);
+      }
+
+      const glowTexStarFlare = createStarFlareTexture();
+      const glowTexPulseRing = createPulseRingTexture();
+
+      // توليد خامة رمال صحراوية واقعية بتموجات الرياح وحبيبات الرمل الدقيقة مع وضوح عالٍ في النطاق البعيد
+      function createDesertSandTextures() {
+        const size = 512;
+        const colorCanvas = document.createElement('canvas');
+        colorCanvas.width = size;
+        colorCanvas.height = size;
+        const cCtx = colorCanvas.getContext('2d');
+
+        const bumpCanvas = document.createElement('canvas');
+        bumpCanvas.width = size;
+        bumpCanvas.height = size;
+        const bCtx = bumpCanvas.getContext('2d');
+
+        const cImg = cCtx.createImageData(size, size);
+        const bImg = bCtx.createImageData(size, size);
+
+        for (let y = 0; y < size; y++) {
+          for (let x = 0; x < size; x++) {
+            const u = (x / size) * Math.PI * 2;
+            const v = (y / size) * Math.PI * 2;
+
+            // تموجات الرياح الدقيقة على الرمال (Wind Ripples)
+            const ripple1 = Math.sin(v * 26 + Math.sin(u * 4) * 1.4);
+            const ripple2 = Math.sin(v * 52 - Math.cos(u * 6) * 0.9) * 0.35;
+            const grain = (Math.random() - 0.5) * 0.32;
+            const h = Math.max(0, Math.min(1, 0.5 + ripple1 * 0.28 + ripple2 * 0.14 + grain));
+
+            const idx = (y * size + x) * 4;
+            // درجات رمال الصحراء الذهبية-النحاسية الدافئة
+            cImg.data[idx] = Math.round(148 + h * 62);     // R
+            cImg.data[idx + 1] = Math.round(98 + h * 48);  // G
+            cImg.data[idx + 2] = Math.round(68 + h * 34);  // B
+            cImg.data[idx + 3] = 255;
+
+            const bv = Math.round(h * 255);
+            bImg.data[idx] = bv;
+            bImg.data[idx + 1] = bv;
+            bImg.data[idx + 2] = bv;
+            bImg.data[idx + 3] = 255;
+          }
+        }
+
+        cCtx.putImageData(cImg, 0, 0);
+        bCtx.putImageData(bImg, 0, 0);
+
+        const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
+
+        const map = new THREE.CanvasTexture(colorCanvas);
+        map.wrapS = map.wrapT = THREE.RepeatWrapping;
+        map.repeat.set(44, 38);
+        map.anisotropy = maxAniso;
+
+        const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+        bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+        bumpMap.repeat.set(44, 38);
+        bumpMap.anisotropy = maxAniso;
+
+        return { map: map, bumpMap: bumpMap };
+      }
+
       /* =====================================================================
-         3. المشهد الأول: الأرض الليلية المضلعة والسماء المرصعة بالنجوم (إقلاع فوري)
+         3. المشهد الأول: صحراء حقيقية بهضاب وكثبان رملية مموجة موحدة اللون حتى الأفق
          ===================================================================== */
       const landingGroup = new THREE.Group();
       scene.add(landingGroup);
 
-      const terrainGeo = new THREE.PlaneGeometry(240, 180, 56, 44);
-      terrainGeo.rotateX(-Math.PI / 2);
-      const posAttr = terrainGeo.attributes.position;
-      const baseTerrainY = new Float32Array(posAttr.count);
+      // قبة سماء صحراوية ليلية متدرجة
+      const skyDomeGeo = new THREE.SphereGeometry(620, 32, 24);
+      const skyDomePos = skyDomeGeo.attributes.position;
+      const skyDomeColors = new Float32Array(skyDomePos.count * 3);
+      const cZenith = new THREE.Color(0x030510);
+      const cMidSky = new THREE.Color(0x0d0c24);
+      const cHorizon = new THREE.Color(0x2b1526);
+      const tmpSkyColor = new THREE.Color();
 
-      for (let i = 0; i < posAttr.count; i++) {
-        const x = posAttr.getX(i);
-        const z = posAttr.getZ(i);
-        const h =
-          Math.sin(x * 0.08) * 2.8 +
-          Math.cos(z * 0.09) * 2.4 +
-          Math.sin((x + z) * 0.05) * 1.9;
-        posAttr.setY(i, h);
-        baseTerrainY[i] = h;
+      for (let i = 0; i < skyDomePos.count; i++) {
+        const y = skyDomePos.getY(i);
+        const hNorm = Math.max(0, Math.min(1, (y + 20) / 380));
+        if (hNorm < 0.28) {
+          tmpSkyColor.lerpColors(cHorizon, cMidSky, hNorm / 0.28);
+        } else {
+          tmpSkyColor.lerpColors(cMidSky, cZenith, (hNorm - 0.28) / 0.72);
+        }
+        skyDomeColors[i * 3] = tmpSkyColor.r;
+        skyDomeColors[i * 3 + 1] = tmpSkyColor.g;
+        skyDomeColors[i * 3 + 2] = tmpSkyColor.b;
       }
-      terrainGeo.computeVertexNormals();
+      skyDomeGeo.setAttribute('color', new THREE.BufferAttribute(skyDomeColors, 3));
+      const skyDome = new THREE.Mesh(
+        skyDomeGeo,
+        new THREE.MeshBasicMaterial({
+          vertexColors: true,
+          side: THREE.BackSide,
+          depthWrite: false,
+          fog: false
+        })
+      );
+      landingGroup.add(skyDome);
 
-      const terrainMat = new THREE.MeshStandardMaterial({
-        color: 0x0f2952,
-        emissive: 0x071329,
-        roughness: 0.72,
-        metalness: 0.25,
-        flatShading: true
+      // تضاريس الكثبان والهضاب الرملية المجسمة الممتدة إلى الأفق البعيد بنفس اللون والتموجات تماماً
+      const sandTextures = createDesertSandTextures();
+      const desertGeo = new THREE.PlaneGeometry(560, 480, 240, 200);
+      desertGeo.rotateX(-Math.PI / 2);
+      const dPos = desertGeo.attributes.position;
+      const dColors = new Float32Array(dPos.count * 3);
+
+      // دالة رياضية لنحت كثبان وهضاب رملية طبيعية مموجة في النطاقين القريب والبعيد بنفس التفاصيل
+      function evalDuneHeight(x, z) {
+        // سلسلة كثبان رئيسية مائلة بزاوية الرياح
+        const p1 = x * 0.052 + z * 0.036;
+        const dune1 = 1.0 - Math.abs(Math.sin(p1 + Math.sin(z * 0.028) * 1.1));
+        const ridge1 = Math.pow(dune1, 1.65) * 8.2;
+
+        // سلسلة كثبان متداخلة ثانية لإعطاء تلال وهضاب رملية متعاقبة مموجة
+        const p2 = x * 0.031 - z * 0.048 + 1.2;
+        const dune2 = 1.0 - Math.abs(Math.sin(p2 + Math.cos(x * 0.024) * 0.9));
+        const ridge2 = Math.pow(dune2, 1.55) * 6.8;
+
+        // هضاب رملية واسعة مموجة في النطاق البعيد والوسط
+        const broadHill =
+          Math.sin(x * 0.018) * Math.cos(z * 0.021) * 6.4 +
+          Math.cos((x - z) * 0.014) * 4.6;
+
+        // تموجات دقيقة إضافية تحافظ على نفس خشونة والتفاف الكثبان حتى الأفق
+        const microUndulation = Math.sin(x * 0.14 + z * 0.11) * 0.42;
+
+        // ارتفاع متدرج لهضاب الأفق البعيد مع بقاء السماء والمجرة واضحة تماماً
+        const distFactor = Math.max(0, Math.min(1, (-z + 80) / 360));
+        const farMesaWave = Math.pow(distFactor, 1.35) * (10.5 + Math.sin(x * 0.026 + 0.8) * 5.2 + Math.cos(x * 0.055 - z * 0.03) * 3.2);
+
+        return (ridge1 + ridge2 + broadHill + microUndulation) * (0.72 + distFactor * 0.55) + farMesaWave;
+      }
+
+      // توحيد لوحة ألوان الرمال الذهبية-النحاسية الدافئة للنطاقين القريب والبعيد
+      const cSandShadow = new THREE.Color(0x4b261b);
+      const cSandMid = new THREE.Color(0x9e5735);
+      const cSandCrest = new THREE.Color(0xd98752);
+      const tmpSandCol = new THREE.Color();
+
+      for (let i = 0; i < dPos.count; i++) {
+        const x = dPos.getX(i);
+        const z = dPos.getZ(i);        const h = evalDuneHeight(x, z);
+        dPos.setY(i, h);
+
+        // تلوين موحد حسب التضاريس فقط (القمم والوديان) دون أي تغيير لوني مع المسافة
+        const localRelief = Math.max(0, Math.min(1, (h + 4.0) / 22.0));
+        if (localRelief < 0.45) {
+          tmpSandCol.lerpColors(cSandShadow, cSandMid, localRelief / 0.45);
+        } else {
+          tmpSandCol.lerpColors(cSandMid, cSandCrest, (localRelief - 0.45) / 0.55);
+        }
+        dColors[i * 3] = tmpSandCol.r;
+        dColors[i * 3 + 1] = tmpSandCol.g;
+        dColors[i * 3 + 2] = tmpSandCol.b;
+      }
+      desertGeo.setAttribute('color', new THREE.BufferAttribute(dColors, 3));
+      desertGeo.computeVertexNormals();
+
+      const desertMat = new THREE.MeshStandardMaterial({
+        map: sandTextures.map,
+        bumpMap: sandTextures.bumpMap,
+        bumpScale: 0.52,
+        vertexColors: true,
+        roughness: 0.88,
+        metalness: 0.03,
+        flatShading: false,
+        fog: false
       });
-      const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-      terrainMesh.position.set(0, -4, -35);
-      landingGroup.add(terrainMesh);
+      const desertMesh = new THREE.Mesh(desertGeo, desertMat);
+      desertMesh.position.set(0, -5.5, -165);
+      landingGroup.add(desertMesh);
 
-      const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x1d4ed8,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.22
-      });
-      const terrainWire = new THREE.Mesh(terrainGeo, wireMat);
-      terrainWire.position.copy(terrainMesh.position);
-      terrainWire.position.y += 0.05;
-      landingGroup.add(terrainWire);
-
-      const moonLight = new THREE.DirectionalLight(0x60a5fa, 1.4);
-      moonLight.position.set(20, 45, 10);
+      // إضاءة القمر الساطعة والمتوازنة لإبراز قمم الكثبان الرملية وتموجاتها في القرب والبعد دون تبييض
+      const moonLight = new THREE.DirectionalLight(0xfde68a, 1.38);
+      moonLight.position.set(55, 68, 30);
       landingGroup.add(moonLight);
 
-      const rimLight = new THREE.PointLight(0xa855f7, 2.2, 160);
-      rimLight.position.set(-25, 22, -65);
-      landingGroup.add(rimLight);
+      const skyFillLight = new THREE.HemisphereLight(0xfdba74, 0x5c2d1e, 0.78);
+      landingGroup.add(skyFillLight);
 
+      const horizonWarmLight = new THREE.PointLight(0xfb923c, 1.6, 520);
+      horizonWarmLight.position.set(0, 28, -280);
+      landingGroup.add(horizonWarmLight);
+
+      // توهج دافئ ناعم خلف هضاب الصحراء عند الأفق البعيد
+      const horizonGlow = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTexGold,
+          color: 0xff8c42,
+          transparent: true,
+          opacity: 0.28,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      horizonGlow.position.set(0, 14, -360);
+      horizonGlow.scale.set(580, 72, 1);
+      landingGroup.add(horizonGlow);
+
+      // النجوم في سماء الصحراء الصافية
       const skyStarCount = 2600;
       const skyStarGeo = new THREE.BufferGeometry();
       const skyStarPos = new Float32Array(skyStarCount * 3);
       for (let i = 0; i < skyStarCount; i++) {
-        skyStarPos[i * 3] = (Math.random() - 0.5) * 420;
-        skyStarPos[i * 3 + 1] = Math.random() * 160 + 4;
-        skyStarPos[i * 3 + 2] = -Math.random() * 280 - 20;
+        skyStarPos[i * 3] = (Math.random() - 0.5) * 520;
+        skyStarPos[i * 3 + 1] = Math.random() * 195 + 8;
+        skyStarPos[i * 3 + 2] = -Math.random() * 340 - 20;
       }
       skyStarGeo.setAttribute('position', new THREE.BufferAttribute(skyStarPos, 3));
       const skyStarMat = new THREE.PointsMaterial({
-        color: 0xe2e8f0,
-        size: 0.75,
+        color: 0xf8fafc,
+        size: 0.82,
         transparent: true,
-        opacity: 0.85
+        opacity: 0.88
       });
-      const skyStars = new THREE.Points(skyStarGeo, skyStarMat);
+      const STAR_T = { value: 0 }, STAR_O = { value: 1 };
+      function mkStars(n, R, s0, s1, tint, zh, up) {
+        const p = new Float32Array(n * 3), sz = new Float32Array(n), ph = new Float32Array(n), cl = new Float32Array(n * 3), c = new THREE.Color();
+        for (let i = 0; i < n; i++) {
+          const a = Math.random() * 6.283, b = Math.acos(2 * Math.random() - 1), r = R * (0.8 + Math.random() * 0.3);
+          p[i*3] = r * Math.sin(b) * Math.cos(a); p[i*3+1] = up ? Math.abs(r * Math.cos(b)) * 0.96 + r * 0.03 : r * Math.cos(b); p[i*3+2] = r * Math.sin(b) * Math.sin(a);
+          sz[i] = s0 + Math.pow(Math.random(), 3) * (s1 - s0); ph[i] = Math.random() * 40;
+          c.setHSL(tint[Math.floor(Math.random() * tint.length)], 0.5, 0.82 + Math.random() * 0.18); cl.set([c.r, c.g, c.b], i * 3);
+        }
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('aS', new THREE.BufferAttribute(sz, 1)); g.setAttribute('aP', new THREE.BufferAttribute(ph, 1)); g.setAttribute('color', new THREE.BufferAttribute(cl, 3));
+        const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, uniforms: { uZ: { value: zh ? 1 : 0 }, uT: STAR_T, uO: STAR_O, uPR: { value: Math.min(devicePixelRatio || 1, 2) } },
+          vertexShader: 'attribute float aS;attribute float aP;attribute vec3 color;varying vec3 vC;varying float vA;uniform float uT,uPR,uZ;void main(){vC=color;float tw=.55+.45*sin(uT*(.8+fract(aP)*2.4)+aP);vA=tw;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=mix(gl_Position.z,gl_Position.w*.9999,uZ);gl_PointSize=aS*uPR*(.7+.5*tw);}',
+          fragmentShader: 'varying vec3 vC;varying float vA;uniform float uO;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=pow(1.-d,2.2)+.6*smoothstep(.25,0.,d);gl_FragColor=vec4(vC,a*vA*uO);}' });
+        const o = new THREE.Points(g, m); o.frustumCulled = false; o.renderOrder = -10; return o;
+      }
+      window.__mkStars = mkStars; window.__starT = STAR_T; window.__starO = STAR_O;
+      const SKYL = [mkStars(2600, 560, 1.2, 3.2, [0.6, 0.62, 0.08, 0.95], 0, 1), mkStars(900, 520, 2, 6, [0.58, 0.1, 0.7], 0, 1), mkStars(160, 480, 4, 11, [0.12, 0.6, 0.95], 0, 1)];
+      SKYL.forEach(function (L) { landingGroup.add(L); }); window.__skyL = SKYL;
+      const skyStars = new THREE.Points(skyStarGeo, skyStarMat); skyStarMat.opacity = 0; 
       landingGroup.add(skyStars);
+
+      const skyStarBrightGeo = new THREE.BufferGeometry();
+      const skyStarBrightPos = new Float32Array(420 * 3);
+      for (let i = 0; i < 420; i++) {
+        skyStarBrightPos[i * 3] = (Math.random() - 0.5) * 440;
+        skyStarBrightPos[i * 3 + 1] = Math.random() * 165 + 12;
+        skyStarBrightPos[i * 3 + 2] = -Math.random() * 280 - 30;
+      }
+      skyStarBrightGeo.setAttribute('position', new THREE.BufferAttribute(skyStarBrightPos, 3));
+      const skyStarsBrightMat = new THREE.PointsMaterial({
+        map: glowTexWhite,
+        color: 0xfef08a,
+        size: 2.3,
+        transparent: true,
+        opacity: 0.86,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const skyStarsBright = new THREE.Points(skyStarBrightGeo, skyStarsBrightMat); skyStarsBrightMat.opacity = 0.0;
+      landingGroup.add(skyStarsBright);
+
+      // المجرة البعيدة في منتصف السماء تماماً: تبدأ خافتة ثم تتوهج تدريجياً لتظهر كنقطة مضيئة ساطعة وديناميكية
+      const distantGalaxyPos = new THREE.Vector3(0, 36, -160);
 
       const distantGalaxySprite = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: glowTexPurple,
           color: 0xd8b4fe,
           transparent: true,
-          opacity: 0.75,
-          blending: THREE.AdditiveBlending
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
         })
       );
-      distantGalaxySprite.position.set(-34, 48, -160);
-      distantGalaxySprite.scale.set(48, 22, 1);
-      distantGalaxySprite.material.rotation = 0.35;
+      distantGalaxySprite.position.copy(distantGalaxyPos);
+      distantGalaxySprite.scale.set(12, 8, 1);
       landingGroup.add(distantGalaxySprite);
 
+      const distantGalaxyCorePoint = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTexWhite,
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      distantGalaxyCorePoint.position.copy(distantGalaxyPos);
+      distantGalaxyCorePoint.scale.set(2, 2, 1);
+      landingGroup.add(distantGalaxyCorePoint);
+
+      const distantGalaxyStarCross = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTexStarFlare,
+          color: 0xfef08a,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      distantGalaxyStarCross.position.copy(distantGalaxyPos);
+      distantGalaxyStarCross.scale.set(8, 8, 1);
+      landingGroup.add(distantGalaxyStarCross);
+
+      const distantGalaxyHalo = new THREE.Sprite(
+        new THREE.SpriteMaterial({
+          map: glowTexGold,
+          color: 0xf5d0fe,
+          transparent: true,
+          opacity: 0,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        })
+      );
+      distantGalaxyHalo.position.copy(distantGalaxyPos);
+      distantGalaxyHalo.scale.set(16, 16, 1);
+      landingGroup.add(distantGalaxyHalo);
+
+      let galaxyPulseTimer = 0.6;
+      const galaxyPulseRings = [];
+      function spawnGalaxyPulseWave(power) {
+        if (galaxyPulseRings.length > 6) return;
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexPulseRing,
+            color: 0xf5d0fe,
+            transparent: true,
+            opacity: 0.7,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        sp.position.copy(distantGalaxyPos);
+        sp.scale.set(6, 6, 1);
+        landingGroup.add(sp);
+        galaxyPulseRings.push({ sprite: sp, life: 1.0, power: power || 1.0 });
+      }
+
+      const galaxySparks = [];
+      function spawnGalaxySparks(count) {
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(count * 3);
+        const vels = [];
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = distantGalaxyPos.x;
+          pos[i * 3 + 1] = distantGalaxyPos.y;
+          pos[i * 3 + 2] = distantGalaxyPos.z;
+          const a = Math.random() * Math.PI * 2;
+          const spd = 8 + Math.random() * 22;
+          vels.push({
+            x: Math.cos(a) * spd,
+            y: Math.sin(a) * spd,
+            z: (Math.random() - 0.5) * 6
+          });
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const mat = new THREE.PointsMaterial({
+          map: glowTexWhite,
+          color: 0xfef08a,
+          size: 3.4,
+          transparent: true,
+          opacity: 1,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const points = new THREE.Points(geo, mat);
+        landingGroup.add(points);
+        galaxySparks.push({ points: points, vels: vels, life: 1.0 });
+      }
+
+      cine.nextShoot = 1.5;
+
+      // سحب سديمية بعيدة في سماء الليل
+      const nebs = [];
+      [
+        [-80, 86, -235, 0x6d28d9],
+        [72, 72, -245, 0x0ea5e9],
+        [0, 112, -255, 0xdb2777]
+      ].forEach(function (q) {
+        const sp = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: glowTexPurple,
+            color: q[3],
+            transparent: true,
+            opacity: 0.14,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        sp.position.set(q[0], q[1], q[2]);
+        sp.scale.set(185, 108, 1);
+        landingGroup.add(sp);
+        nebs.push({ sp: sp, x: q[0], y: q[1] });
+      });
+
+      // ذرات رمال ذهبية خفيفة تذروها الرياح فوق قمم الكثبان الرملية
+      const WIND_SAND_COUNT = 260;
+      const windSandGeo = new THREE.BufferGeometry();
+      const windSandArr = new Float32Array(WIND_SAND_COUNT * 3);
+      for (let i = 0; i < WIND_SAND_COUNT; i++) {
+        const wx = (Math.random() - 0.5) * 340;
+        const wz = -10 - Math.random() * 280;
+        const groundY = evalDuneHeight(wx, wz + 165) - 5.2;
+        windSandArr[i * 3] = wx;
+        windSandArr[i * 3 + 1] = groundY + 0.4 + Math.random() * 3.8;
+        windSandArr[i * 3 + 2] = wz;
+      }
+      windSandGeo.setAttribute('position', new THREE.BufferAttribute(windSandArr, 3));
+      landingGroup.add(
+        new THREE.Points(
+          windSandGeo,
+          new THREE.PointsMaterial({
+            map: glowTexGold,
+            color: 0xfcd34d,
+            size: 1.5,
+            transparent: true,
+            opacity: 0.48,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        )
+      );
+
+      // شرارات رملية متلألئة عند لمس الكثبان الصحراوية
+      const desertBursts = [];
+      function spawnDesertSandSparkle(originPos) {
+        const count = 24;
+        const geo = new THREE.BufferGeometry();
+        const pos = new Float32Array(count * 3);
+        const vels = [];
+        for (let i = 0; i < count; i++) {
+          pos[i * 3] = originPos.x;
+          pos[i * 3 + 1] = originPos.y + 0.3;
+          pos[i * 3 + 2] = originPos.z;
+          const a = Math.random() * Math.PI * 2;
+          const spd = 3 + Math.random() * 9;
+          vels.push({
+            x: Math.cos(a) * spd,
+            y: 2.5 + Math.random() * 7.5,
+            z: Math.sin(a) * spd
+          });
+        }
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const mat = new THREE.PointsMaterial({
+          map: glowTexGold,
+          color: 0xfde68a,
+          size: 2.6,
+          transparent: true,
+          opacity: 1,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+        const points = new THREE.Points(geo, mat);
+        landingGroup.add(points);
+        desertBursts.push({ points: points, vels: vels, life: 1.0 });
+      }
+
+      // الشهب
+      const shoots = [];
+      for (let i = 0; i < 6; i++) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(6), 3));
+        const l = new THREE.Line(
+          g,
+          new THREE.LineBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        l.frustumCulled = false;
+        landingGroup.add(l);
+        shoots.push({ l: l, p: new THREE.Vector3(), v: new THREE.Vector3(), life: 0 });
+      }
+
       /* =====================================================================
-         4. المشهد الثاني: السفر بسرعة الضوء بالخطوط البيضاء النقية فقط
+         4. المشهد الثاني: السفر بسرعة الضوء بالخطوط البيضاء النقية
          ===================================================================== */
       const warpGroup = new THREE.Group();
       warpGroup.visible = false;
@@ -1601,7 +3373,7 @@
       warpGroup.add(warpLines);
 
       /* =====================================================================
-         5. المشهد الثالث: المجرة الحلزونية البنفسجية (كثافة مليونية واضحة)
+         5. المشهد الثالث: المجرة الحلزونية البنفسجية ثلاثية الأبعاد
          ===================================================================== */
       const galaxyGroup = new THREE.Group();
       galaxyGroup.visible = false;
@@ -1631,7 +3403,6 @@
         if (galaxyBuilt) return;
         galaxyBuilt = true;
 
-        // 240,000 نقطة × 13 نجمة واضحة وحادة داخل الشيدر = أكثر من 3.1 مليون نجمة متلألئة بأداء 120fps
         const STAR_POINTS = 240000;
         const positions = new Float32Array(STAR_POINTS * 3);
         const colors = new Float32Array(STAR_POINTS * 3);
@@ -1720,14 +3491,12 @@
               float dist = aRandom.z;
               vec3 finalColor = aColor;
 
-              // توهج ناري حارق وعظيم في قلب المجرة الكبير
               if (dist < 24.0) {
                 float innerFire = pow(1.0 - dist / 24.0, 1.2);
                 vec3 scorchingCore = mix(vec3(1.0, 0.35, 0.04), vec3(1.0, 0.98, 0.78), innerFire);
                 finalColor = mix(finalColor, scorchingCore * 1.85, innerFire * 0.92);
               }
 
-              // تفاعل فيزيائي حي عند لمس أو تمرير الإصبع على النجوم
               if (uTouchStrength > 0.001) {
                 vec3 diffTouch = pos - uTouchPoint;
                 float dTouch = length(diffTouch);
@@ -1740,7 +3509,6 @@
                 }
               }
 
-              // المرحلة 1: موجة نبضية أولية قوية جداً تجري في الاتجاهين وتنثر النجوم بقوة دون حلقات
               if (uWave1Strength > 0.001) {
                 float dWave = abs(dist - uWave1Radius);
                 if (dWave < 24.0) {
@@ -1752,7 +3520,6 @@
                 }
               }
 
-              // المرحلة 2: اشتعال واستعار ناري عظيم للنواة المركزية
               if (uBurnIntensity > 0.001 && dist < 56.0) {
                 float coreHeat = pow(1.0 - dist / 56.0, 1.05) * uBurnIntensity;
                 float plasmaFlicker = 0.9 + 0.45 * sin(uTime * 24.0 + dist * 0.85 + aRandom.y);
@@ -1765,7 +3532,6 @@
                 pos.y += sin(uTime * 20.0 + aRandom.y * 6.0) * coreHeat * 3.2;
               }
 
-              // المرحلة 3: الانفجار النووي الأعظم وتطاير النجوم
               if (uBlastProgress > 0.001) {
                 vec3 blastDir = normalize(pos + vec3(
                   sin(aRandom.y * 7.1),
@@ -1803,7 +3569,6 @@
 
             void main() {
               vec2 uv = gl_PointCoord - 0.5;
-              // حجب الأطراف الخارجية للمربع تماماً لتجنب ظهور أي حواف مربعة
               float edgeMask = 1.0 - smoothstep(0.36, 0.5, length(uv));
               if (edgeMask <= 0.001) discard;
 
@@ -1844,7 +3609,6 @@
         const galaxyPoints = new THREE.Points(galaxyGeo, galaxyShaderMat);
         galaxyGroup.add(galaxyPoints);
 
-        // خطوط نجوم فضائية ناعمة محيطة بالمجرة بدلاً من النقاط التي تظهر كمربعات عند الاقتراب
         const bgStarsCount = 6500;
         const bgPos = new Float32Array(bgStarsCount * 2 * 3);
         const bgCol = new Float32Array(bgStarsCount * 2 * 3);
@@ -1890,7 +3654,6 @@
         const bgPoints = new THREE.LineSegments(bgGeo, bgMat);
         galaxyGroup.add(bgPoints);
 
-        // قلب مجرة دائري متوهج بقوة نارية عظيمة (بدون أي حلقات أو أقراص صلبة تسبب ظلالاً داكنة)
         const coreDiscGeo = new THREE.CircleGeometry(7.2, 64);
         coreDiscGeo.rotateX(-Math.PI / 2);
         const coreDiscMat = new THREE.MeshBasicMaterial({
@@ -1906,7 +3669,6 @@
         coreDiscMesh.position.y = 0.12;
         galaxyGroup.add(coreDiscMesh);
 
-        // نواة المجرة المشتعلة بوهج ناري حارق وعظيم جداً
         coreGlow1 = new THREE.Sprite(
           new THREE.SpriteMaterial({
             map: glowTexWhite,
@@ -1945,7 +3707,6 @@
         coreGlow2.scale.set(48.0, 48.0, 1);
         galaxyGroup.add(coreGlow2);
 
-        // مجسم غير مرئي لالتقاط لمس/نقر القلب الكبير بدقة عالية
         coreHitMesh = new THREE.Mesh(
           new THREE.SphereGeometry(18.0, 16, 16),
           new THREE.MeshBasicMaterial({ visible: false })
@@ -1956,11 +3717,11 @@
       }
 
       /* =====================================================================
-         6. متغيرات الحالة والتحكم التفاعلي (تدوير من العرض والأعلى فقط + تقريب حر)
+         6. متغيرات الحالة والتحكم التفاعلي بالمجرة
          ===================================================================== */
       let state = 'LANDING';
       let warpElapsed = 0;
-      const WARP_DURATION = 6.5;
+      const WARP_DURATION = 13;
 
       let detonationElapsed = 0;
 
@@ -2021,54 +3782,6 @@
         galaxyHintText.textContent = 'المس قلب المجرة المتوهج لتفجير الطاقة';
       }
 
-      const NO_MSGS = [
-        'الكون ينتظرك متى ما كنت مستعداً للانطلاق...',
-        'لا بأس، الإشارة ما زالت تنبض وتنتظرك.',
-        'المجرة لن تبتعد... خذ وقتك.'
-      ];
-      let noCount = 0;
-      function handleNoAction(e) {
-        if (e) e.preventDefault();
-        unlockAndInitAudio();
-        if (state !== 'LANDING') return;
-        noFeedbackToast.style.opacity = '0';
-        setTimeout(() => {
-          noFeedbackToast.textContent = NO_MSGS[noCount++ % NO_MSGS.length];
-          noFeedbackToast.style.opacity = '1';
-        }, 170);
-        landingCard.classList.remove('nudge');
-        void landingCard.offsetWidth;
-        landingCard.classList.add('nudge');
-        playPing(196, 0.9, 0.06);
-      }
-
-      function handleYesAction(e) {
-        if (e) e.preventDefault();
-        unlockAndInitAudio();
-        if (state !== 'LANDING') return;
-
-        state = 'WARP';
-        warpElapsed = 0;
-
-        landingCardWrapper.style.opacity = '0';
-        landingCardWrapper.style.transform = 'scale(0.92)';
-        setTimeout(() => {
-          landingCardWrapper.style.display = 'none';
-        }, 650);
-
-        landingGroup.visible = false;
-        warpGroup.visible = true;
-        camera.position.set(0, 0, 12);
-        camera.lookAt(0, 0, -100);
-        warpHud.classList.add('visible');
-
-        playPing(523.25, 1.2, 0.08);
-        playWarpJumpSound(WARP_DURATION);
-      }
-
-      btnNo.addEventListener('click', handleNoAction);
-      btnYes.addEventListener('click', handleYesAction);
-
       function handleReturnGalaxy(e) {
         if (e) e.preventDefault();
         unlockAndInitAudio();
@@ -2101,7 +3814,6 @@
         galaxyUniforms.uWave1Radius.value = -10.0;
         galaxyUniforms.uWave1Strength.value = 0.0;
 
-        // منع القفزة: نبدأ من الدوران والارتفاع الحاليين فعلياً
         currentRotY = galaxyGroup.rotation.y;
         targetRotY = currentRotY;
         currentZoomDist = camera.position.z;
@@ -2120,7 +3832,7 @@
       btnReturnGalaxy.addEventListener('click', handleReturnGalaxy);
 
       /* =====================================================================
-         7. أحداث اللمس والفأرة (فصل صارم بين الإصبع الواحد والإصبعين لمنع أي دوران)
+         7. أحداث اللمس والفأرة للمجرة
          ===================================================================== */
       function updateCoreHover(clientX, clientY) {
         if (state !== 'GALAXY' || !galaxyBuilt) return;
@@ -2138,7 +3850,7 @@
 
       function handleGalaxyClick(clientX, clientY) {
         unlockAndInitAudio();
-        if (state !== 'GALAXY' || !galaxyBuilt) return;
+        if (state !== 'GALAXY' || !galaxyBuilt || !cineArmed) return;
 
         triggerInteractiveStarTouch(clientX, clientY, 1.55);
         spawnRipple(clientX, clientY);
@@ -2153,12 +3865,13 @@
         const screenDistFromCenter = Math.hypot(pointerNDC.x, pointerNDC.y);
 
         if (hits.length > 0 || screenDistFromCenter < 0.28 || isHoveringCore) {
+          if (!cineNear()) { cineFar(); return; }
           triggerStagedApocalypticDetonation();
         }
       }
 
       function triggerStagedApocalypticDetonation() {
-        if (state !== 'GALAXY') return;
+        if (state !== 'GALAXY' || !cineArmed || !cineNear()) return;
         state = 'NUCLEAR_DETONATION';
         detonationElapsed = 0;
         detonationStartZoom = currentZoomDist;
@@ -2281,8 +3994,7 @@
       window.addEventListener('mouseup', function (e) {
         if (!isDragging) return;
         isDragging = false;
-        const moved = Math.hypot(e.clientX - downPointerX, e.clientY - downPointerY);
-        if (moved < 10) {
+        const moved = Math.hypot(e.clientX - downPointerX, e.clientY - downPointerY);        if (moved < 10) {
           handleGalaxyClick(e.clientX, e.clientY);
         }
       });
@@ -2294,9 +4006,8 @@
       }, { passive: false });
 
       /* =====================================================================
-         8. حلقة التحريك الفيزيائي المستقلة عن الإطارات (120Hz Delta-Time Engine)
+         8. تأثيرات رسالة الإهداء النهائية وحلقة التحريك الفيزيائي
          ===================================================================== */
-/* ===== تأثيرات رسالة الإهداء: خلفية نورانية تتفاعل مع اللمس ===== */
       const fx = document.getElementById('final-fx');
       const fctx = fx.getContext('2d');
       const pglow = document.getElementById('final-pglow');
@@ -2332,18 +4043,25 @@
         fx.width = fxW * d; fx.height = fxH * d;
         fctx.setTransform(d, 0, 0, fxH ? d : 1, 0, 0);
       }
+
       function mkMote() {
-        return { x: Math.random() * fxW, y: Math.random() * fxH, r: 1 + Math.random() * 2.2,
+        return {
+          x: Math.random() * fxW, y: Math.random() * fxH, r: 1 + Math.random() * 2.2,
           vx: (Math.random() - 0.5) * 6, vy: -(28 + Math.random() * 60), ph: Math.random() * 6.28,
-          c: HUES[(Math.random() * HUES.length) | 0] };
+          c: HUES[(Math.random() * HUES.length) | 0]
+        };
       }
+
       function burst(x, y, n) {
         for (let i = 0; i < n && sparks.length < 260; i++) {
           const a = Math.random() * 6.283, v = 60 + Math.random() * 260;
-          sparks.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1,
-            r: 1.5 + Math.random() * 3, c: HUES[(Math.random() * HUES.length) | 0] });
+          sparks.push({
+            x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1,
+            r: 1.5 + Math.random() * 3, c: HUES[(Math.random() * HUES.length) | 0]
+          });
         }
       }
+
       function glowDot(x, y, r, c, a) {
         const cache = glowDot.cache || (glowDot.cache = {});
         let s = cache[c];
@@ -2387,7 +4105,6 @@
         fctx.clearRect(0, 0, fxW, fxH);
         fctx.globalCompositeOperation = 'lighter';
 
-        // الكلمات القريبة من الإصبع تسخن وتتوهج كأنها تمتص طاقة القلب
         if (ptr.on && wordEls.length) {
           const rs = wordEls.map(function (w) { return w.getBoundingClientRect(); });
           for (let i = 0; i < wordEls.length; i++) {
@@ -2403,18 +4120,21 @@
           heatOn = false;
         }
 
-        // ألسنة اللهب: من الأسفل ومن نقطة اللمس عند الضغط الممتد
         const nSpawn = REDUCED ? 1 : Math.min(4, Math.round(dt * 80) + 1);
         for (let i = 0; i < nSpawn && flames.length < 150; i++) {
-          flames.push({ x: Math.random() * fxW, y: fxH * (Math.random() < 0.5 ? 1.03 : 0.5 + Math.random() * 0.5),
+          flames.push({
+            x: Math.random() * fxW, y: fxH * (Math.random() < 0.5 ? 1.03 : 0.5 + Math.random() * 0.5),
             vx: (Math.random() - 0.5) * 24, vy: -(70 + Math.random() * 100), r: 60 + Math.random() * 70,
-            life: 1, d: 0.3 + Math.random() * 0.3, ph: Math.random() * 6.28 });
+            life: 1, d: 0.3 + Math.random() * 0.3, ph: Math.random() * 6.28
+          });
         }
         if (ptr.on && ptr.down) {
           for (let i = 0; i < 3 && flames.length < 360; i++) {
-            flames.push({ x: ptr.x + (Math.random() - 0.5) * 30, y: ptr.y + (Math.random() - 0.5) * 30,
+            flames.push({
+              x: ptr.x + (Math.random() - 0.5) * 30, y: ptr.y + (Math.random() - 0.5) * 30,
               vx: (Math.random() - 0.5) * 60, vy: -(50 + Math.random() * 120), r: 18 + Math.random() * 28,
-              life: 1, d: 0.7 + Math.random() * 0.5, ph: Math.random() * 6.28 });
+              life: 1, d: 0.7 + Math.random() * 0.5, ph: Math.random() * 6.28
+            });
           }
         }
         for (let i = flames.length - 1; i >= 0; i--) {
@@ -2509,42 +4229,36 @@
         lastFrameTime = now;
         const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
         totalElapsedSec += dt;
+        cineTick(dt);
+        window.__starT.value = totalElapsedSec;
+        if (window.__skyL && window.__pnt) window.__skyL.forEach(function (L, i) { L.rotation.y += (window.__pnt.x * 0.05 * (i + 1) - L.rotation.y) * 0.04; L.rotation.x += (window.__pnt.y * 0.03 * (i + 1) - L.rotation.x) * 0.04; });
+        if (window.__galSt) { window.__galSt.visible = galaxyGroup.visible && state !== 'WARP'; window.__galSt.position.copy(camera.position); window.__galSt.rotation.y = galaxyGroup.rotation.y * 0.25; }
 
-        // موازنة الدقة الديناميكية للحفاظ على 120fps
         const frameMs = dt * 1000;
         avgFrameMs = avgFrameMs * 0.92 + frameMs * 0.08;
-        if (avgFrameMs > 14.5 && currentDPR > 0.95 && state === 'NUCLEAR_DETONATION') {
-          currentDPR = Math.max(0.95, currentDPR - 0.05);
-          renderer.setPixelRatio(currentDPR);
-          galaxyUniforms.uPixelRatio.value = currentDPR;
+        if (_fb === 0) { if (rawDt > 0.002 && rawDt < 0.05) _fs.push(rawDt * 1000); if (_fs.length >= 90) { _fs.sort(function (a, b) { return a - b; }); _fb = _fs[45]; } }
+        else if (++_fc % 20 === 0) {
+          const apply = function () { renderer.setPixelRatio(currentDPR); try { galaxyUniforms.uPixelRatio.value = currentDPR; } catch (e) {} };
+          if (avgFrameMs > Math.max(_fb * 1.6, 10) && currentDPR > 0.8) { currentDPR = Math.max(0.8, currentDPR - 0.1); _lastDrop = totalElapsedSec; apply(); }
+          else if (avgFrameMs < _fb * 1.2 && currentDPR < MAX_DPR_TARGET && totalElapsedSec - _lastDrop > 4) { currentDPR = Math.min(MAX_DPR_TARGET, currentDPR + 0.05); apply(); }
         }
 
-        // 1) حالة الشاشة الأرضية الليلية
+        // 1) حالة الشاشة الصحراوية الليلية
         if (state === 'LANDING') {
-          const p = terrainGeo.attributes.position;
-          for (let i = 0; i < p.count; i++) {
-            const x = p.getX(i);
-            const z = p.getZ(i);
-            p.setY(i, baseTerrainY[i] + Math.sin(totalElapsedSec * 1.1 + x * 0.12 + z * 0.1) * 0.32);
-          }
-          p.needsUpdate = true;
-
-          camera.position.x = Math.sin(totalElapsedSec * 0.25) * 2.2;
-          camera.position.y = 14 + Math.cos(totalElapsedSec * 0.35) * 0.6;
-          camera.lookAt(0, 6, -30);
+          cineLandingUpdate(dt);
         }
 
-        // 2) حالة السفر بسرعة الضوء (خطوط بيضاء نقية)
+        // 2) حالة السفر بسرعة الضوء
         else if (state === 'WARP') {
           warpElapsed += dt;
           const t = Math.min(warpElapsed / WARP_DURATION, 1);
           warpBarFill.style.width = (t * 100).toFixed(1) + '%';
           const pct = Math.round(t * 100);
           if (pct !== lastWarpPct) {
-            lastWarpPct = pct;
+            lastWarpPct = pct; if (pct % 8 === 0) playPing(260 + pct * 5, 0.35, 0.035);
             warpPct.textContent = fi.format(pct) + '٪';
             warpSpeed.textContent = fa.format(0.2 + Math.pow(t, 1.6) * 9.8) + ' × سرعة الضوء';
-            warpStage.textContent = t < 0.22 ? 'تهيئة محركات القفز...' : t < 0.6 ? 'تجاوز حاجز الضوء...' : t < 0.92 ? 'الاقتراب من المجرة...' : 'الوصول';
+            setTx(warpStage, t < 0.22 ? 'تهيئة محركات القفز...' : t < 0.6 ? 'تجاوز حاجز الضوء...' : t < 0.92 ? 'الاقتراب من المجرة...' : 'الوصول');
           }
           if (t > 0.86) {
             flashOverlay.style.transition = 'none';
@@ -2558,7 +4272,7 @@
             const idx = i * 6;
             const moveZ = warpVelocities[i] * speedBoost * dt;
             pos[idx + 2] += moveZ;
-            pos[idx + 5] = pos[idx + 2] - warpLengths[i] * (1 + t * 2.2);
+            pos[idx + 5] = pos[idx + 2] - warpLengths[i] * (1 + t * 2.2 + Math.pow(t, 4) * 14);
 
             if (pos[idx + 5] > 20) {
               const angle = Math.random() * Math.PI * 2;
@@ -2577,6 +4291,13 @@
           warpGeo.attributes.position.needsUpdate = true;
 
           camera.fov = 58 + Math.sin(t * Math.PI) * 24;
+          if (!cine.hole) { const pw = Math.pow(Math.max(0, (t - 0.3) / 0.7), 1.6); window.__pinch.style.opacity = (pw * 0.75).toFixed(3); window.__vig.style.opacity = (0.1 + pw * 0.75).toFixed(3); window.__pinch.style.transform = 'rotate(' + (totalElapsedSec * (20 + 90 * pw)).toFixed(1) + 'deg) scale(' + (1.6 - pw * 0.9 + Math.sin(totalElapsedSec * (4 + 10 * pw)) * 0.05 * pw).toFixed(3) + ')'; }
+          const wv = Math.max(0, (t - 0.55) / 0.45), tt = totalElapsedSec;
+          container.style.transform = wv > 0 ? 'rotate(' + (Math.sin(tt * 7) * 1.6 * wv).toFixed(3) + 'deg) skew(' + (Math.sin(tt * 11) * 4 * wv).toFixed(2) + 'deg,' + (Math.cos(tt * 9) * 2.5 * wv).toFixed(2) + 'deg) scale(' + (1 + Math.sin(tt * 5) * 0.06 * wv).toFixed(3) + ')' : 'none';
+          container.style.filter = wv > 0 ? 'hue-rotate(' + (Math.sin(tt * 3) * 40 * wv).toFixed(1) + 'deg) saturate(' + (1 + wv * 0.8).toFixed(2) + ')' : 'none';
+          glitchLayer.style.opacity = (wv * 0.45).toFixed(2);
+          if (t >= 0.985 && !cine.hole) startHole();
+          if (cine.hole) warpElapsed = Math.min(warpElapsed, WARP_DURATION * 0.99);
           camera.updateProjectionMatrix();
 
           if (t >= 1) {
@@ -2605,7 +4326,6 @@
               camera.lookAt(0, 0, 0);
               flashOverlay.style.transition = 'opacity 1.8s cubic-bezier(0.22, 1, 0.36, 1)';
               flashOverlay.style.opacity = '0';
-              // وصول سينمائي: الكاميرا تنساب من بعيد وزاوية علوية
               currentZoomDist = startZ * 1.4;
               currentRotX = 1.3;
               glideT = 0;
@@ -2703,7 +4423,6 @@
           else if (state === 'NUCLEAR_DETONATION') {
             detonationElapsed += dt;
 
-            // ترقّب قبل الانفجار: ارتجاف يزداد ونبضات تتزامن مع ضربات القلب الصوتية
             if (detonationElapsed < 9.5) {
               while (kickIdx < kickTimes.length && detonationElapsed >= kickTimes[kickIdx]) {
                 buzz(kickIdx < 4 ? [35] : [55]);
@@ -2721,7 +4440,6 @@
             }
             galaxyGroup.rotation.y += (0.04 + Math.min(detonationElapsed / 19.5, 1) * 0.35) * dt;
 
-            // المرحلة 1 (0 -> 4.5s): موجة نبضية بطيئة ومتدرجة تنثر النجوم مع استعار المنتصف بالتدريج أثناء تدرجها
             if (detonationElapsed <= 4.5) {
               const p1 = detonationElapsed / 4.5;
               const slowGradualWave = Math.pow(p1, 1.85);
@@ -2752,10 +4470,7 @@
               camera.position.set(0, 0, detonationStartZoom);
               camera.rotation.z = 0;
               camera.lookAt(0, 0, 0);
-            }
-
-            // المرحلة 2 (4.5s -> 9.5s): استعار وتوهج ناري تفاعلي أعظم بالمنتصف بدون اهتزاز
-            else if (detonationElapsed <= 9.5) {
+            } else if (detonationElapsed <= 9.5) {
               const p2 = (detonationElapsed - 4.5) / 5.0;
               const flareFlicker = 1.0 + Math.sin(detonationElapsed * 36.0) * 0.16 * p2 + Math.cos(detonationElapsed * 55.0) * 0.11 * p2;
               galaxyUniforms.uWave1Strength.value = Math.max(0.0, (1.0 - p2 * 2.2) * 0.5);
@@ -2780,10 +4495,7 @@
               camera.position.set(0, 0, smoothApproach);
               camera.rotation.z = 0;
               camera.lookAt(0, 0, 0);
-            }
-
-            // المرحلة 3 (9.5s -> 19.5s): الانفجار النووي الأعظم وبداية الاهتزاز الزلزالي العنيف
-            else {
+            } else {
               const p3 = Math.min((detonationElapsed - 9.5) / 10.0, 1.0);
               const impact = Math.exp(-(detonationElapsed - 9.5) * 5.0);
               if (!blastFired) { blastFired = true; fireBlastFx(); }
@@ -2857,9 +4569,27 @@
         renderer.setSize(window.innerWidth, window.innerHeight);
       });
 
-      window.onload = function () {
-        requestAnimationFrame(animate);
-      };
+      requestAnimationFrame(animate);
+
+      /* دخول مباشر + تفعيل الصوت تلقائياً عند أول تفاعل مسموح */
+      cine.gate = false; cine.t = 0;
+      try { unlockAndInitAudio(); } catch (e) {}
+      ['pointerdown','touchstart','keydown','click','wheel'].forEach(function (ev) {
+        window.addEventListener(ev, function h() { try { unlockAndInitAudio(); if (audioCtx && audioCtx.state === 'running') ['pointerdown','touchstart','keydown','click','wheel'].forEach(function (x) { window.removeEventListener(x, h, true); }); } catch (e) {} }, true);
+      });
+      const pnt = { x: 0, y: 0 };
+      window.addEventListener('pointermove', function (e) { pnt.x = e.clientX / innerWidth - 0.5; pnt.y = e.clientY / innerHeight - 0.5; });
+      window.__pnt = pnt;
+      window.addEventListener('pointerdown', function () { window.__tapNew = true; if (typeof state !== 'undefined' && state === 'ATMO') { playPing(700 + Math.random() * 500, 0.9, 0.05); playPing(1400 + Math.random() * 400, 0.6, 0.025); } }, true);
+      const xf = document.createElement('div'); xf.id = 'xf'; const vg = document.createElement('div'); vg.id = 'vig'; document.body.append(xf, vg); window.__vig = vg;
+      window.__layerFx = function () { xf.classList.remove('go'); void xf.offsetWidth; xf.classList.add('go'); };
+      [['cine-layer', '#e0f2fe', 0.8, 0], ['warp-stage', '#e9d5ff', 0.7, 0], ['warp-speed', '#e2e8f0', 0.42, 1], ['warp-pct', '#e2e8f0', 0.2, 1], ['galaxy-hint-text', '#fef9c3', 0.8, 0], ['galaxy-sub-text', '#d8b4fe', 0.8, 0]].forEach(function (d) {
+        const el = document.getElementById(d[0]); if (!el) return;
+        const draw = function () { const t = el.textContent; if (!t) return; const same = el.dataset.pxt === t || d[3]; el.dataset.pxt = t; pxBlock(el, t, d[1], false, d[2]); if (same) el.querySelectorAll('.pxc').forEach(function (c) { c.classList.add('still'); }); };
+        new MutationObserver(draw).observe(el, { childList: true, characterData: true, subtree: true });
+        if (el.textContent) draw();
+      });
+      pxFinalWhenReady(0); const pinchEl = document.createElement('div'); pinchEl.id = 'pinch'; document.body.appendChild(pinchEl); window.__pinch = pinchEl;
     })();
   </script>
 </body>
