@@ -4,9 +4,15 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>هدية خاصة من حسين إلى حسين</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <!-- خط القاهرة العربي الأصيل للأناقة والوضوح التام -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Three.js لرسم الكون والمجرة ثلاثية الأبعاد -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <style>
     * {
       box-sizing: border-box;
@@ -14,7 +20,6 @@
       padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
-      -webkit-user-select: none;
     }
 
     html, body {
@@ -22,31 +27,21 @@
       height: 100%;
       overflow: hidden;
       background-color: #02040a;
-      font-family: 'Tajawal', 'Cairo', sans-serif;
+      font-family: 'Cairo', sans-serif;
       color: #f8fafc;
-    }
-
-    /* حاوية المشهد ثلاثي الأبعاد مع تسريع عتادي GPU لـ 120Hz */
-    #viewport-wrapper {
-      position: fixed;
-      inset: -4%;
-      width: 108%;
-      height: 108%;
-      z-index: 1;
-      transform-origin: center center;
-      transform: translate3d(0, 0, 0);
-      will-change: transform, filter;
-      backface-visibility: hidden;
-      -webkit-backface-visibility: hidden;
-      overflow: hidden;
-    }
-
-    #canvas-container {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
       touch-action: none;
+    }
+
+    /* حاوية المشهد ثلاثي الأبعاد والاهتزازات الفيزيائية */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      overflow: hidden;
+      will-change: transform, filter;
+      transform-origin: center center;
     }
 
     canvas {
@@ -56,654 +51,517 @@
       touch-action: none;
     }
 
-    /* طبقة التشويه والتمزق اللوني أثناء الانفجار النووي */
-    #nuke-glitch-overlay {
+    /* طبقات التمزق اللوني والوهج أثناء الذروة النووية */
+    #chromatic-glitch-layer {
       position: fixed;
-      inset: 0;
-      z-index: 20;
+      inset: -3%;
+      z-index: 3;
       pointer-events: none;
       opacity: 0;
       mix-blend-mode: screen;
-      will-change: opacity;
       background:
-        repeating-linear-gradient(
-          0deg,
-          rgba(232, 121, 249, 0.28) 0px,
-          rgba(232, 121, 249, 0.28) 2px,
-          transparent 2px,
-          transparent 5px,
-          rgba(56, 189, 248, 0.24) 5px,
-          rgba(56, 189, 248, 0.24) 7px,
-          transparent 7px,
-          transparent 12px
-        );
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(217, 70, 239, 0.55) 28%, rgba(56, 189, 248, 0.35) 55%, transparent 78%);
+      will-change: transform, opacity;
     }
 
-    /* وميض الصدمات النووية المتلاحقة */
-    #flash-overlay {
+    /* الشارة العلوية: هدية خاصة من حسين إلى حسين */
+    #top-gift-badge {
       position: fixed;
-      inset: 0;
-      z-index: 25;
-      background: #ffffff;
-      opacity: 0;
+      top: max(18px, env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      font-size: clamp(0.85rem, 2.2vw, 1rem);
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
       pointer-events: none;
-      will-change: opacity;
-      transition: opacity 0.18s ease-out;
+      transition: opacity 0.8s ease, transform 0.8s ease;
     }
 
-    /* طبقة الفتح البطيء للنور الأبيض في الثواني الثلاث الأخيرة */
-    #slow-light-veil {
-      position: fixed;
-      inset: 0;
-      z-index: 65;
-      background: radial-gradient(circle at center, #ffffff 0%, #ffffff 68%, #f8fafc 100%);
-      opacity: 0;
-      pointer-events: none;
-      will-change: opacity;
+    #top-gift-badge span {
+      color: #c084fc;
+      font-weight: 800;
     }
 
-    /* طبقة الواجهة التفاعلية ذات الأولوية القصوى */
-    #ui-layer {
+    /* بطاقة الدعوة الوسطى على الشاشة الأرضية الليلية */
+    #landing-card-wrapper {
       position: fixed;
       inset: 0;
       z-index: 50;
-      pointer-events: none;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 20px 24px;
-      will-change: transform, filter;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: flex-start;
       align-items: center;
-      width: 100%;
+      justify-content: center;
+      padding: 20px;
+      pointer-events: none;
+      transition: opacity 0.7s ease, transform 0.7s ease;
     }
 
-    .badge {
+    #landing-card {
       pointer-events: auto;
-      background: rgba(11, 17, 30, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      color: #f1f5f9;
+      width: min(92vw, 430px);
+      padding: clamp(24px, 5vw, 34px) clamp(20px, 4vw, 30px);
+      border-radius: 26px;
+      background: linear-gradient(155deg, rgba(13, 21, 42, 0.86) 0%, rgba(7, 12, 26, 0.92) 100%);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      box-shadow:
+        0 25px 65px rgba(0, 0, 0, 0.78),
+        0 0 40px rgba(139, 92, 246, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      text-align: center;
+    }
+
+    .signal-pill {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
-      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
-      transition: all 0.6s ease;
+      gap: 8px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      color: #d8b4fe;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 14px;
     }
 
-    .badge.light-mode {
-      background: #ffffff;
-      border-color: rgba(15, 23, 42, 0.16);
-      color: #0f172a;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
-    }
-
-    .badge-dot {
+    .signal-dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: #facc15;
-      box-shadow: 0 0 10px #facc15;
-      animation: pulseDot 2s infinite;
-    }
-
-    .badge.light-mode .badge-dot {
-      background: #6d28d9;
-      box-shadow: none;
-      animation: none;
+      background: #c084fc;
+      box-shadow: 0 0 10px #c084fc;
+      animation: pulseDot 1.6s infinite ease-in-out;
     }
 
     @keyframes pulseDot {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
+      0%, 100% { transform: scale(0.9); opacity: 0.7; }
+      50% { transform: scale(1.35); opacity: 1; }
     }
 
-    /* بطاقة الدعوة الوسطى - استجابة فورية للمس والنقر */
-    #invite-card {
-      position: fixed;
-      top: 50%;
-      left: 50%;
-      transform: translate3d(-50%, -50%, 0) scale(1);
-      z-index: 60;
-      pointer-events: auto;
-      opacity: 1;
-      text-align: center;
-      width: min(90%, 540px);
-      background: linear-gradient(180deg, rgba(8, 15, 28, 0.86) 0%, rgba(5, 10, 20, 0.94) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      border-radius: 26px;
-      padding: 34px 28px 30px;
-      box-shadow:
-        0 24px 65px rgba(0, 0, 0, 0.85),
-        0 0 38px rgba(56, 189, 248, 0.15),
-        inset 0 1px 0 rgba(255, 255, 255, 0.09);
-      transition: opacity 0.55s ease, transform 0.55s ease, border-color 0.3s ease;
-    }
-
-    #invite-card.hidden {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translate3d(-50%, -56%, 0) scale(0.94) !important;
-    }
-
-    #invite-card.gentle-nudge {
-      animation: gentleCardShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-      border-color: rgba(56, 189, 248, 0.8);
-    }
-
-    @keyframes gentleCardShake {
-      10%, 90% { transform: translate3d(-51%, -50%, 0) scale(1); }
-      20%, 80% { transform: translate3d(-49%, -50%, 0) scale(1.01); }
-      30%, 50%, 70% { transform: translate3d(-51.5%, -50%, 0) scale(1.01); }
-      40%, 60% { transform: translate3d(-48.5%, -50%, 0) scale(1.01); }
-    }
-
-    .space-kicker {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #38bdf8;
-      margin-bottom: 10px;
-      text-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-    }
-
-    #invite-card h2 {
-      font-family: 'Cairo', 'Tajawal', sans-serif;
-      font-weight: 800;
-      font-size: clamp(1.65rem, 4.2vw, 2.25rem);
-      margin-bottom: 14px;
+    #landing-card h1 {
+      font-size: clamp(1.45rem, 4.5vw, 1.85rem);
+      font-weight: 900;
       color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.35), 0 0 40px rgba(254, 240, 138, 0.22);
-      line-height: 1.3;
+      margin-bottom: 10px;
+      line-height: 1.35;
     }
 
-    #invite-card p {
-      font-family: 'Tajawal', sans-serif;
-      font-size: clamp(0.96rem, 2.3vw, 1.06rem);
+    #landing-card p {
+      font-size: clamp(0.92rem, 2.6vw, 1.03rem);
       color: #cbd5e1;
+      line-height: 1.7;
       margin-bottom: 24px;
-      line-height: 1.8;
-      max-width: 430px;
-      margin-inline: auto;
     }
 
-    #poetic-no-hint {
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: #7dd3fc;
-      margin-top: -12px;
-      margin-bottom: 18px;
-      min-height: 22px;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-    }
-
-    #poetic-no-hint.show {
-      opacity: 1;
-    }
-
-    .btn-group {
+    .btn-row {
       display: flex;
-      justify-content: center;
-      align-items: center;
       gap: 14px;
+      justify-content: center;
       position: relative;
-      z-index: 65;
+      z-index: 60;
     }
 
-    .btn {
+    .cosmic-btn {
+      flex: 1;
+      min-height: 52px;
+      padding: 12px 20px;
+      border-radius: 16px;
       font-family: 'Cairo', sans-serif;
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 800;
-      padding: 13px 42px;
-      border-radius: 999px;
-      border: none;
       cursor: pointer;
+      border: none;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
       touch-action: manipulation;
-      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .btn:active {
+    .cosmic-btn:active {
       transform: scale(0.96);
     }
 
-    .btn-yes {
-      background: linear-gradient(180deg, #7dd3fc 0%, #38bdf8 50%, #0284c7 100%);
-      color: #04101e;
-      box-shadow: 0 0 26px rgba(56, 189, 248, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.7);
-    }
-
-    .btn-yes:hover {
-      transform: translateY(-2px) scale(1.03);
-      box-shadow: 0 0 38px rgba(56, 189, 248, 0.88);
-    }
-
-    .btn-no {
-      background: rgba(30, 36, 48, 0.88);
-      color: #e2e8f0;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 13px 30px;
-    }
-
-    .btn-no:hover {
-      background: rgba(45, 55, 72, 0.95);
+    #btn-yes {
+      background: linear-gradient(135deg, #9333ea 0%, #6366f1 100%);
       color: #ffffff;
+      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+    }
+
+    #btn-yes:hover {
+      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);
+    }
+
+    #btn-no {
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+    }
+
+    #btn-no:hover {
+      background: rgba(51, 65, 85, 0.9);
+      color: #ffffff;
+    }
+
+    /* رسالة لطيفة عند الضغط على "لا" */
+    #no-feedback-toast {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: #f0abfc;
+      min-height: 22px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
     }
 
     /* مؤشر السفر بسرعة الضوء */
     #warp-hud {
       position: fixed;
-      bottom: 34px;
+      bottom: max(36px, env(safe-area-inset-bottom));
       left: 50%;
-      transform: translate3d(-50%, 0, 0);
+      transform: translateX(-50%);
       z-index: 45;
+      width: min(86vw, 360px);
       text-align: center;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.5s ease;
-      width: 90%;
-      max-width: 440px;
     }
 
     #warp-hud.visible {
       opacity: 1;
     }
 
-    #warp-status-text {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.98rem;
+    .warp-label {
+      font-size: 0.95rem;
       font-weight: 700;
-      color: #ffffff;
-      text-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
+      color: #e2e8f0;
       margin-bottom: 10px;
+      text-shadow: 0 0 16px rgba(255, 255, 255, 0.55);
     }
 
-    .warp-bar-track {
-      width: 240px;
-      height: 3px;
-      background: rgba(255, 255, 255, 0.18);
+    .warp-bar-bg {
+      width: 100%;
+      height: 6px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
       overflow: hidden;
-      margin: 0 auto;
     }
 
     #warp-bar-fill {
       width: 0%;
       height: 100%;
-      background: #ffffff;
-      box-shadow: 0 0 14px #ffffff;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #c084fc, #ffffff);
+      box-shadow: 0 0 16px rgba(255, 255, 255, 0.85);
+      transition: width 0.08s linear;
     }
 
-    /* لوحة توجيه التقريب الإلزامي ومؤشر القرب من النواة */
+    /* تلميح التفاعل المباشر مع قلب المجرة */
     #galaxy-hint-box {
       position: fixed;
-      bottom: 26px;
+      bottom: max(28px, env(safe-area-inset-bottom));
       left: 50%;
-      transform: translate3d(-50%, 0, 0);
+      transform: translateX(-50%) translateY(12px);
       z-index: 45;
-      background: rgba(16, 8, 30, 0.86);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid rgba(192, 132, 252, 0.5);
-      padding: 12px 24px 14px;
-      border-radius: 22px;
+      width: min(92vw, 440px);
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(192, 132, 252, 0.35);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       text-align: center;
       opacity: 0;
       pointer-events: none;
-      transition: opacity 0.6s ease, border-color 0.35s ease, box-shadow 0.35s ease;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 24px rgba(168, 85, 247, 0.3);
-      width: min(92%, 440px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
     }
 
     #galaxy-hint-box.visible {
       opacity: 1;
-    }
-
-    #galaxy-hint-box.unlocked {
-      border-color: rgba(254, 240, 138, 0.85);
-      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.65), 0 0 32px rgba(250, 204, 21, 0.45);
-    }
-
-    #galaxy-hint-box.shake-hint {
-      animation: hintPulseWarn 0.42s ease;
-    }
-
-    @keyframes hintPulseWarn {
-      0%, 100% { transform: translate3d(-50%, 0, 0) scale(1); }
-      35% { transform: translate3d(-50%, 0, 0) scale(1.04); }
-      70% { transform: translate3d(-50%, 0, 0) scale(0.98); }
+      transform: translateX(-50%) translateY(0);
     }
 
     #galaxy-hint-text {
-      font-family: 'Cairo', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #f3e8ff;
-      margin-bottom: 9px;
-      line-height: 1.5;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #f5d0fe;
+      margin-bottom: 3px;
     }
 
-    #galaxy-hint-box.unlocked #galaxy-hint-text {
-      color: #fef08a;
+    #galaxy-sub-text {
+      font-size: 0.82rem;
+      color: #cbd5e1;
     }
 
-    .zoom-progress-track {
-      width: 100%;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.14);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    #zoom-progress-fill {
-      width: 0%;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #a855f7, #f0abfc);
-      transition: width 0.08s ease-out, background 0.35s ease;
-    }
-
-    #galaxy-hint-box.unlocked #zoom-progress-fill {
-      background: linear-gradient(90deg, #facc15, #ffffff);
-      box-shadow: 0 0 12px #fef08a;
-    }
-
-    /* شاشة النور الأبيض النقي والرسالة الصافية */
-    #radiant-light-screen {
+    /* طبقة الوميض الأبيض النووي */
+    #flash-overlay {
       position: fixed;
       inset: 0;
-      z-index: 70;
-      background: #ffffff;
+      z-index: 52;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #faf5ff 55%, #f3e8ff 100%);
       opacity: 0;
       pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    /* شاشة الرسالة الصافية النهائية على خلفية النور الأبيض النقي المستمد من قلب المجرة */
+    #final-message-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 0.85s ease-in-out;
-      overflow-y: auto;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 1) 0%, rgba(250, 245, 255, 0.98) 38%, rgba(248, 250, 252, 0.99) 72%, #f1f5f9 100%);
+      opacity: 0;
+      pointer-events: none;
+      overflow: hidden;
+      transition: opacity 1.7s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    #radiant-light-screen.active {
+    /* هالة النور المنبعثة من قلب المجرة خلف الرسالة */
+    #final-message-screen::before {
+      content: '';
+      position: absolute;
+      width: min(125vmax, 1150px);
+      height: min(125vmax, 1150px);
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(254, 249, 195, 0.72) 22%,
+        rgba(216, 180, 254, 0.42) 48%,
+        rgba(147, 51, 234, 0.14) 68%,
+        rgba(255, 255, 255, 0) 82%
+      );
+      transform: scale(0.25);
+      opacity: 0;
+      filter: blur(18px);
+      pointer-events: none;
+      transition: transform 2.1s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.6s ease;
+    }
+
+    #final-message-screen.visible {
       opacity: 1;
       pointer-events: auto;
     }
 
-    .radiant-message-box {
-      position: relative;
-      width: min(94%, 740px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 22px;
-      padding: 36px 16px;
-    }
-
-    .clean-line-wrapper {
-      width: 100%;
-      opacity: 0;
-      transform: translate3d(0, 16px, 0);
-      transition:
-        opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 1.15s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .clean-line-wrapper.revealed {
+    #final-message-screen.visible::before {
+      transform: scale(1.08);
       opacity: 1;
-      transform: translate3d(0, 0, 0);
+      animation: coreRadiancePulse 5.5s ease-in-out 2.1s infinite;
     }
 
-    .msg-kicker {
-      font-family: 'Cairo', sans-serif;
-      font-weight: 800;
-      font-size: clamp(1.15rem, 2.7vw, 1.4rem);
-      color: #6d28d9;
-      letter-spacing: 0.01em;
+    @keyframes coreRadiancePulse {
+      0%, 100% {
+        transform: scale(1.04);
+        opacity: 0.92;
+      }
+      50% {
+        transform: scale(1.14);
+        opacity: 1;
+      }
     }
 
-    .msg-divider {
-      width: 96px;
-      height: 3px;
-      background-color: #6d28d9;
-      margin: 14px auto 0;
-      border-radius: 999px;
+    @keyframes luminousCardReveal {
+      0% {
+        opacity: 0;
+        clip-path: inset(48% 48% 48% 48% round 6px);
+        transform: translateY(14px) scale(0.76);
+        filter: blur(10px) brightness(2.1);
+        box-shadow: 0 0 130px rgba(255, 255, 255, 0.98), 0 0 180px rgba(251, 146, 60, 0.8), 0 0 220px rgba(192, 132, 252, 0.75);
+      }
+      38% {
+        opacity: 1;
+        clip-path: inset(24% 24% 24% 24% round 18px);
+        filter: blur(4px) brightness(1.45);
+      }
+      72% {
+        opacity: 1;
+        clip-path: inset(4% 4% 4% 4% round 28px);
+        filter: blur(1px) brightness(1.12);
+      }
+      100% {
+        opacity: 1;
+        clip-path: inset(0% 0% 0% 0% round 32px);
+        transform: translateY(0) scale(1);
+        filter: blur(0) brightness(1);
+        box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08), 0 0 55px rgba(192, 132, 252, 0.22);
+      }
     }
 
-    .msg-paragraph {
-      font-family: 'Tajawal', 'Cairo', sans-serif;
-      font-weight: 500;
-      font-size: clamp(1.25rem, 3vw, 1.62rem);
+    @keyframes textLuminescenceIn {
+      0% {
+        opacity: 0;
+        transform: translateY(12px) scale(0.94);
+        filter: blur(4px);
+        text-shadow: 0 0 26px rgba(255, 255, 255, 0.98), 0 0 44px rgba(251, 146, 60, 0.85), 0 0 60px rgba(216, 180, 254, 0.85);
+      }
+      60% {
+        opacity: 1;
+        filter: blur(1px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+        text-shadow: 0 0 0 rgba(216, 180, 254, 0);
+      }
+    }
+
+    .final-card {
+      position: relative;
+      z-index: 2;
+      max-width: 620px;
+      width: 100%;
+      text-align: center;
+      padding: clamp(28px, 6vw, 48px) clamp(20px, 5vw, 40px);
+      border-radius: 32px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid rgba(216, 180, 254, 0.5);
+      box-shadow: 0 24px 70px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+      clip-path: inset(48% 48% 48% 48% round 6px);
+      transform: translateY(14px) scale(0.76);
+      filter: blur(10px);
+    }
+
+    #final-message-screen.visible .final-card {
+      animation: luminousCardReveal 2.25s cubic-bezier(0.16, 1, 0.3, 1) 0.14s forwards;
+    }
+
+    #final-message-screen.visible .final-tag,
+    #final-message-screen.visible .final-title,
+    #final-message-screen.visible .final-body,
+    #final-message-screen.visible .final-signature,
+    #final-message-screen.visible #btn-return-galaxy {
+      animation: textLuminescenceIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    #final-message-screen.visible .final-tag { animation-delay: 0.42s; }
+    #final-message-screen.visible .final-title { animation-delay: 0.62s; }
+    #final-message-screen.visible .final-body { animation-delay: 0.85s; }
+    #final-message-screen.visible .final-signature { animation-delay: 1.08s; }
+    #final-message-screen.visible #btn-return-galaxy { animation-delay: 1.26s; }
       color: #0f172a;
+      line-height: 1.4;
+      margin-bottom: 18px;
+    }
+
+    .final-body {
+      font-size: clamp(1.05rem, 3.1vw, 1.24rem);
+      font-weight: 600;
+      color: #334155;
       line-height: 1.95;
+      margin-bottom: 28px;
     }
 
-    .msg-highlight {
-      font-family: 'Cairo', sans-serif;
+    .final-signature {
+      font-size: 1.1rem;
       font-weight: 800;
-      font-size: clamp(1.32rem, 3.2vw, 1.72rem);
-      color: #0f172a;
-      line-height: 1.85;
+      color: #6b21a8;
+      margin-bottom: 26px;
     }
 
-    .btn-return-galaxy {
-      margin-top: 14px;
-      background-color: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      color: #0f172a;
-      padding: 12px 34px;
-      border-radius: 999px;
+    #btn-return-galaxy {
+      padding: 13px 28px;
+      border-radius: 16px;
+      border: none;
+      background: linear-gradient(135deg, #7e22ce 0%, #4f46e5 100%);
+      color: #ffffff;
       font-family: 'Cairo', sans-serif;
-      font-size: 0.96rem;
-      font-weight: 700;
+      font-size: 1rem;
+      font-weight: 800;
       cursor: pointer;
-      touch-action: manipulation;
-      transition: all 0.2s ease;
+      box-shadow: 0 12px 30px rgba(126, 34, 206, 0.28);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-return-galaxy:hover {
-      background-color: #f1f5f9;
-      border-color: #6d28d9;
-      color: #4c1d95;
-      transform: translateY(-2px);
+    #btn-return-galaxy:active {
+      transform: scale(0.96);
     }
   </style>
 </head>
 <body>
 
-  <!-- فلتر تشويه حراري وتمزق لوني أثناء الذروة النووية -->
-  <svg width="0" height="0" style="position:absolute;pointer-events:none;">
-    <defs>
-      <filter id="nuke-rgb-warp" x="-15%" y="-15%" width="130%" height="130%">
-        <feTurbulence id="nuke-turb" type="fractalNoise" baseFrequency="0.02 0.08" numOctaves="2" seed="3" result="noise"/>
-        <feDisplacementMap id="nuke-disp" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G" result="displaced"/>
-        <feColorMatrix in="displaced" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/>
-        <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/>
-        <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/>
-        <feOffset id="nuke-red-off" in="redOnly" dx="0" dy="0" result="redShift"/>
-        <feOffset id="nuke-blue-off" in="blueOnly" dx="0" dy="0" result="blueShift"/>
-        <feBlend mode="screen" in="redShift" in2="greenOnly" result="rg"/>
-        <feBlend mode="screen" in="rg" in2="blueShift"/>
-      </filter>
-    </defs>
-  </svg>
+  <!-- حاوية المشهد ثلاثي الأبعاد -->
+  <div id="canvas-container"></div>
 
-  <div id="viewport-wrapper">
-    <div id="canvas-container"></div>
-  </div>
+  <!-- طبقة التمزق اللوني والوهج -->
+  <div id="chromatic-glitch-layer"></div>
 
-  <div id="nuke-glitch-overlay"></div>
-  <div id="flash-overlay"></div>
-  <div id="slow-light-veil"></div>
-
-  <!-- شارة الواجهة العلوية -->
-  <div id="ui-layer">
-    <div class="top-bar">
-      <div class="badge" id="top-badge">
-        <span class="badge-dot"></span>
-        <span>هدية خاصة من حسين إلى حسين</span>
-      </div>
-    </div>
-  </div>
+  <!-- الشارة العلوية -->
+  <div id="top-gift-badge">هدية خاصة من <span>حسين</span> إلى <span>حسين</span></div>
 
   <!-- بطاقة الدعوة الوسطى -->
-  <div id="invite-card">
-    <div class="space-kicker">إشارة كونية واردة</div>
-    <h2>هل تريد السفر إليها؟</h2>
-    <p>تتوهج مجرّةٌ حلزونيةٌ بعيدةٌ في عمق السماء فوق الأرض وتنتظر وصولك إليها بسرعة الضوء.</p>
-    <div id="poetic-no-hint">الكون ينتظر خطوتك... المس «نعم» لتنطلق بسرعة الضوء.</div>
-    <div class="btn-group">
-      <button type="button" class="btn btn-yes" id="btn-yes">نعم</button>
-      <button type="button" class="btn btn-no" id="btn-no">لا</button>
+  <div id="landing-card-wrapper">
+    <div id="landing-card">
+      <div class="signal-pill">
+        <span class="signal-dot"></span>
+        <span>إشارة كونية واردة</span>
+      </div>
+      <h1>هل تريد السفر إليها؟</h1>
+      <p>تم رصد مجرة حلزونية نابضة بالحياة في أعماق الفضاء السحيق تحمل رسالة خاصة لك.</p>
+      <div class="btn-row">
+        <button id="btn-yes" class="cosmic-btn" type="button">نعم</button>
+        <button id="btn-no" class="cosmic-btn" type="button">لا</button>
+      </div>
+      <div id="no-feedback-toast">الكون ينتظرك متى ما كنت مستعداً للانطلاق...</div>
     </div>
   </div>
 
   <!-- مؤشر السفر بسرعة الضوء -->
   <div id="warp-hud">
-    <div id="warp-status-text">بدء التسارع عبر الفضاء السحيق...</div>
-    <div class="warp-bar-track">
+    <div class="warp-label">الانتقال بسرعة الضوء عبر الزمكان...</div>
+    <div class="warp-bar-bg">
       <div id="warp-bar-fill"></div>
     </div>
   </div>
 
-  <!-- تلميح ومؤشر التقريب الإلزامي -->
-  <div id="galaxy-hint-box">
-    <div id="galaxy-hint-text">قرّب بإصبعيك نحو قلب المجرة لتتمكن من لمس النواة</div>
-    <div class="zoom-progress-track">
-      <div id="zoom-progress-fill"></div>
+  <!-- تلميح التفاعل المباشر مع قلب المجرة -->
+  <div id="galaxy-hint-box" class="unlocked">
+    <div id="galaxy-hint-text">المس قلب المجرة المتوهج لتفجير الطاقة</div>
+    <div id="galaxy-sub-text">يمكنك السحب لتدوير المجرة أو التقريب بإصبعيك بحرية</div>
+  </div>
+
+  <!-- طبقة الوميض الأبيض -->
+  <div id="flash-overlay"></div>
+
+  <!-- شاشة الرسالة الصافية النهائية -->
+  <div id="final-message-screen">
+    <div class="final-card">
+      <div class="final-tag">من القلب إلى القلب</div>
+      <h2 class="final-title">إلى أخي وصديقي العزيز حسين</h2>
+      <p class="final-body">
+        أردت أن أهديك شيئاً يشبه اتساع هذا الكون وجمال نجومه؛<br />
+        شكراً لوجودك الدائم، لصدقك، ولكل لحظة جميلة تجمعنا.<br />
+        أتمنى لك أياماً مشرقة كالنور، وطموحاً يعانق السماء بلا حدود.
+      </p>
+      <div class="final-signature">محبك دائماً — حسين</div>
+      <button id="btn-return-galaxy" type="button">استكشاف المجرة مجدداً</button>
     </div>
   </div>
 
-  <!-- شاشة النور الأبيض النقي والرسالة الصافية -->
-  <div id="radiant-light-screen">
-    <div class="radiant-message-box">
-      <div class="clean-line-wrapper" id="msg-wrap-0">
-        <div class="msg-kicker">من حسين... إلى حسين</div>
-        <div class="msg-divider"></div>
-      </div>
-
-      <div class="clean-line-wrapper" id="msg-wrap-1">
-        <p class="msg-paragraph">
-          في رحلةٍ تجاوزت حدود الأرض وسرعة الضوء،
-        </p>
-      </div>
-
-      <div class="clean-line-wrapper" id="msg-wrap-2">
-        <p class="msg-paragraph">
-          تذكّر دائماً أن في داخلك مجرّةً لا ينطفئ نورها،
-        </p>
-      </div>
-
-      <div class="clean-line-wrapper" id="msg-wrap-3">
-        <p class="msg-highlight">
-          وأن كل عاصفةٍ كونيةٍ تولّد في أعماقك ميلاداً أعظم.
-        </p>
-      </div>
-
-      <div class="clean-line-wrapper" id="msg-wrap-4">
-        <p class="msg-highlight">
-          دمتَ نجمةً لا تعرف الأفول.
-        </p>
-      </div>
-
-      <div class="clean-line-wrapper" id="msg-wrap-5">
-        <button type="button" class="btn-return-galaxy" id="btn-return-galaxy">إعادة الرحلة</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     (function () {
-      // ==========================================
-      // 1. مراجع عناصر الواجهة
-      // ==========================================
-      const viewportWrapper = document.getElementById('viewport-wrapper');
-      const container = document.getElementById('canvas-container');
-      const nukeGlitchOverlay = document.getElementById('nuke-glitch-overlay');
-      const flashOverlay = document.getElementById('flash-overlay');
-      const slowLightVeil = document.getElementById('slow-light-veil');
-      const uiLayer = document.getElementById('ui-layer');
-      const topBadge = document.getElementById('top-badge');
+      'use strict';
 
-      const inviteCard = document.getElementById('invite-card');
-      const poeticNoHint = document.getElementById('poetic-no-hint');
-      const btnYes = document.getElementById('btn-yes');
-      const btnNo = document.getElementById('btn-no');
-
-      const warpHud = document.getElementById('warp-hud');
-      const warpStatusText = document.getElementById('warp-status-text');
-      const warpBarFill = document.getElementById('warp-bar-fill');
-
-      const galaxyHintBox = document.getElementById('galaxy-hint-box');
-      const galaxyHintText = document.getElementById('galaxy-hint-text');
-      const zoomProgressFill = document.getElementById('zoom-progress-fill');
-
-      const radiantScreen = document.getElementById('radiant-light-screen');
-      const btnReturnGalaxy = document.getElementById('btn-return-galaxy');
-
-      const nukeTurb = document.getElementById('nuke-turb');
-      const nukeDisp = document.getElementById('nuke-disp');
-      const nukeRedOff = document.getElementById('nuke-red-off');
-      const nukeBlueOff = document.getElementById('nuke-blue-off');
-
-      const messageWrappers = [
-        document.getElementById('msg-wrap-0'),
-        document.getElementById('msg-wrap-1'),
-        document.getElementById('msg-wrap-2'),
-        document.getElementById('msg-wrap-3'),
-        document.getElementById('msg-wrap-4'),
-        document.getElementById('msg-wrap-5')
-      ];
-
-      let state = 'EARTH'; // EARTH | WARP | GALAXY | NUCLEAR_DETONATION | RADIANT_MESSAGE
-      let revealTimers = [];
-
-      // ==========================================
-      // 2. محرك 120Hz الهجين الذكي (Delta-Time + Dynamic Resolution Scaling)
-      // ==========================================
-      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, 1.35);
-      const MIN_DPR_FLOOR = 1.0;
-      let currentDPR = MAX_DPR_TARGET;
-      let avgFrameMs = 8.33; // استهداف 120fps
-      let drsCooldown = 0;
-
-      // دالة تنعيم أسي مستقلة عن معدل الإطارات
-      function dampFactor(lambda, dt) {
-        return 1 - Math.exp(-lambda * dt);
-      }
-
-      // ==========================================
-      // 3. محرك الصوت الإجباري المتوافق مع iPadOS Safari/Chrome
-      // ==========================================
+      /* =====================================================================
+         1. محرك الصوت الكوني الإجباري (Web Audio API - يعمل فور أول لمسة)
+         ===================================================================== */
       let audioCtx = null;
       let masterGain = null;
       let ambientStarted = false;
-      let noiseBufferCache = null;
-
-      function getNoiseBuffer(ctx) {
-        if (noiseBufferCache) return noiseBufferCache;
-        const length = ctx.sampleRate * 4;
-        const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        noiseBufferCache = buffer;
-        return buffer;
-      }
 
       function unlockAndInitAudio() {
         try {
@@ -713,7 +571,7 @@
           if (!audioCtx) {
             audioCtx = new AudioContextClass();
             masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(0.95, audioCtx.currentTime);
+            masterGain.gain.setValueAtTime(0.85, audioCtx.currentTime);
             masterGain.connect(audioCtx.destination);
           }
 
@@ -721,264 +579,242 @@
             audioCtx.resume();
           }
 
-          // نبضة صامتة لكسر قفل iPadOS WebKit فوراً
-          const silentOsc = audioCtx.createOscillator();
-          const silentGain = audioCtx.createGain();
-          silentGain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-          silentOsc.connect(silentGain);
-          silentGain.connect(audioCtx.destination);
-          silentOsc.start();
-          silentOsc.stop(audioCtx.currentTime + 0.02);
-
           if (!ambientStarted) {
             ambientStarted = true;
-            startCosmicDrone();
+            startAmbientSpaceDrone();
           }
-        } catch (err) {}
+        } catch (e) {
+          // تجاهل أي تقييد متصفح مؤقت
+        }
       }
 
-      function startCosmicDrone() {
-        if (!audioCtx) return;
+      // همهمة فضائية عميقة هادئة في الخلفية
+      function startAmbientSpaceDrone() {
+        if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
+
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
         const droneGain = audioCtx.createGain();
+
+        osc1.type = 'sine';
+        osc1.frequency.setValueAtTime(55, now);
+
+        osc2.type = 'triangle';
+        osc2.frequency.setValueAtTime(82.41, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(160, now);
+
         droneGain.gain.setValueAtTime(0.001, now);
-        droneGain.gain.linearRampToValueAtTime(0.11, now + 2.5);
+        droneGain.gain.exponentialRampToValueAtTime(0.11, now + 2.5);
+
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(droneGain);
         droneGain.connect(masterGain);
 
-        [55, 82.41, 110, 164.81].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-          osc.frequency.setValueAtTime(freq, now);
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'lowpass';
-          filter.frequency.setValueAtTime(240, now);
-          osc.connect(filter);
-          filter.connect(droneGain);
-          osc.start(now);
-        });
+        osc1.start(now);
+        osc2.start(now);
       }
 
-      function playWarpSound(duration) {
-        if (!audioCtx) return;
+      // صوت السفر بسرعة الضوء (6.5 ثوانٍ)
+      function playWarpJumpSound(durationSec) {
+        if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
-        const noiseBuf = getNoiseBuffer(audioCtx);
 
         const osc = audioCtx.createOscillator();
-        const oscGain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(52, now);
-        osc.frequency.exponentialRampToValueAtTime(760, now + duration);
-
+        const subOsc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
-        filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(140, now);
-        filter.frequency.exponentialRampToValueAtTime(3800, now + duration);
+        const gain = audioCtx.createGain();
 
-        oscGain.gain.setValueAtTime(0.01, now);
-        oscGain.gain.linearRampToValueAtTime(0.24, now + duration * 0.78);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.25);
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(75, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + durationSec * 0.85);
+        osc.frequency.exponentialRampToValueAtTime(110, now + durationSec);
+
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(42, now);
+        subOsc.frequency.exponentialRampToValueAtTime(140, now + durationSec * 0.8);
+
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(220, now);
+        filter.frequency.exponentialRampToValueAtTime(1800, now + durationSec * 0.85);
+        filter.Q.setValueAtTime(2.5, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.28, now + 0.8);
+        gain.gain.setValueAtTime(0.32, now + durationSec - 0.6);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
         osc.connect(filter);
-        filter.connect(oscGain);
-        oscGain.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + duration + 0.3);
-
-        const windSrc = audioCtx.createBufferSource();
-        windSrc.buffer = noiseBuf;
-        windSrc.loop = true;
-
-        const windBP = audioCtx.createBiquadFilter();
-        windBP.type = 'bandpass';
-        windBP.frequency.setValueAtTime(280, now);
-        windBP.frequency.exponentialRampToValueAtTime(2600, now + duration);
-        windBP.Q.setValueAtTime(2.4, now);
-
-        const windGain = audioCtx.createGain();
-        windGain.gain.setValueAtTime(0.001, now);
-        windGain.gain.linearRampToValueAtTime(0.22, now + duration * 0.8);
-        windGain.gain.exponentialRampToValueAtTime(0.001, now + duration + 0.25);
-
-        windSrc.connect(windBP);
-        windBP.connect(windGain);
-        windGain.connect(masterGain);
-        windSrc.start(now);
-        windSrc.stop(now + duration + 0.3);
-      }
-
-      function playLockedCoreFeedbackSound() {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(130, now);
-        osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
-        gain.gain.setValueAtTime(0.14, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-        osc.connect(gain);
+        subOsc.connect(filter);
+        filter.connect(gain);
         gain.connect(masterGain);
+
         osc.start(now);
-        osc.stop(now + 0.25);
+        subOsc.start(now);
+        osc.stop(now + durationSec + 0.05);
+        subOsc.stop(now + durationSec + 0.05);
       }
 
-      function playCoreUnlockChime() {
-        if (!audioCtx) return;
+      // صوت التسلسل الدرامي الثلاثي للانفجار (19.5 ثانية)
+      function playStagedApocalypticAudio() {
+        if (!audioCtx || !masterGain) return;
         const now = audioCtx.currentTime;
-        [329.63, 493.88, 659.25].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.06);
-          gain.gain.setValueAtTime(0.001, now + i * 0.06);
-          gain.gain.linearRampToValueAtTime(0.11, now + i * 0.06 + 0.05);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.65);
-          osc.connect(gain);
-          gain.connect(masterGain);
-          osc.start(now + i * 0.06);
-          osc.stop(now + i * 0.06 + 0.7);
-        });
-      }
 
-      // صوت انفجار نووي بطيء ومتراكم يدوم 15 ثانية: هدير غليظ (16Hz-62Hz) + تمزق بلازمي حاد وقاسي جداً
-      function playApocalypticNuclearSound() {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const noiseBuf = getNoiseBuffer(audioCtx);
+        // 1) المرحلة الأولى (0 -> 4.5s): نبض كوني عميق متدرج
+        const pulseOsc = audioCtx.createOscillator();
+        const pulseGain = audioCtx.createGain();
+        pulseOsc.type = 'sine';
+        pulseOsc.frequency.setValueAtTime(68, now);
+        pulseOsc.frequency.exponentialRampToValueAtTime(34, now + 2.2);
+        pulseOsc.frequency.exponentialRampToValueAtTime(92, now + 4.5);
 
-        const shaper = audioCtx.createWaveShaper();
-        const curve = new Float32Array(44100);
-        for (let i = 0; i < 44100; i++) {
-          const x = (i * 2) / 44100 - 1;
-          curve[i] = Math.tanh(x * 9.5);
+        pulseGain.gain.setValueAtTime(0.01, now);
+        pulseGain.gain.linearRampToValueAtTime(0.34, now + 1.2);
+        pulseGain.gain.linearRampToValueAtTime(0.22, now + 4.5);
+
+        pulseOsc.connect(pulseGain);
+        pulseGain.connect(masterGain);
+        pulseOsc.start(now);
+        pulseOsc.stop(now + 4.7);
+
+        // 2) المرحلة الثانية (4.5s -> 9.5s): احتراق النواة وتصاعد الضغط الحراري
+        const burnOsc = audioCtx.createOscillator();
+        const burnFilter = audioCtx.createBiquadFilter();
+        const burnGain = audioCtx.createGain();
+
+        burnOsc.type = 'sawtooth';
+        burnOsc.frequency.setValueAtTime(52, now + 4.3);
+        burnOsc.frequency.exponentialRampToValueAtTime(240, now + 9.5);
+
+        burnFilter.type = 'lowpass';
+        burnFilter.frequency.setValueAtTime(140, now + 4.3);
+        burnFilter.frequency.exponentialRampToValueAtTime(1450, now + 9.5);
+
+        burnGain.gain.setValueAtTime(0.001, now + 4.3);
+        burnGain.gain.exponentialRampToValueAtTime(0.45, now + 9.45);
+        burnGain.gain.exponentialRampToValueAtTime(0.01, now + 9.7);
+
+        burnOsc.connect(burnFilter);
+        burnFilter.connect(burnGain);
+        burnGain.connect(masterGain);
+        burnOsc.start(now + 4.3);
+        burnOsc.stop(now + 9.75);
+
+        // 3) المرحلة الثالثة (9.5s -> 19.5s): الانفجار الأعظم الغليظ والحاد والقاسي جداً
+        const detonateStart = now + 9.5;
+        const detonateDur = 10.0;
+
+        // ضوضاء الانفجار النووي الغليظة
+        const bufferSize = Math.floor(audioCtx.sampleRate * detonateDur);
+        const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const output = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          output[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 6.5));
         }
-        shaper.curve = curve;
-        shaper.oversample = '2x';
-        shaper.connect(masterGain);
 
-        const rumbleOsc = audioCtx.createOscillator();
+        const whiteNoise = audioCtx.createBufferSource();
+        whiteNoise.buffer = noiseBuffer;
+
+        const lowRumbleFilter = audioCtx.createBiquadFilter();
+        lowRumbleFilter.type = 'lowpass';
+        lowRumbleFilter.frequency.setValueAtTime(320, detonateStart);
+        lowRumbleFilter.frequency.exponentialRampToValueAtTime(65, detonateStart + detonateDur);
+
         const rumbleGain = audioCtx.createGain();
-        rumbleOsc.type = 'sawtooth';
-        rumbleOsc.frequency.setValueAtTime(34, now);
-        rumbleOsc.frequency.linearRampToValueAtTime(20, now + 13.5);
+        rumbleGain.gain.setValueAtTime(0.01, detonateStart);
+        rumbleGain.gain.linearRampToValueAtTime(0.95, detonateStart + 0.18);
+        rumbleGain.gain.setValueAtTime(0.85, detonateStart + 6.5);
+        rumbleGain.gain.exponentialRampToValueAtTime(0.001, detonateStart + detonateDur);
 
-        const rumbleLP = audioCtx.createBiquadFilter();
-        rumbleLP.type = 'lowpass';
-        rumbleLP.frequency.setValueAtTime(85, now);
-        rumbleLP.frequency.linearRampToValueAtTime(175, now + 12.5);
+        whiteNoise.connect(lowRumbleFilter);
+        lowRumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(masterGain);
+        whiteNoise.start(detonateStart);
 
-        rumbleGain.gain.setValueAtTime(0.001, now);
-        rumbleGain.gain.linearRampToValueAtTime(0.48, now + 2.0);
-        rumbleGain.gain.linearRampToValueAtTime(0.98, now + 12.0);
-        rumbleGain.gain.exponentialRampToValueAtTime(0.0005, now + 14.7);
+        // موجة Sub-Bass زلزالية غليظة
+        const subBoom = audioCtx.createOscillator();
+        const subGain = audioCtx.createGain();
+        subBoom.type = 'sawtooth';
+        subBoom.frequency.setValueAtTime(64, detonateStart);
+        subBoom.frequency.exponentialRampToValueAtTime(22, detonateStart + 8.5);
 
-        rumbleOsc.connect(rumbleLP);
-        rumbleLP.connect(rumbleGain);
-        rumbleGain.connect(shaper);
-        rumbleOsc.start(now);
-        rumbleOsc.stop(now + 14.8);
+        const subFilter = audioCtx.createBiquadFilter();
+        subFilter.type = 'lowpass';
+        subFilter.frequency.setValueAtTime(115, detonateStart);
 
-        const stages = [
-          { delay: 0.4, dur: 3.4, subFreq: 62, subEnd: 26, gain: 0.50, crackFreq: 1700 },
-          { delay: 3.1, dur: 3.8, subFreq: 54, subEnd: 22, gain: 0.74, crackFreq: 2400 },
-          { delay: 6.0, dur: 4.1, subFreq: 48, subEnd: 20, gain: 0.98, crackFreq: 3250 },
-          { delay: 9.0, dur: 4.3, subFreq: 42, subEnd: 18, gain: 1.20, crackFreq: 4150 },
-          { delay: 11.4, dur: 3.4, subFreq: 38, subEnd: 16, gain: 1.38, crackFreq: 4950 }
-        ];
+        subGain.gain.setValueAtTime(0.01, detonateStart);
+        subGain.gain.linearRampToValueAtTime(0.92, detonateStart + 0.15);
+        subGain.gain.exponentialRampToValueAtTime(0.001, detonateStart + detonateDur);
 
-        stages.forEach((st) => {
-          const t0 = now + st.delay;
+        subBoom.connect(subFilter);
+        subFilter.connect(subGain);
+        subGain.connect(masterGain);
+        subBoom.start(detonateStart);
+        subBoom.stop(detonateStart + detonateDur);
 
-          const subOsc = audioCtx.createOscillator();
-          const subGain = audioCtx.createGain();
-          subOsc.type = 'sine';
-          subOsc.frequency.setValueAtTime(st.subFreq, t0);
-          subOsc.frequency.exponentialRampToValueAtTime(st.subEnd, t0 + st.dur);
+        // نبرة معدنية حادة وقاسية جداً تمزق الفضاء وتتصاعد نحو النور
+        const harshOsc = audioCtx.createOscillator();
+        const harshGain = audioCtx.createGain();
+        harshOsc.type = 'square';
+        harshOsc.frequency.setValueAtTime(420, detonateStart + 0.3);
+        harshOsc.frequency.exponentialRampToValueAtTime(1950, detonateStart + 7.8);
+        harshOsc.frequency.exponentialRampToValueAtTime(3200, detonateStart + 9.4);
 
-          subGain.gain.setValueAtTime(0.001, t0);
-          subGain.gain.linearRampToValueAtTime(st.gain * 0.95, t0 + 0.14);
-          subGain.gain.exponentialRampToValueAtTime(0.001, t0 + st.dur);
+        const harshFilter = audioCtx.createBiquadFilter();
+        harshFilter.type = 'bandpass';
+        harshFilter.frequency.setValueAtTime(1200, detonateStart + 0.3);
+        harshFilter.Q.setValueAtTime(4.0, detonateStart + 0.3);
 
-          subOsc.connect(subGain);
-          subGain.connect(masterGain);
-          subOsc.start(t0);
-          subOsc.stop(t0 + st.dur + 0.05);
+        harshGain.gain.setValueAtTime(0.001, detonateStart + 0.3);
+        harshGain.gain.linearRampToValueAtTime(0.24, detonateStart + 3.5);
+        harshGain.gain.linearRampToValueAtTime(0.36, detonateStart + 8.2);
+        harshGain.gain.exponentialRampToValueAtTime(0.001, detonateStart + detonateDur);
 
-          const sawOsc = audioCtx.createOscillator();
-          const sawFilter = audioCtx.createBiquadFilter();
-          const sawGain = audioCtx.createGain();
-          sawOsc.type = 'sawtooth';
-          sawOsc.frequency.setValueAtTime(st.subFreq * 1.45, t0);
-          sawOsc.frequency.exponentialRampToValueAtTime(19, t0 + st.dur * 0.9);
-
-          sawFilter.type = 'bandpass';
-          sawFilter.frequency.setValueAtTime(st.crackFreq, t0);
-          sawFilter.Q.setValueAtTime(3.3, t0);
-
-          sawGain.gain.setValueAtTime(0.001, t0);
-          sawGain.gain.linearRampToValueAtTime(st.gain * 0.65, t0 + 0.06);
-          sawGain.gain.exponentialRampToValueAtTime(0.001, t0 + st.dur * 0.92);
-
-          sawOsc.connect(sawFilter);
-          sawFilter.connect(sawGain);
-          sawGain.connect(shaper);
-          sawOsc.start(t0);
-          sawOsc.stop(t0 + st.dur);
-
-          const noiseSrc = audioCtx.createBufferSource();
-          noiseSrc.buffer = noiseBuf;
-          noiseSrc.loop = true;
-
-          const hpFilter = audioCtx.createBiquadFilter();
-          hpFilter.type = 'highpass';
-          hpFilter.frequency.setValueAtTime(960, t0);
-
-          const noiseGain = audioCtx.createGain();
-          noiseGain.gain.setValueAtTime(0.001, t0);
-          noiseGain.gain.linearRampToValueAtTime(st.gain * 0.74, t0 + 0.04);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + st.dur * 0.85);
-
-          noiseSrc.connect(hpFilter);
-          hpFilter.connect(noiseGain);
-          noiseGain.connect(shaper);
-          noiseSrc.start(t0);
-          noiseSrc.stop(t0 + st.dur);
-        });
+        harshOsc.connect(harshFilter);
+        harshFilter.connect(harshGain);
+        harshGain.connect(masterGain);
+        harshOsc.start(detonateStart + 0.3);
+        harshOsc.stop(detonateStart + detonateDur);
       }
 
-      function triggerSereneWhiteLightAudio() {
-        if (!audioCtx) return;
-        const now = audioCtx.currentTime;
-        const freqs = [261.63, 329.63, 392.0, 523.25];
-        freqs.forEach((f, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f, now + i * 0.14);
-          gain.gain.setValueAtTime(0.001, now + i * 0.14);
-          gain.gain.linearRampToValueAtTime(0.075, now + i * 0.14 + 0.7);
-          gain.gain.exponentialRampToValueAtTime(0.0008, now + 5.0);
-          osc.connect(gain);
-          gain.connect(masterGain);
-          osc.start(now + i * 0.14);
-          osc.stop(now + 5.2);
-        });
-      }
+      /* =====================================================================
+         2. إعداد المشهد ثلاثي الأبعاد ومحرك 120Hz الهجين الذكي (Delta-Time + DRS)
+         ===================================================================== */
+      const container = document.getElementById('canvas-container');
+      const glitchLayer = document.getElementById('chromatic-glitch-layer');
+      const topGiftBadge = document.getElementById('top-gift-badge');
+      const landingCardWrapper = document.getElementById('landing-card-wrapper');
+      const btnYes = document.getElementById('btn-yes');
+      const btnNo = document.getElementById('btn-no');
+      const noFeedbackToast = document.getElementById('no-feedback-toast');
+      const warpHud = document.getElementById('warp-hud');
+      const warpBarFill = document.getElementById('warp-bar-fill');
+      const galaxyHintBox = document.getElementById('galaxy-hint-box');
+      const galaxyHintText = document.getElementById('galaxy-hint-text');
+      const flashOverlay = document.getElementById('flash-overlay');
+      const finalMessageScreen = document.getElementById('final-message-screen');
+      const btnReturnGalaxy = document.getElementById('btn-return-galaxy');
 
-      // ==========================================
-      // 4. تهيئة المشهد ثلاثي الأبعاد الخفيف والسريع لـ 120Hz
-      // ==========================================
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x02040a, 0.0022);
+      scene.fog = new THREE.FogExp2(0x02040a, 0.0018);
 
       const camera = new THREE.PerspectiveCamera(
-        60,
+        58,
         window.innerWidth / window.innerHeight,
         0.1,
         2400
       );
-      camera.position.set(0, 12, 34);
-      camera.lookAt(0, 6, -80);
+      camera.position.set(0, 14, 46);
+      camera.lookAt(0, 6, -30);
+
+      // إدارة دقة البكسلات الديناميكية لضمان 120fps على الآيباد
+      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, 1.35);
+      let currentDPR = MAX_DPR_TARGET;
+      let avgFrameMs = 8.33;
 
       const renderer = new THREE.WebGLRenderer({
         antialias: false,
@@ -991,906 +827,668 @@
       renderer.setClearColor(0x02040a, 1);
       container.appendChild(renderer.domElement);
 
-      function createRadialTexture(stops, size = 128) {
+      // دالة مساعدة لتوليد خامة توهج دائرية ناعمة دون أي رابط خارجي
+      function createRadialGlowTexture(innerColor, midColor, outerColor) {
+        const size = 128;
         const c = document.createElement('canvas');
         c.width = size;
         c.height = size;
         const ctx = c.getContext('2d');
-        const half = size / 2;
-        const grad = ctx.createRadialGradient(half, half, 0, half, half, half);
-        stops.forEach(([offset, color]) => grad.addColorStop(offset, color));
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, size, size);
-        const tex = new THREE.CanvasTexture(c);
-        tex.needsUpdate = true;
-        return tex;
-      }
-
-      const pureWhiteTex = createRadialTexture([
-        [0, 'rgba(255,255,255,1)'],
-        [0.25, 'rgba(255,255,255,0.92)'],
-        [0.6, 'rgba(255,255,255,0.28)'],
-        [1, 'rgba(255,255,255,0)']
-      ]);
-
-      const goldCoreTex = createRadialTexture([
-        [0, 'rgba(255,255,255,1)'],
-        [0.25, 'rgba(254,240,138,0.95)'],
-        [0.55, 'rgba(245,158,11,0.45)'],
-        [1, 'rgba(245,158,11,0)']
-      ]);
-
-      const violetAuraTex = createRadialTexture([
-        [0, 'rgba(240,171,252,0.95)'],
-        [0.35, 'rgba(192,132,252,0.55)'],
-        [0.7, 'rgba(126,34,206,0.2)'],
-        [1, 'rgba(126,34,206,0)']
-      ]);
-
-      const ringTex = (() => {
-        const size = 256;
-        const c = document.createElement('canvas');
-        c.width = size;
-        c.height = size;
-        const ctx = c.getContext('2d');
-        const half = size / 2;
-        const grad = ctx.createRadialGradient(half, half, half * 0.68, half, half, half);
-        grad.addColorStop(0, 'rgba(255,255,255,0)');
-        grad.addColorStop(0.55, 'rgba(255,255,255,0.95)');
-        grad.addColorStop(0.82, 'rgba(216,180,254,0.45)');
-        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+        grad.addColorStop(0, innerColor);
+        grad.addColorStop(0.35, midColor);
+        grad.addColorStop(1, outerColor);
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, size, size);
         return new THREE.CanvasTexture(c);
-      })();
+      }
 
-      // ==========================================
-      // 5. المرحلة الأولى: واجهة الأرض الليلية المطابقة
-      // ==========================================
-      const earthGroup = new THREE.Group();
-      scene.add(earthGroup);
+      const glowTexWhite = createRadialGlowTexture(
+        'rgba(255,255,255,1)',
+        'rgba(233,213,255,0.75)',
+        'rgba(168,85,247,0)'
+      );
+      const glowTexGold = createRadialGlowTexture(
+        'rgba(255,251,235,1)',
+        'rgba(251,191,36,0.65)',
+        'rgba(217,70,239,0)'
+      );
+      const glowTexPurple = createRadialGlowTexture(
+        'rgba(240,171,252,0.95)',
+        'rgba(147,51,234,0.45)',
+        'rgba(59,7,100,0)'
+      );
 
-      const terrainGeo = new THREE.PlaneGeometry(280, 220, 64, 52);
+      /* =====================================================================
+         3. المشهد الأول: الأرض الليلية المضلعة والسماء المرصعة بالنجوم (إقلاع فوري)
+         ===================================================================== */
+      const landingGroup = new THREE.Group();
+      scene.add(landingGroup);
+
+      const terrainGeo = new THREE.PlaneGeometry(240, 180, 56, 44);
       terrainGeo.rotateX(-Math.PI / 2);
-      const tPos = terrainGeo.attributes.position.array;
-      const baseTerrainY = new Float32Array(tPos.length / 3);
+      const posAttr = terrainGeo.attributes.position;
+      const baseTerrainY = new Float32Array(posAttr.count);
 
-      for (let i = 0; i < tPos.length; i += 3) {
-        const x = tPos[i];
-        const z = tPos[i + 2];
-        const hill =
-          Math.sin(x * 0.045) * 4.2 +
-          Math.cos(z * 0.05) * 3.8 +
-          Math.sin((x + z) * 0.03) * 2.5;
-        tPos[i + 1] = hill - 4;
-        baseTerrainY[i / 3] = hill - 4;
+      for (let i = 0; i < posAttr.count; i++) {
+        const x = posAttr.getX(i);
+        const z = posAttr.getZ(i);
+        const h =
+          Math.sin(x * 0.08) * 2.8 +
+          Math.cos(z * 0.09) * 2.4 +
+          Math.sin((x + z) * 0.05) * 1.9;
+        posAttr.setY(i, h);
+        baseTerrainY[i] = h;
       }
       terrainGeo.computeVertexNormals();
 
-      const terrainMat = new THREE.MeshBasicMaterial({
-        color: 0x0b1d3a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.42
+      const terrainMat = new THREE.MeshStandardMaterial({
+        color: 0x0f2952,
+        emissive: 0x071329,
+        roughness: 0.72,
+        metalness: 0.25,
+        flatShading: true
       });
       const terrainMesh = new THREE.Mesh(terrainGeo, terrainMat);
-      terrainMesh.position.z = -55;
-      earthGroup.add(terrainMesh);
+      terrainMesh.position.set(0, -4, -35);
+      landingGroup.add(terrainMesh);
 
-      const terrainSolidMat = new THREE.MeshBasicMaterial({
-        color: 0x040b18
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x1d4ed8,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.22
       });
-      const terrainSolid = new THREE.Mesh(terrainGeo, terrainSolidMat);
-      terrainSolid.position.set(0, -0.15, -55);
-      earthGroup.add(terrainSolid);
+      const terrainWire = new THREE.Mesh(terrainGeo, wireMat);
+      terrainWire.position.copy(terrainMesh.position);
+      terrainWire.position.y += 0.05;
+      landingGroup.add(terrainWire);
+
+      const moonLight = new THREE.DirectionalLight(0x60a5fa, 1.4);
+      moonLight.position.set(20, 45, 10);
+      landingGroup.add(moonLight);
+
+      const rimLight = new THREE.PointLight(0xa855f7, 2.2, 160);
+      rimLight.position.set(-25, 22, -65);
+      landingGroup.add(rimLight);
 
       const skyStarCount = 2600;
-      const skyGeo = new THREE.BufferGeometry();
-      const skyPos = new Float32Array(skyStarCount * 3);
+      const skyStarGeo = new THREE.BufferGeometry();
+      const skyStarPos = new Float32Array(skyStarCount * 3);
       for (let i = 0; i < skyStarCount; i++) {
-        skyPos[i * 3] = (Math.random() - 0.5) * 520;
-        skyPos[i * 3 + 1] = 8 + Math.random() * 210;
-        skyPos[i * 3 + 2] = -40 - Math.random() * 440;
+        skyStarPos[i * 3] = (Math.random() - 0.5) * 420;
+        skyStarPos[i * 3 + 1] = Math.random() * 160 + 4;
+        skyStarPos[i * 3 + 2] = -Math.random() * 280 - 20;
       }
-      skyGeo.setAttribute('position', new THREE.BufferAttribute(skyPos, 3));
-      const skyStars = new THREE.Points(
-        skyGeo,
-        new THREE.PointsMaterial({
-          color: 0xe2e8f0,
-          size: 1.15,
-          map: pureWhiteTex,
-          transparent: true,
-          opacity: 0.88,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        })
-      );
-      earthGroup.add(skyStars);
+      skyStarGeo.setAttribute('position', new THREE.BufferAttribute(skyStarPos, 3));
+      const skyStarMat = new THREE.PointsMaterial({
+        color: 0xe2e8f0,
+        size: 0.75,
+        transparent: true,
+        opacity: 0.85
+      });
+      const skyStars = new THREE.Points(skyStarGeo, skyStarMat);
+      landingGroup.add(skyStars);
 
-      const distantGalaxy = new THREE.Group();
-      distantGalaxy.position.set(0, 38, -210);
-      distantGalaxy.rotation.x = 0.65;
-      earthGroup.add(distantGalaxy);
-
-      const distCoreSprite = new THREE.Sprite(
+      const distantGalaxySprite = new THREE.Sprite(
         new THREE.SpriteMaterial({
-          map: violetAuraTex,
-          color: 0xd946ef,
+          map: glowTexPurple,
+          color: 0xd8b4fe,
           transparent: true,
-          opacity: 0.92,
+          opacity: 0.75,
           blending: THREE.AdditiveBlending
         })
       );
-      distCoreSprite.scale.set(15, 15, 1);
-      distantGalaxy.add(distCoreSprite);
+      distantGalaxySprite.position.set(-34, 48, -160);
+      distantGalaxySprite.scale.set(48, 22, 1);
+      distantGalaxySprite.material.rotation = 0.35;
+      landingGroup.add(distantGalaxySprite);
 
-      // ==========================================
-      // 6. المرحلة الثانية: نفق السفر بسرعة الضوء (خطوط بيضاء نقية فقط)
-      // ==========================================
+      /* =====================================================================
+         4. المشهد الثاني: السفر بسرعة الضوء بالخطوط البيضاء النقية فقط
+         ===================================================================== */
       const warpGroup = new THREE.Group();
       warpGroup.visible = false;
       scene.add(warpGroup);
 
-      const streakCount = 1500;
-      const streakGeo = new THREE.BufferGeometry();
-      const streakPos = new Float32Array(streakCount * 6);
-      const streakData = [];
+      const WARP_LINE_COUNT = 1400;
+      const warpPositions = new Float32Array(WARP_LINE_COUNT * 2 * 3);
+      const warpVelocities = new Float32Array(WARP_LINE_COUNT);
+      const warpLengths = new Float32Array(WARP_LINE_COUNT);
 
-      for (let i = 0; i < streakCount; i++) {
+      for (let i = 0; i < WARP_LINE_COUNT; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const initialRadius = 2.2 + Math.random() * 34;
-        const convergedRadius = 0.6 + Math.random() * 14;
-        const z = -Math.random() * 380;
-        const speedPerSec = 45 + Math.random() * 58;
+        const radius = 3.2 + Math.random() * 68;
+        const x = Math.cos(angle) * radius;
+        const y = Math.sin(angle) * radius;
+        const z = -Math.random() * 320;
+        const len = 10 + Math.random() * 24;
 
-        streakData.push({ angle, initialRadius, convergedRadius, z, speedPerSec });
+        warpVelocities[i] = 180 + Math.random() * 220;
+        warpLengths[i] = len;
 
-        const x = Math.cos(angle) * initialRadius;
-        const y = Math.sin(angle) * initialRadius;
-        streakPos[i * 6] = x;
-        streakPos[i * 6 + 1] = y;
-        streakPos[i * 6 + 2] = z;
-        streakPos[i * 6 + 3] = x;
-        streakPos[i * 6 + 4] = y;
-        streakPos[i * 6 + 5] = z - 2;
+        const idx = i * 6;
+        warpPositions[idx] = x;
+        warpPositions[idx + 1] = y;
+        warpPositions[idx + 2] = z;
+
+        warpPositions[idx + 3] = x;
+        warpPositions[idx + 4] = y;
+        warpPositions[idx + 5] = z - len;
       }
-      streakGeo.setAttribute('position', new THREE.BufferAttribute(streakPos, 3));
-      const streakMat = new THREE.LineBasicMaterial({
+
+      const warpGeo = new THREE.BufferGeometry();
+      warpGeo.setAttribute('position', new THREE.BufferAttribute(warpPositions, 3));
+      const warpMat = new THREE.LineBasicMaterial({
         color: 0xffffff,
         transparent: true,
-        opacity: 0.88,
-        blending: THREE.AdditiveBlending
+        opacity: 0.92
       });
-      const warpStreaks = new THREE.LineSegments(streakGeo, streakMat);
-      warpGroup.add(warpStreaks);
+      const warpLines = new THREE.LineSegments(warpGeo, warpMat);
+      warpGroup.add(warpLines);
 
-      const destinationBeacon = new THREE.Sprite(
-        new THREE.SpriteMaterial({
-          map: pureWhiteTex,
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0.1,
-          blending: THREE.AdditiveBlending
-        })
-      );
-      destinationBeacon.position.set(0, 0, -290);
-      destinationBeacon.scale.set(10, 10, 1);
-      warpGroup.add(destinationBeacon);
-
-      // ==========================================
-      // 7. المرحلة الثالثة والرابعة: بناء كسول (Lazy Build) للمجرة الحلزونية البنفسجية
-      // 135,000 نقطة GPU × عنقود 7 نجوم داخل الشيدر = كثافة 1,000,000 نجمة بمعدل 120fps
-      // ==========================================
+      /* =====================================================================
+         5. المشهد الثالث: المجرة الحلزونية البنفسجية (كثافة مليونية واضحة)
+         ===================================================================== */
       const galaxyGroup = new THREE.Group();
       galaxyGroup.visible = false;
       scene.add(galaxyGroup);
 
-      const FAR_FULL_BOUNDARY_ZOOM = 225;
-      const UNLOCK_ZOOM_THRESHOLD = 82;
-      const MIN_ZOOM = 16;
-      const MAX_ZOOM = 260;
-
-      // تقييد دوران المجرة الرأسي: من العرض (0.06 rad) إلى من فوق (1.45 rad) ومنع قلبها من الأسفل تماماً
-      const MIN_ROT_X = 0.06;
-      const MAX_ROT_X = 1.45;
-      const DEFAULT_ROT_X = 0.82;
-
       let galaxyBuilt = false;
-      let galaxyUniforms = null;
-      let galaxyPoints = null;
-      let coreGroup = null;
+      let coreDiscMesh = null;
       let coreGlow1 = null;
       let coreCorona = null;
       let coreGlow2 = null;
       let coreHitMesh = null;
-      let pulseRings = [];
-      let blastRings = [];
-      let sparkPoints = null;
-      let sparkGeo = null;
-      let sparkMat = null;
-      let sparkVel = [];
-      const sparkCount = 1600;
-      let diveStreaks = null;
-      let diveStreakGeo = null;
-      let diveStreakMat = null;
-      let diveStreakData = [];
-      const diveStreakCount = 1100;
+      let coreHitPlane = null;
+
+      const galaxyUniforms = {
+        uTime: { value: 0 },
+        uPixelRatio: { value: currentDPR },
+        uTouchPoint: { value: new THREE.Vector3(9999, 0, 9999) },
+        uTouchStrength: { value: 0.0 },
+        uWave1Radius: { value: -10.0 },
+        uWave1Strength: { value: 0.0 },
+        uBurnIntensity: { value: 0.0 },
+        uBlastProgress: { value: 0.0 },
+        uShockRadius: { value: 0.0 }
+      };
 
       function buildPurpleSpiralGalaxyLazy() {
         if (galaxyBuilt) return;
         galaxyBuilt = true;
 
-        const POINT_COUNT = 135000;
-        const ARM_POINTS = 112000;
-        const maxGalaxyRadius = 60.0;
+        // 240,000 نقطة × 13 نجمة واضحة وحادة داخل الشيدر = أكثر من 3.1 مليون نجمة متلألئة بأداء 120fps
+        const STAR_POINTS = 240000;
+        const positions = new Float32Array(STAR_POINTS * 3);
+        const colors = new Float32Array(STAR_POINTS * 3);
+        const randoms = new Float32Array(STAR_POINTS * 3);
 
-        const galaxyGeo = new THREE.BufferGeometry();
-        const starPositions = new Float32Array(POINT_COUNT * 3);
-        const starMeta = new Float32Array(POINT_COUNT * 4);
+        const BRANCHES = 4;
+        const GALAXY_RADIUS = 102;
+        const SPIN = 3.15;
+        const colorCore = new THREE.Color(0xffffff);
+        const colorInnerPurple = new THREE.Color(0xe879f9);
+        const colorMidViolet = new THREE.Color(0x9333ea);
+        const colorOuterIndigo = new THREE.Color(0x4c1d95);
 
-        for (let i = 0; i < POINT_COUNT; i++) {
-          const seed = Math.random();
-          const i3 = i * 3;
-          const i4 = i * 4;
+        for (let i = 0; i < STAR_POINTS; i++) {
+          const rNorm = Math.pow(Math.random(), 1.32);
+          const radius = rNorm * GALAXY_RADIUS;
 
-          if (i < ARM_POINTS) {
-            const randType = Math.random();
-            let r, angle, y, colorMix;
+          const branchAngle = ((i % BRANCHES) / BRANCHES) * Math.PI * 2;
+          const spinAngle = radius * (SPIN / GALAXY_RADIUS) * Math.PI;
 
-            if (randType < 0.055) {
-              // نواة داخلية مدمجة وصغيرة تترك الأذرع وبقية النجوم ظاهرة بوضوح تام
-              r = 0.65 + Math.pow(Math.random(), 1.85) * 5.6;
-              angle = Math.random() * Math.PI * 2;
-              y = (Math.random() - 0.5) * 2.0 * Math.exp(-r * 0.3);
-              colorMix = 0.04 + Math.random() * 0.12;
-            } else if (randType < 0.91) {
-              // 4 أذرع حلزونية لوغاريتمية حادة وواضحة المعالم + أذرع ثانوية
-              r = 2.2 + Math.pow(Math.random(), 1.02) * (maxGalaxyRadius - 2.2);
-              const isPrimary = Math.random() < 0.80;
-              const armIdx = i % 4;
-              const armOffset = isPrimary ? 0.0 : 0.3927;
-              const baseArmAngle = armIdx * (Math.PI * 0.5) + armOffset;
+          const spreadFactor = Math.pow(rNorm, 0.72) * 11.2 + 0.75;
+          const randX = (Math.random() - 0.5 + (Math.random() - 0.5)) * spreadFactor;
+          const randZ = (Math.random() - 0.5 + (Math.random() - 0.5)) * spreadFactor;
+          const randY = (Math.random() - 0.5) * (1.0 - rNorm * 0.65) * 5.6;
 
-              const spiralTwist = Math.log(1.0 + r * 0.46) * 4.05;
-              const spreadWidth = isPrimary
-                ? (0.05 + (r / maxGalaxyRadius) * 0.13)
-                : (0.09 + (r / maxGalaxyRadius) * 0.18);
-              const gaussian = ((Math.random() + Math.random() + Math.random()) / 3 - 0.5) * 2.1 * spreadWidth;
+          const totalAngle = branchAngle + spinAngle;
+          const x = Math.cos(totalAngle) * radius + randX;
+          const y = randY;
+          const z = Math.sin(totalAngle) * radius + randZ;
 
-              angle = baseArmAngle + spiralTwist + gaussian;
-              const diskThickness = 0.9 * Math.exp(-r * 0.05) + 0.16;
-              y = (Math.random() - 0.5) * 2.0 * diskThickness;
+          positions[i * 3] = x;
+          positions[i * 3 + 1] = y;
+          positions[i * 3 + 2] = z;
 
-              const normR = r / maxGalaxyRadius;
-              colorMix = Math.min(0.96, 0.13 + normR * 0.75 + (Math.random() - 0.5) * 0.15);
-            } else {
-              // نجوم هالة المجرة بين الأذرع
-              r = 3.2 + Math.pow(Math.random(), 0.95) * (maxGalaxyRadius * 1.12);
-              angle = Math.random() * Math.PI * 2;
-              y = (Math.random() - 0.5) * 2.2 * Math.exp(-r * 0.026);
-              colorMix = 0.35 + Math.random() * 0.62;
-            }
-
-            starPositions[i3] = Math.cos(angle) * r;
-            starPositions[i3 + 1] = y;
-            starPositions[i3 + 2] = Math.sin(angle) * r;
-
-            starMeta[i4] = angle;
-            starMeta[i4 + 1] = r / maxGalaxyRadius;
-            starMeta[i4 + 2] = colorMix;
-            starMeta[i4 + 3] = seed;
+          const mixedColor = new THREE.Color();
+          if (rNorm < 0.16) {
+            mixedColor.lerpColors(colorCore, colorInnerPurple, rNorm / 0.16);
+          } else if (rNorm < 0.58) {
+            mixedColor.lerpColors(colorInnerPurple, colorMidViolet, (rNorm - 0.16) / 0.42);
           } else {
-            // نجوم الفضاء اللانهائي المحيط بالمجرة
-            const bgR = 135.0 + Math.random() * 880.0;
-            const theta = Math.random() * Math.PI * 2;
-            const phi = Math.acos(2.0 * Math.random() - 1.0);
-
-            starPositions[i3] = bgR * Math.sin(phi) * Math.cos(theta);
-            starPositions[i3 + 1] = bgR * Math.sin(phi) * Math.sin(theta);
-            starPositions[i3 + 2] = bgR * Math.cos(phi);
-
-            starMeta[i4] = theta;
-            starMeta[i4 + 1] = 2.0 + (bgR / 1015.0);
-            starMeta[i4 + 2] = Math.random();
-            starMeta[i4 + 3] = seed;
+            mixedColor.lerpColors(colorMidViolet, colorOuterIndigo, (rNorm - 0.58) / 0.42);
           }
+
+          if (Math.random() > 0.78) {
+            mixedColor.lerp(colorCore, 0.78);
+          }
+
+          colors[i * 3] = mixedColor.r;
+          colors[i * 3 + 1] = mixedColor.g;
+          colors[i * 3 + 2] = mixedColor.b;
+
+          randoms[i * 3] = 0.85 + Math.random() * 1.65;
+          randoms[i * 3 + 1] = Math.random() * Math.PI * 2;
+          randoms[i * 3 + 2] = Math.hypot(x, z);
         }
 
-        galaxyGeo.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
-        galaxyGeo.setAttribute('aStarMeta', new THREE.BufferAttribute(starMeta, 4));
-        galaxyGeo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 1050);
-
-        galaxyUniforms = {
-          uTime: { value: 0 },
-          uPixelRatio: { value: currentDPR },
-          uMaxRadius: { value: maxGalaxyRadius },
-          uPointerPos: { value: new THREE.Vector3(999, 999, 999) },
-          uPointerActive: { value: 0.0 },
-          uDetonating: { value: 0.0 },
-          uDetTime: { value: 0.0 },
-          uUserBlastBoost: { value: 0.0 }
-        };
+        const galaxyGeo = new THREE.BufferGeometry();
+        galaxyGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        galaxyGeo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+        galaxyGeo.setAttribute('aRandom', new THREE.BufferAttribute(randoms, 3));
 
         const galaxyShaderMat = new THREE.ShaderMaterial({
           uniforms: galaxyUniforms,
+          transparent: true,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
           vertexShader: `
-            attribute vec4 aStarMeta;
-
+            attribute vec3 aColor;
+            attribute vec3 aRandom;
             uniform float uTime;
             uniform float uPixelRatio;
-            uniform float uMaxRadius;
-            uniform vec3 uPointerPos;
-            uniform float uPointerActive;
-            uniform float uDetonating;
-            uniform float uDetTime;
-            uniform float uUserBlastBoost;
+            uniform vec3 uTouchPoint;
+            uniform float uTouchStrength;
+            uniform float uWave1Radius;
+            uniform float uWave1Strength;
+            uniform float uBurnIntensity;
+            uniform float uBlastProgress;
+            uniform float uShockRadius;
 
             varying vec3 vColor;
+            varying float vPhase;
             varying float vAlpha;
-            varying float vSeed;
-
-            vec4 computeNuclearPulse(float r0, float phase, float age, float speed, float power) {
-              if (age <= 0.0) return vec4(0.0);
-              float front = age * speed;
-              float dist = r0 - front;
-              if (dist > 12.0 || dist < -65.0) return vec4(0.0);
-
-              float atten = exp(-r0 * 0.0065) * exp(-age * 0.095) * power;
-              float shockCrest = exp(-pow(dist / 4.4, 2.0)) * 14.5;
-              float vacuumPull = (dist < 0.0 && dist > -15.5) ? (-sin((-dist / 15.5) * 3.14159) * 6.0) : 0.0;
-              float afterRipple = dist < -6.0 ? (sin(dist * 1.45 + age * 11.0) * 4.2 * exp((dist + 6.0) * 0.07)) : 0.0;
-
-              float radialDisp = (shockCrest + vacuumPull + afterRipple) * atten;
-              float vertDisp = (cos(dist * 0.9) * 0.95 + sin(age * 28.0 + phase) * 0.55) * abs(radialDisp);
-              float swirlTwist = exp(-pow(dist / 5.8, 2.0)) * 0.25 * atten;
-              float glow = max(0.0, shockCrest * 0.08 * atten);
-
-              return vec4(radialDisp, vertDisp, swirlTwist, glow);
-            }
-
-            vec3 getPurpleGalaxyPalette(float t, float seed) {
-              vec3 cWhiteCore  = vec3(1.00, 0.98, 1.00);
-              vec3 cMagenta    = vec3(0.94, 0.67, 0.99);
-              vec3 cNeonPurple = vec3(0.85, 0.27, 0.94);
-              vec3 cRoyalPurp  = vec3(0.66, 0.33, 0.97);
-              vec3 cDeepViolet = vec3(0.49, 0.23, 0.93);
-
-              vec3 col;
-              if (t < 0.14) {
-                col = mix(cWhiteCore, cMagenta, t / 0.14);
-              } else if (t < 0.38) {
-                col = mix(cMagenta, cNeonPurple, (t - 0.14) / 0.24);
-              } else if (t < 0.72) {
-                col = mix(cNeonPurple, cRoyalPurp, (t - 0.38) / 0.34);
-              } else {
-                col = mix(cRoyalPurp, cDeepViolet, (t - 0.72) / 0.28);
-              }
-
-              if (seed > 0.78) {
-                col = mix(col, vec3(0.98, 0.96, 1.0), 0.78);
-              }
-              return col * (0.82 + seed * 0.42);
-            }
 
             void main() {
-              float angle0 = aStarMeta.x;
-              float rNorm = aStarMeta.y;
-              float colorMix = aStarMeta.z;
-              float seed = aStarMeta.w;
-              float phase = seed * 6.2831853;
-              vSeed = seed;
+              vec3 pos = position;
+              float dist = aRandom.z;
+              vec3 finalColor = aColor;
 
-              if (rNorm > 1.5) {
-                vec3 bgPos = position;
-                if (uDetonating > 0.5) {
-                  float bgChaos = max(0.0, uDetTime - 1.5) * 0.36;
-                  bgPos += vec3(
-                    sin(uDetTime * 34.0 + phase),
-                    cos(uDetTime * 39.0 + phase * 1.7),
-                    sin(uDetTime * 31.0 + phase * 2.3)
-                  ) * bgChaos;
-                }
-                vec4 mvBg = modelViewMatrix * vec4(bgPos, 1.0);
-                gl_Position = projectionMatrix * mvBg;
-
-                float bgTwinkle = 0.75 + 0.25 * sin(uTime * 2.4 + phase * 3.0);
-                float bgSize = (seed > 0.85 ? 3.2 : 2.1) * bgTwinkle * uPixelRatio;
-                gl_PointSize = clamp((bgSize * 230.0) / max(1.0, -mvBg.z), 2.5, 11.0);
-
-                vec3 bgCol = mix(vec3(0.92, 0.86, 1.0), vec3(0.84, 0.93, 1.0), colorMix);
-                vColor = bgCol * (0.75 + seed * 0.35);
-                vAlpha = 0.92 * bgTwinkle;
-                return;
+              // توهج ناري حارق وعظيم في قلب المجرة الكبير
+              if (dist < 24.0) {
+                float innerFire = pow(1.0 - dist / 24.0, 1.2);
+                vec3 scorchingCore = mix(vec3(1.0, 0.35, 0.04), vec3(1.0, 0.98, 0.78), innerFire);
+                finalColor = mix(finalColor, scorchingCore * 1.85, innerFire * 0.92);
               }
 
-              float r0 = rNorm * uMaxRadius;
-              float y0 = position.y;
-
-              float orbitalSpeed = 0.042 / (1.0 + r0 * 0.038);
-              float theta = angle0 + uTime * orbitalSpeed;
-
-              float r = r0;
-              float y = y0 + sin(uTime * 1.4 + phase) * 0.1;
-              float angleOffset = 0.0;
-              float glowBoost = 0.0;
-
-              float origX = cos(theta) * r;
-              float origZ = sin(theta) * r;
-
-              if (uPointerActive > 0.5) {
-                float distToPtr = distance(vec2(origX, origZ), vec2(uPointerPos.x, uPointerPos.z));
-                if (distToPtr < 14.5) {
-                  float inf = pow(1.0 - distToPtr / 14.5, 2.0);
-                  y += inf * 3.8 * sin(uTime * 4.5 + phase * 0.5);
-                  r += inf * 2.3;
-                  angleOffset += inf * 0.18;
-                  glowBoost += inf * 0.65;
+              // تفاعل فيزيائي حي عند لمس أو تمرير الإصبع على النجوم
+              if (uTouchStrength > 0.001) {
+                vec3 diffTouch = pos - uTouchPoint;
+                float dTouch = length(diffTouch);
+                if (dTouch < 26.0) {
+                  float tFactor = pow(1.0 - dTouch / 26.0, 1.45) * uTouchStrength;
+                  vec3 pushDir = dTouch > 0.01 ? normalize(diffTouch) : vec3(0.0, 1.0, 0.0);
+                  pos += pushDir * tFactor * 5.8;
+                  pos.y += sin(dTouch * 0.65 - uTime * 14.0) * tFactor * 3.8;
+                  finalColor = mix(finalColor, vec3(1.0, 0.92, 0.55), clamp(tFactor * 0.95, 0.0, 1.0));
                 }
               }
 
-              vec3 finalPos;
-              if (uDetonating > 0.5) {
-                float boostMult = 1.0 + uUserBlastBoost * 0.08;
-
-                vec4 p1 = computeNuclearPulse(r0, phase, uDetTime - 0.4,  4.8, 0.85 * boostMult);
-                vec4 p2 = computeNuclearPulse(r0, phase, uDetTime - 3.1,  5.6, 1.25 * boostMult);
-                vec4 p3 = computeNuclearPulse(r0, phase, uDetTime - 6.0,  6.5, 1.75 * boostMult);
-                vec4 p4 = computeNuclearPulse(r0, phase, uDetTime - 9.0,  7.6, 2.35 * boostMult);
-                vec4 p5 = computeNuclearPulse(r0, phase, uDetTime - 11.4, 9.0, 3.10 * boostMult);
-
-                float totalRadial = p1.x + p2.x + p3.x + p4.x + p5.x;
-                float totalVert = p1.y + p2.y + p3.y + p4.y + p5.y;
-                float totalSwirl = p1.z + p2.z + p3.z + p4.z + p5.z;
-                glowBoost += p1.w + p2.w + p3.w + p4.w + p5.w;
-
-                float chaosJitter = max(0.0, uDetTime - 2.2) * 0.25;
-                vec3 chaosVec = vec3(
-                  sin(uDetTime * 44.0 + phase * 3.0),
-                  cos(uDetTime * 49.0 + phase * 2.0),
-                  sin(uDetTime * 41.0 + phase * 4.0)
-                ) * chaosJitter;
-
-                r = max(0.5, r + totalRadial);
-                y += totalVert + chaosVec.y;
-                angleOffset += totalSwirl;
-
-                float finalTheta = theta + angleOffset;
-                finalPos = vec3(cos(finalTheta) * r + chaosVec.x, y, sin(finalTheta) * r + chaosVec.z);
-              } else {
-                float finalTheta = theta + angleOffset;
-                finalPos = vec3(cos(finalTheta) * r, y, sin(finalTheta) * r);
+              // المرحلة 1: موجة نبضية أولية قوية جداً تجري في الاتجاهين وتنثر النجوم بقوة دون حلقات
+              if (uWave1Strength > 0.001) {
+                float dWave = abs(dist - uWave1Radius);
+                if (dWave < 24.0) {
+                  float waveFactor = pow(1.0 - dWave / 24.0, 1.25) * uWave1Strength;
+                  vec2 radialDir = dist > 0.01 ? normalize(pos.xz) : vec2(1.0, 0.0);
+                  pos.xz += radialDir * waveFactor * 15.5;
+                  pos.y += sin(aRandom.y * 3.5 + dist * 0.45) * waveFactor * 9.5;
+                  finalColor = mix(finalColor, vec3(1.0, 0.94, 0.75), clamp(waveFactor * 0.85, 0.0, 1.0));
+                }
               }
 
-              vec4 mvPosition = modelViewMatrix * vec4(finalPos, 1.0);
+              // المرحلة 2: اشتعال واستعار ناري عظيم للنواة المركزية
+              if (uBurnIntensity > 0.001 && dist < 56.0) {
+                float coreHeat = pow(1.0 - dist / 56.0, 1.05) * uBurnIntensity;
+                float plasmaFlicker = 0.9 + 0.45 * sin(uTime * 24.0 + dist * 0.85 + aRandom.y);
+                vec3 fieryMid = vec3(1.0, 0.28, 0.02);
+                vec3 fieryHot = vec3(1.0, 0.85, 0.25);
+                vec3 whiteHot = vec3(1.0, 1.0, 0.98);
+                vec3 burnTint = mix(fieryMid, fieryHot, clamp(coreHeat * 1.45, 0.0, 1.0));
+                burnTint = mix(burnTint, whiteHot, clamp(coreHeat * coreHeat * 1.35, 0.0, 1.0));
+                finalColor = mix(finalColor, burnTint * plasmaFlicker * 1.85, clamp(coreHeat * 1.65, 0.0, 1.0));
+                pos.y += sin(uTime * 20.0 + aRandom.y * 6.0) * coreHeat * 3.2;
+              }
+
+              // المرحلة 3: الانفجار النووي الأعظم وتطاير النجوم
+              if (uBlastProgress > 0.001) {
+                vec3 blastDir = normalize(pos + vec3(
+                  sin(aRandom.y * 7.1),
+                  cos(aRandom.y * 5.3) * 0.65,
+                  sin(aRandom.y * 11.7)
+                ));
+                float speedScale = 1.0 + fract(aRandom.y * 3.17) * 1.55;
+                pos += blastDir * pow(uBlastProgress, 1.3) * 160.0 * speedScale;
+
+                float shockDiff = abs(dist - uShockRadius);
+                if (shockDiff < 20.0) {
+                  float sPush = (1.0 - shockDiff / 20.0) * uBlastProgress;
+                  pos.y += sin(dist * 0.5 - uTime * 12.0) * sPush * 9.5;
+                  finalColor = mix(finalColor, vec3(1.0, 0.96, 0.85), sPush * 0.92);
+                }
+
+                finalColor = mix(finalColor, vec3(1.0, 0.98, 1.0), uBlastProgress * 0.65);
+              }
+
+              vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
               gl_Position = projectionMatrix * mvPosition;
 
-              float clusterScale = seed > 0.85 ? 2.55 : 1.9;
-              float twinkle = 0.86 + 0.14 * sin(uTime * 3.2 + phase * 2.0);
-              gl_PointSize = clamp((clusterScale * 30.0 * twinkle * uPixelRatio) / max(1.0, -mvPosition.z), 3.2, 24.0);
+              float sizeScale = aRandom.x * (1.15 + uBurnIntensity * 0.45 + uBlastProgress * 0.95);
+              gl_PointSize = clamp((sizeScale * 195.0 * uPixelRatio) / max(-mvPosition.z, 1.0), 2.5, 28.0);
 
-              vec3 baseCol = getPurpleGalaxyPalette(colorMix, seed);
-              vColor = min(vec3(1.0), baseCol + vec3(glowBoost, glowBoost * 0.86, glowBoost));
-              vAlpha = 0.94;
+              vColor = finalColor;
+              vPhase = aRandom.y + uTime * 2.2;
+              vAlpha = clamp(0.9 + 0.1 * sin(vPhase), 0.45, 1.0);
             }
           `,
           fragmentShader: `
             varying vec3 vColor;
+            varying float vPhase;
             varying float vAlpha;
-            varying float vSeed;
-
-            float microStar(vec2 uv, vec2 pos, float radius) {
-              float d = length(uv - pos);
-              return exp(-(d * d) / (radius * radius));
-            }
 
             void main() {
-              vec2 uv = gl_PointCoord - vec2(0.5);
-              if (dot(uv, uv) > 0.25) discard;
+              vec2 uv = gl_PointCoord - 0.5;
+              float brightness = 0.0;
 
-              float a1 = vSeed * 6.2831;
-              float a2 = a1 + 1.0472;
-              float a3 = a1 + 2.0944;
-              float a4 = a1 + 3.1416;
-              float a5 = a1 + 4.1888;
-              float a6 = a1 + 5.2360;
+              vec2 offsets[13];
+              offsets[0] = vec2(0.0, 0.0);
+              offsets[1] = vec2(0.22, 0.14);
+              offsets[2] = vec2(-0.20, 0.18);
+              offsets[3] = vec2(0.16, -0.21);
+              offsets[4] = vec2(-0.23, -0.15);
+              offsets[5] = vec2(0.04, 0.26);
+              offsets[6] = vec2(-0.05, -0.25);
+              offsets[7] = vec2(0.34, -0.06);
+              offsets[8] = vec2(-0.33, 0.05);
+              offsets[9] = vec2(0.11, 0.35);
+              offsets[10] = vec2(-0.13, -0.34);
+              offsets[11] = vec2(0.29, 0.27);
+              offsets[12] = vec2(-0.28, -0.28);
 
-              float s = microStar(uv, vec2(0.0, 0.0), 0.11) * 1.15;
-              s += microStar(uv, vec2(cos(a1), sin(a1)) * 0.24, 0.075) * 0.85;
-              s += microStar(uv, vec2(cos(a2), sin(a2)) * 0.28, 0.068) * 0.78;
-              s += microStar(uv, vec2(cos(a3), sin(a3)) * 0.22, 0.072) * 0.82;
-              s += microStar(uv, vec2(cos(a4), sin(a4)) * 0.30, 0.062) * 0.72;
-              s += microStar(uv, vec2(cos(a5), sin(a5)) * 0.25, 0.070) * 0.76;
-              s += microStar(uv, vec2(cos(a6), sin(a6)) * 0.27, 0.065) * 0.74;
+              for (int i = 0; i < 13; i++) {
+                float fi = float(i);
+                vec2 p = uv - offsets[i] * (0.86 + 0.14 * sin(vPhase + fi * 1.3));
+                float d = length(p);
+                float twinkle = 0.72 + 0.28 * sin(vPhase * 1.5 + fi * 2.1);
+                float radius = i == 0 ? 0.165 : (i < 7 ? 0.125 : 0.095);
+                float weight = i == 0 ? 1.35 : (i < 7 ? 0.88 : 0.65);
+                brightness += smoothstep(radius, 0.0, d) * twinkle * weight;
+              }
 
-              if (s < 0.04) discard;
-              gl_FragColor = vec4(vColor * (0.75 + s * 0.55), min(1.0, s * vAlpha));
+              if (brightness < 0.03) discard;
+              gl_FragColor = vec4(vColor * brightness * 1.65, clamp(brightness * vAlpha, 0.0, 1.0));
             }
-          `,
+          `
+        });
+
+        const galaxyPoints = new THREE.Points(galaxyGeo, galaxyShaderMat);
+        galaxyGroup.add(galaxyPoints);
+
+        // نجوم خلفية فضائية كثيفة واضحة محيطة بالمجرة في كل الاتجاهات
+        const bgStarsCount = 26000;
+        const bgPos = new Float32Array(bgStarsCount * 3);
+        const bgCol = new Float32Array(bgStarsCount * 3);
+        for (let i = 0; i < bgStarsCount; i++) {
+          const theta = Math.random() * Math.PI * 2;
+          const phi = Math.acos(2 * Math.random() - 1);
+          const r = 230 + Math.random() * 880;
+          bgPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+          bgPos[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+          bgPos[i * 3 + 2] = r * Math.cos(phi);
+
+          const tint = Math.random();
+          bgCol[i * 3] = tint > 0.45 ? 1.0 : 0.9;
+          bgCol[i * 3 + 1] = tint > 0.65 ? 0.95 : 0.86;
+          bgCol[i * 3 + 2] = 1.0;
+        }
+        const bgGeo = new THREE.BufferGeometry();
+        bgGeo.setAttribute('position', new THREE.BufferAttribute(bgPos, 3));
+        bgGeo.setAttribute('color', new THREE.BufferAttribute(bgCol, 3));
+        const bgMat = new THREE.PointsMaterial({
+          vertexColors: true,
+          size: 1.45,
           transparent: true,
+          opacity: 0.9,
           depthWrite: false,
           blending: THREE.AdditiveBlending
         });
+        const bgPoints = new THREE.Points(bgGeo, bgMat);
+        galaxyGroup.add(bgPoints);
 
-        galaxyPoints = new THREE.Points(galaxyGeo, galaxyShaderMat);
-        galaxyGroup.add(galaxyPoints);
+        // قلب مجرة دائري متوهج بقوة نارية عظيمة (بدون أي حلقات أو أقراص صلبة تسبب ظلالاً داكنة)
+        const coreDiscGeo = new THREE.CircleGeometry(7.2, 64);
+        coreDiscGeo.rotateX(-Math.PI / 2);
+        const coreDiscMat = new THREE.MeshBasicMaterial({
+          map: glowTexWhite,
+          color: 0xfffbeb,
+          transparent: true,
+          opacity: 0.92,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+          side: THREE.DoubleSide
+        });
+        coreDiscMesh = new THREE.Mesh(coreDiscGeo, coreDiscMat);
+        coreDiscMesh.position.y = 0.12;
+        galaxyGroup.add(coreDiscMesh);
 
-        // نواة المنتصف المدمجة والصغيرة
-        coreGroup = new THREE.Group();
-        galaxyGroup.add(coreGroup);
-
+        // نواة المجرة المشتعلة بوهج ناري حارق وعظيم جداً
         coreGlow1 = new THREE.Sprite(
           new THREE.SpriteMaterial({
-            map: pureWhiteTex,
+            map: glowTexWhite,
             color: 0xffffff,
             transparent: true,
-            opacity: 1.0,
+            depthWrite: false,
             blending: THREE.AdditiveBlending
           })
         );
-        coreGlow1.scale.set(6.4, 6.4, 1);
-        coreGroup.add(coreGlow1);
+        coreGlow1.scale.set(22.0, 22.0, 1);
+        galaxyGroup.add(coreGlow1);
 
         coreCorona = new THREE.Sprite(
           new THREE.SpriteMaterial({
-            map: goldCoreTex,
-            color: 0xfef08a,
+            map: glowTexGold,
+            color: 0xf97316,
             transparent: true,
-            opacity: 0.95,
+            opacity: 1.0,
+            depthWrite: false,
             blending: THREE.AdditiveBlending
           })
         );
-        coreCorona.scale.set(11.0, 11.0, 1);
-        coreGroup.add(coreCorona);
+        coreCorona.scale.set(36.0, 36.0, 1);
+        galaxyGroup.add(coreCorona);
 
         coreGlow2 = new THREE.Sprite(
           new THREE.SpriteMaterial({
-            map: violetAuraTex,
-            color: 0xd946ef,
+            map: glowTexPurple,
+            color: 0xef4444,
             transparent: true,
-            opacity: 0.9,
+            opacity: 0.96,
+            depthWrite: false,
             blending: THREE.AdditiveBlending
           })
         );
-        coreGlow2.scale.set(14.8, 14.8, 1);
-        coreGroup.add(coreGlow2);
+        coreGlow2.scale.set(48.0, 48.0, 1);
+        galaxyGroup.add(coreGlow2);
 
-        const pulseColors = [0xffffff, 0xfef08a, 0xd946ef];
-        for (let i = 0; i < 3; i++) {
-          const ring = new THREE.Sprite(
-            new THREE.SpriteMaterial({
-              map: ringTex,
-              color: pulseColors[i],
-              transparent: true,
-              opacity: 0.72,
-              blending: THREE.AdditiveBlending
-            })
-          );
-          ring.scale.set(5.0, 5.0, 1);
-          coreGroup.add(ring);
-          pulseRings.push(ring);
-        }
-
-        const blastColors = [0xffffff, 0xfef08a, 0xf0abfc, 0xd946ef, 0xffffff, 0xa855f7, 0xfef08a, 0xffffff, 0xd946ef, 0xffffff];
-        for (let i = 0; i < 10; i++) {
-          const br = new THREE.Sprite(
-            new THREE.SpriteMaterial({
-              map: ringTex,
-              color: blastColors[i],
-              transparent: true,
-              opacity: 0,
-              blending: THREE.AdditiveBlending
-            })
-          );
-          br.scale.set(1, 1, 1);
-          galaxyGroup.add(br);
-          blastRings.push(br);
-        }
-
-        sparkGeo = new THREE.BufferGeometry();
-        const sparkPos = new Float32Array(sparkCount * 3);
-        const sparkCol = new Float32Array(sparkCount * 3);
-        const spColors = [new THREE.Color('#ffffff'), new THREE.Color('#fef08a'), new THREE.Color('#f0abfc'), new THREE.Color('#a855f7')];
-
-        for (let i = 0; i < sparkCount; i++) {
-          const batch = i % 5;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          const speed = (7 + Math.random() * 24) * (1 + batch * 0.28);
-          sparkVel.push({
-            batch,
-            vx: Math.sin(phi) * Math.cos(theta) * speed,
-            vy: Math.cos(phi) * speed * 0.72,
-            vz: Math.sin(phi) * Math.sin(theta) * speed
-          });
-          const sc = spColors[i % spColors.length];
-          sparkCol[i * 3] = sc.r;
-          sparkCol[i * 3 + 1] = sc.g;
-          sparkCol[i * 3 + 2] = sc.b;
-        }
-        sparkGeo.setAttribute('position', new THREE.BufferAttribute(sparkPos, 3));
-        sparkGeo.setAttribute('color', new THREE.BufferAttribute(sparkCol, 3));
-        sparkMat = new THREE.PointsMaterial({
-          size: 2.1,
-          map: pureWhiteTex,
-          vertexColors: true,
-          transparent: true,
-          opacity: 0,
-          depthWrite: false,
-          blending: THREE.AdditiveBlending
-        });
-        sparkPoints = new THREE.Points(sparkGeo, sparkMat);
-        galaxyGroup.add(sparkPoints);
-
-        diveStreakGeo = new THREE.BufferGeometry();
-        const diveStreakPos = new Float32Array(diveStreakCount * 6);
-        for (let i = 0; i < diveStreakCount; i++) {
-          const r = 1.6 + Math.random() * 26;
-          const angle = Math.random() * Math.PI * 2;
-          const z = -Math.random() * 140;
-          const speedPerSec = 40 + Math.random() * 52;
-          diveStreakData.push({ r, angle, z, speedPerSec });
-
-          const x = Math.cos(angle) * r;
-          const y = Math.sin(angle) * r;
-          diveStreakPos[i * 6] = x;
-          diveStreakPos[i * 6 + 1] = y;
-          diveStreakPos[i * 6 + 2] = z;
-          diveStreakPos[i * 6 + 3] = x;
-          diveStreakPos[i * 6 + 4] = y;
-          diveStreakPos[i * 6 + 5] = z - 2;
-        }
-        diveStreakGeo.setAttribute('position', new THREE.BufferAttribute(diveStreakPos, 3));
-        diveStreakMat = new THREE.LineBasicMaterial({
-          color: 0xffffff,
-          transparent: true,
-          opacity: 0,
-          blending: THREE.AdditiveBlending
-        });
-        diveStreaks = new THREE.LineSegments(diveStreakGeo, diveStreakMat);
-        diveStreaks.visible = false;
-        scene.add(diveStreaks);
-
+        // مجسم غير مرئي لالتقاط لمس/نقر القلب الكبير بدقة عالية
         coreHitMesh = new THREE.Mesh(
-          new THREE.SphereGeometry(7.5, 12, 12),
+          new THREE.SphereGeometry(18.0, 16, 16),
           new THREE.MeshBasicMaterial({ visible: false })
         );
-        coreGroup.add(coreHitMesh);
+        galaxyGroup.add(coreHitMesh);
+
+        coreHitPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
       }
 
-      // ==========================================
-      // 8. إدارة المراحل والأزرار وإلزام التقريب لفتح النواة
-      // مع فصل تام بين السحب بإصبع واحد والتقريب بإصبعين (Pinch-to-Zoom)
-      // ==========================================
-      let warpElapsedSec = 0;
-      const warpDuration = 6.5;
+      /* =====================================================================
+         6. متغيرات الحالة والتحكم التفاعلي (تدوير من العرض والأعلى فقط + تقريب حر)
+         ===================================================================== */
+      let state = 'LANDING';
+      let warpElapsed = 0;
+      const WARP_DURATION = 6.5;
 
-      let detElapsedSec = 0;
-      const totalDetonationDuration = 15.0;
-      let diveStartZoom = UNLOCK_ZOOM_THRESHOLD;
-      let diveStartRotX = DEFAULT_ROT_X;
-      let diveStartRotY = 0;
-      let lightFloodTriggered = false;
-      let blastFlashTriggered = [false, false, false, false, false];
-      let userBlastBoost = 0;
+      let detonationElapsed = 0;
 
-      let isCoreUnlocked = false;
-      let lockedTapPulse = 0;
+      const FAR_FULL_BOUNDARY_ZOOM = 255;
+      const MIN_ZOOM = 16;
+      const MAX_ZOOM = 340;
 
-      // متغيرات التحكم باللمس والفأرة (مفصولة بدقة لمنع أي دوران أو ارتداد أثناء التقريب)
-      let isDragging = false;
-      let isPinching = false;
-      let pinchCooldownUntil = 0;
-      let prevPointer = { x: 0, y: 0 };
-      let dragDistance = 0;
-
-      let targetRotX = DEFAULT_ROT_X;
-      let targetRotY = 0.0;
-      let currentRotX = DEFAULT_ROT_X;
-      let currentRotY = 0.0;
+      const MIN_ROT_X = 0.06;
+      const MAX_ROT_X = 1.45;
+      const DEFAULT_ROT_X = 0.68;
 
       let targetZoomDist = FAR_FULL_BOUNDARY_ZOOM;
       let currentZoomDist = FAR_FULL_BOUNDARY_ZOOM;
-      let pinchStartDist = 0;
-      let pinchStartZoom = FAR_FULL_BOUNDARY_ZOOM;
+      let targetRotX = DEFAULT_ROT_X;
+      let currentRotX = DEFAULT_ROT_X;
+      let targetRotY = 0;
+      let currentRotY = 0;
 
-      let warpSteerX = 0;
-      let warpSteerY = 0;
-
-      const pointerNDC = new THREE.Vector2(99, 99);
-      const raycaster = new THREE.Raycaster();
-      const galaxyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-      const pointerLocal3D = new THREE.Vector3(999, 999, 999);
+      let isDragging = false;
+      let isPinching = false;
+      let lastPointerX = 0;
+      let lastPointerY = 0;
+      let downPointerX = 0;
+      let downPointerY = 0;
+      let lastPinchDist = 0;
+      let pinchCooldownUntil = 0;
       let isHoveringCore = false;
+      let lightFloodTriggered = false;
+      let touchRippleStrength = 0;
+      let detonationStartZoom = FAR_FULL_BOUNDARY_ZOOM;
 
-      window.addEventListener('pointerdown', unlockAndInitAudio, { passive: true });
-      window.addEventListener('touchstart', unlockAndInitAudio, { passive: true });
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const pointerLocal3D = new THREE.Vector3();
+      const domEl = renderer.domElement;
+
+      function triggerInteractiveStarTouch(clientX, clientY, boostStrength) {
+        if (state !== 'GALAXY' || !galaxyBuilt || !coreHitPlane) return;
+        const rect = domEl.getBoundingClientRect();
+        pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        if (raycaster.ray.intersectPlane(coreHitPlane, pointerLocal3D)) {
+          galaxyGroup.worldToLocal(pointerLocal3D);
+          galaxyUniforms.uTouchPoint.value.copy(pointerLocal3D);
+          touchRippleStrength = Math.min(1.8, Math.max(touchRippleStrength, boostStrength));
+          galaxyUniforms.uTouchStrength.value = touchRippleStrength;
+        }
+      }
 
       function getInitialFullGalaxyZoom() {
         const aspect = (window.innerWidth || 1024) / (window.innerHeight || 768);
-        return aspect < 1 ? 265 : FAR_FULL_BOUNDARY_ZOOM;
+        return aspect < 1 ? 305 : FAR_FULL_BOUNDARY_ZOOM;
       }
 
-      function updateZoomUnlockState() {
-        if (state !== 'GALAXY') return;
-        const startZ = getInitialFullGalaxyZoom();
-        const progress = Math.max(0, Math.min(1, (startZ - currentZoomDist) / (startZ - UNLOCK_ZOOM_THRESHOLD)));
-        zoomProgressFill.style.width = `${Math.round(progress * 100)}%`;
-
-        const nowUnlocked = currentZoomDist <= UNLOCK_ZOOM_THRESHOLD;
-        if (nowUnlocked !== isCoreUnlocked) {
-          isCoreUnlocked = nowUnlocked;
-          if (isCoreUnlocked) {
-            galaxyHintBox.classList.add('unlocked');
-            galaxyHintText.textContent = 'المس قلب المجرة الآن لتفجير الطاقة';
-            playCoreUnlockChime();
-            if (navigator.vibrate) {
-              try { navigator.vibrate(45); } catch (e) {}
-            }
-          } else {
-            galaxyHintBox.classList.remove('unlocked');
-            galaxyHintText.textContent = 'قرّب بإصبعيك نحو قلب المجرة لتتمكن من لمس النواة';
-          }
-        }
+      function setCoreReadyState() {
+        galaxyHintBox.classList.add('unlocked');
+        galaxyHintText.textContent = 'المس قلب المجرة المتوهج لتفجير الطاقة';
       }
 
       function handleNoAction(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+        if (e) e.preventDefault();
         unlockAndInitAudio();
-        poeticNoHint.classList.add('show');
-        inviteCard.classList.remove('gentle-nudge');
-        void inviteCard.offsetWidth;
-        inviteCard.classList.add('gentle-nudge');
+        noFeedbackToast.style.opacity = '1';
       }
 
       function handleYesAction(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+        if (e) e.preventDefault();
         unlockAndInitAudio();
-        if (state !== 'EARTH') return;
+        if (state !== 'LANDING') return;
 
         state = 'WARP';
-        warpElapsedSec = 0;
-        inviteCard.classList.add('hidden');
+        warpElapsed = 0;
 
-        earthGroup.visible = false;
+        landingCardWrapper.style.opacity = '0';
+        landingCardWrapper.style.transform = 'scale(0.92)';
+        setTimeout(() => {
+          landingCardWrapper.style.display = 'none';
+        }, 650);
+
+        landingGroup.visible = false;
         warpGroup.visible = true;
+        camera.position.set(0, 0, 12);
+        camera.lookAt(0, 0, -100);
         warpHud.classList.add('visible');
 
-        camera.position.set(0, 0, 10);
-        camera.lookAt(0, 0, -100);
-        playWarpSound(warpDuration);
-
-        setTimeout(() => {
-          buildPurpleSpiralGalaxyLazy();
-        }, 80);
+        playWarpJumpSound(WARP_DURATION);
       }
 
       btnNo.addEventListener('pointerdown', handleNoAction);
       btnNo.addEventListener('click', handleNoAction);
-
       btnYes.addEventListener('pointerdown', handleYesAction);
       btnYes.addEventListener('click', handleYesAction);
 
-      function revealMessageLinesSequentially() {
-        messageWrappers.forEach((el) => el.classList.remove('revealed'));
-        revealTimers.forEach((id) => clearTimeout(id));
-        revealTimers = [];
-
-        messageWrappers.forEach((el, index) => {
-          const delay = 450 + index * 1100;
-          const timerId = setTimeout(() => {
-            el.classList.add('revealed');
-          }, delay);
-          revealTimers.push(timerId);
-        });
-      }
-
-      function resetAllScreenDistortions() {
-        viewportWrapper.style.transform = 'translate3d(0, 0, 0)';
-        viewportWrapper.style.filter = 'none';
-        uiLayer.style.transform = 'translate3d(0, 0, 0)';
-        uiLayer.style.filter = 'none';
-        nukeGlitchOverlay.style.opacity = '0';
-        slowLightVeil.style.opacity = '0';
-        nukeDisp.setAttribute('scale', '0');
-        nukeRedOff.setAttribute('dx', '0');
-        nukeRedOff.setAttribute('dy', '0');
-        nukeBlueOff.setAttribute('dx', '0');
-        nukeBlueOff.setAttribute('dy', '0');
-      }
-
       function handleReturnGalaxy(e) {
-        if (e) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
+        if (e) e.preventDefault();
         unlockAndInitAudio();
-        revealTimers.forEach((id) => clearTimeout(id));
-        radiantScreen.classList.remove('active');
-        topBadge.classList.remove('light-mode');
+
+        finalMessageScreen.classList.remove('visible');
+        flashOverlay.style.opacity = '0';
+        glitchLayer.style.opacity = '0';
+        glitchLayer.style.transform = 'none';
+        container.style.transform = 'none';
+        container.style.filter = 'none';
 
         state = 'GALAXY';
         lightFloodTriggered = false;
-        isCoreUnlocked = false;
-        lockedTapPulse = 0;
         isDragging = false;
         isPinching = false;
 
         currentDPR = MAX_DPR_TARGET;
         renderer.setPixelRatio(currentDPR);
-        if (galaxyUniforms) {
-          galaxyUniforms.uPixelRatio.value = currentDPR;
-          galaxyUniforms.uDetonating.value = 0.0;
-          galaxyUniforms.uDetTime.value = 0.0;
-          galaxyUniforms.uUserBlastBoost.value = 0.0;
-        }
+        galaxyUniforms.uPixelRatio.value = currentDPR;
 
-        if (galaxyPoints) galaxyPoints.visible = true;
-        if (coreGroup) coreGroup.visible = true;
-        if (sparkPoints) sparkPoints.visible = true;
+        galaxyUniforms.uWave1Radius.value = -10.0;
+        galaxyUniforms.uWave1Strength.value = 0.0;
+        galaxyUniforms.uBurnIntensity.value = 0.0;
+        galaxyUniforms.uBlastProgress.value = 0.0;
+        galaxyUniforms.uShockRadius.value = 0.0;
 
-        if (diveStreaks) {
-          diveStreaks.visible = false;
-          diveStreakMat.opacity = 0;
+        if (coreGlow1) {
+          if (coreDiscMesh) {
+            coreDiscMesh.scale.set(1, 1, 1);
+            coreDiscMesh.material.color.setHex(0xfffbeb);
+          }
+          coreGlow1.scale.set(22.0, 22.0, 1);
+          coreGlow1.material.color.setHex(0xffffff);
+          coreCorona.scale.set(36.0, 36.0, 1);
+          coreCorona.material.color.setHex(0xf97316);
+          coreGlow2.scale.set(48.0, 48.0, 1);
+          coreGlow2.material.color.setHex(0xef4444);
         }
-        resetAllScreenDistortions();
 
         const startZ = getInitialFullGalaxyZoom();
         targetZoomDist = startZ;
         currentZoomDist = startZ;
         targetRotX = DEFAULT_ROT_X;
         currentRotX = DEFAULT_ROT_X;
-        targetRotY = 0;
-        currentRotY = 0;
-        camera.fov = 58;
-        camera.rotation.z = 0;
-        camera.updateProjectionMatrix();
-        camera.position.set(0, 0, currentZoomDist);
-        camera.lookAt(0, 0, 0);
 
-        if (coreGlow1) {
-          coreGlow1.scale.set(6.4, 6.4, 1);
-          coreCorona.scale.set(11.0, 11.0, 1);
-          coreGlow2.scale.set(14.8, 14.8, 1);
-        }
-
-        galaxyHintBox.classList.remove('unlocked');
-        galaxyHintText.textContent = 'قرّب بإصبعيك نحو قلب المجرة لتتمكن من لمس النواة';
-        zoomProgressFill.style.width = '0%';
+        topGiftBadge.style.opacity = '1';
+        setCoreReadyState();
         galaxyHintBox.classList.add('visible');
       }
 
       btnReturnGalaxy.addEventListener('pointerdown', handleReturnGalaxy);
       btnReturnGalaxy.addEventListener('click', handleReturnGalaxy);
 
-      function updatePointerLocal(clientX, clientY) {
-        const rect = renderer.domElement.getBoundingClientRect();
+      /* =====================================================================
+         7. أحداث اللمس والفأرة (فصل صارم بين الإصبع الواحد والإصبعين لمنع أي دوران)
+         ===================================================================== */
+      function updateCoreHover(clientX, clientY) {
+        if (state !== 'GALAXY' || !galaxyBuilt) return;
+        const rect = domEl.getBoundingClientRect();
         pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-
-        if (state === 'WARP') {
-          warpSteerX = pointerNDC.x * 2.2;
-          warpSteerY = pointerNDC.y * 1.6;
-        } else if ((state === 'GALAXY' || state === 'NUCLEAR_DETONATION') && galaxyBuilt) {
-          raycaster.setFromCamera(pointerNDC, camera);
-          const worldHit = new THREE.Vector3();
-          const normal = new THREE.Vector3(0, 1, 0).applyEuler(galaxyGroup.rotation);
-          galaxyPlane.setFromNormalAndCoplanarPoint(normal, galaxyGroup.position);
-          if (raycaster.ray.intersectPlane(galaxyPlane, worldHit)) {
-            pointerLocal3D.copy(worldHit);
-            galaxyGroup.worldToLocal(pointerLocal3D);
-            galaxyUniforms.uPointerPos.value.copy(pointerLocal3D);
-            galaxyUniforms.uPointerActive.value = 1.0;
-
-            const distToCenter = Math.hypot(pointerLocal3D.x, pointerLocal3D.z);
-            isHoveringCore = distToCenter < 8.5;
-            renderer.domElement.style.cursor = (isCoreUnlocked && isHoveringCore) ? 'pointer' : 'grab';
-          }
+        raycaster.setFromCamera(pointerNDC, camera);
+        if (coreHitPlane && raycaster.ray.intersectPlane(coreHitPlane, pointerLocal3D)) {
+          galaxyGroup.worldToLocal(pointerLocal3D);
+          const distToCenter = Math.hypot(pointerLocal3D.x, pointerLocal3D.z);
+          isHoveringCore = distToCenter < 14.5;
+          domEl.style.cursor = isHoveringCore ? 'pointer' : 'grab';
         }
       }
 
@@ -1898,16 +1496,9 @@
         unlockAndInitAudio();
         if (state !== 'GALAXY' || !galaxyBuilt) return;
 
-        if (!isCoreUnlocked) {
-          lockedTapPulse = 1.0;
-          playLockedCoreFeedbackSound();
-          galaxyHintBox.classList.remove('shake-hint');
-          void galaxyHintBox.offsetWidth;
-          galaxyHintBox.classList.add('shake-hint');
-          return;
-        }
+        triggerInteractiveStarTouch(clientX, clientY, 1.55);
 
-        const rect = renderer.domElement.getBoundingClientRect();
+        const rect = domEl.getBoundingClientRect();
         pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
 
@@ -1916,317 +1507,220 @@
         const screenDistFromCenter = Math.hypot(pointerNDC.x, pointerNDC.y);
 
         if (hits.length > 0 || screenDistFromCenter < 0.28 || isHoveringCore) {
-          triggerApocalypticNuclearDetonation();
+          triggerStagedApocalypticDetonation();
         }
       }
 
-      function triggerApocalypticNuclearDetonation() {
-        unlockAndInitAudio();
+      function triggerStagedApocalypticDetonation() {
+        if (state !== 'GALAXY') return;
         state = 'NUCLEAR_DETONATION';
-        detElapsedSec = 0;
-        diveStartZoom = currentZoomDist;
-        diveStartRotX = currentRotX;
-        diveStartRotY = currentRotY;
+        detonationElapsed = 0;
+        detonationStartZoom = currentZoomDist;
         lightFloodTriggered = false;
-        blastFlashTriggered = [false, false, false, false, false];
-        userBlastBoost = 0;
         isDragging = false;
         isPinching = false;
+
         galaxyHintBox.classList.remove('visible');
-
-        galaxyUniforms.uDetonating.value = 1.0;
-
-        if (navigator.vibrate) {
-          try {
-            navigator.vibrate([180, 70, 260, 80, 380, 80, 560, 90, 800, 90, 1200]);
-          } catch (e) {}
-        }
-
-        diveStreaks.visible = true;
-        diveStreakMat.opacity = 0;
-
-        const sArr = sparkGeo.attributes.position.array;
-        for (let i = 0; i < sparkCount; i++) {
-          sArr[i * 3] = 0;
-          sArr[i * 3 + 1] = 0;
-          sArr[i * 3 + 2] = 0;
-        }
-        sparkGeo.attributes.position.needsUpdate = true;
-        sparkMat.opacity = 1;
-
-        playApocalypticNuclearSound();
+        playStagedApocalypticAudio();
       }
 
-      // ==========================================
-      // 8.1 معالجة أحداث اللمس (Touch) والفأرة (Mouse) بشكل منفصل تماماً
-      // لمنع أي دوران أو ارتداد أثناء التقريب بإصبعين على iPadOS
-      // ==========================================
-      const canvasEl = renderer.domElement;
-
-      canvasEl.addEventListener('touchstart', (e) => {
+      domEl.addEventListener('touchstart', function (e) {
         unlockAndInitAudio();
+        if (state !== 'GALAXY') return;
+
         if (e.touches.length >= 2) {
-          // قفل الدوران بالكامل بمجرد لمس الشاشة بإصبعين
           isPinching = true;
           isDragging = false;
-          dragDistance = 999; // منع اعتباره نقرة عند رفع الأصابع
-          pinchStartDist = Math.max(10, Math.hypot(
-            e.touches[0].clientX - e.touches[1].clientX,
-            e.touches[0].clientY - e.touches[1].clientY
-          ));
-          pinchStartZoom = targetZoomDist;
-        } else if (e.touches.length === 1) {
-          if (performance.now() < pinchCooldownUntil) return;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          lastPinchDist = Math.hypot(dx, dy);
+        } else if (e.touches.length === 1 && performance.now() > pinchCooldownUntil) {
           isPinching = false;
           isDragging = true;
-          dragDistance = 0;
-          prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-          updatePointerLocal(e.touches[0].clientX, e.touches[0].clientY);
+          lastPointerX = e.touches[0].clientX;
+          lastPointerY = e.touches[0].clientY;
+          downPointerX = lastPointerX;
+          downPointerY = lastPointerY;
+          triggerInteractiveStarTouch(lastPointerX, lastPointerY, 1.25);
         }
       }, { passive: true });
 
-      canvasEl.addEventListener('touchmove', (e) => {
+      domEl.addEventListener('touchmove', function (e) {
+        if (state !== 'GALAXY') return;
+
         if (e.touches.length >= 2) {
-          // وضع التقريب بإصبعين فقط: لا يُسمح بتغيير targetRotX أو targetRotY نهائياً
-          if (!isPinching) {
-            isPinching = true;
-            isDragging = false;
-            pinchStartDist = Math.max(10, Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            ));
-            pinchStartZoom = targetZoomDist;
-            return;
+          isPinching = true;
+          isDragging = false;
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          if (lastPinchDist > 0) {
+            const delta = lastPinchDist - dist;
+            targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomDist + delta * 0.45));
           }
+          lastPinchDist = dist;
+          targetRotX = currentRotX;
+          targetRotY = currentRotY;
+        } else if (e.touches.length === 1 && isDragging && !isPinching && performance.now() > pinchCooldownUntil) {
+          const x = e.touches[0].clientX;
+          const y = e.touches[0].clientY;
+          const dx = x - lastPointerX;
+          const dy = y - lastPointerY;
+          lastPointerX = x;
+          lastPointerY = y;
 
-          if (state === 'GALAXY') {
-            const currentDist = Math.max(10, Math.hypot(
-              e.touches[0].clientX - e.touches[1].clientX,
-              e.touches[0].clientY - e.touches[1].clientY
-            ));
-            // تقريب نسبي سلس ودقيق يعتمد على نسبة المسافة بين الإصبعين
-            const ratio = pinchStartDist / currentDist;
-            const nextZoom = pinchStartZoom * Math.pow(ratio, 1.15);
-            targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom));
-          }
-          return;
-        }
-
-        // وضع التدوير بإصبع واحد فقط (فقط إذا لم يكن في حالة تقريب أو فترة تهدئة بعد رفع إصبع)
-        if (e.touches.length === 1 && !isPinching && isDragging && performance.now() >= pinchCooldownUntil) {
-          const tx = e.touches[0].clientX;
-          const ty = e.touches[0].clientY;
-          updatePointerLocal(tx, ty);
-
-          const dx = tx - prevPointer.x;
-          const dy = ty - prevPointer.y;
-          dragDistance += Math.hypot(dx, dy);
-
-          if (state === 'GALAXY') {
-            targetRotY += dx * 0.0062;
-            targetRotX = Math.max(MIN_ROT_X, Math.min(MAX_ROT_X, targetRotX + dy * 0.0062));
-          } else if (state === 'NUCLEAR_DETONATION') {
-            userBlastBoost = Math.min(12.0, userBlastBoost + Math.hypot(dx, dy) * 0.06);
-          }
-
-          prevPointer = { x: tx, y: ty };
+          targetRotY += dx * 0.0055;
+          targetRotX = Math.max(MIN_ROT_X, Math.min(MAX_ROT_X, targetRotX + dy * 0.0048));
+          triggerInteractiveStarTouch(x, y, 0.95);
         }
       }, { passive: true });
 
-      function handleTouchRelease(e) {
-        if (isPinching) {
+      domEl.addEventListener('touchend', function (e) {
+        if (state !== 'GALAXY') return;
+
+        if (isPinching && e.touches.length < 2) {
+          isPinching = false;
+          isDragging = false;
+          lastPinchDist = 0;
+          pinchCooldownUntil = performance.now() + 140;
+          targetRotX = currentRotX;
+          targetRotY = currentRotY;
           if (e.touches.length === 1) {
-            // عند رفع أحد الإصبعين وبقاء إصبع واحد: إعادة ضبط نقطة البداية ومنع أي قفزة دوران
-            isPinching = false;
-            isDragging = true;
-            dragDistance = 999;
-            prevPointer = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-            pinchCooldownUntil = performance.now() + 140;
-          } else if (e.touches.length === 0) {
-            isPinching = false;
-            isDragging = false;
-            pinchCooldownUntil = performance.now() + 140;
+            lastPointerX = e.touches[0].clientX;
+            lastPointerY = e.touches[0].clientY;
           }
           return;
         }
 
         if (e.touches.length === 0) {
-          if (isDragging && dragDistance < 12 && e.changedTouches && e.changedTouches[0] && performance.now() >= pinchCooldownUntil) {
-            handleGalaxyClick(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+          if (isDragging && performance.now() > pinchCooldownUntil) {
+            const moved = Math.hypot(lastPointerX - downPointerX, lastPointerY - downPointerY);
+            if (moved < 14) {
+              handleGalaxyClick(lastPointerX, lastPointerY);
+            }
           }
           isDragging = false;
         }
-      }
-
-      canvasEl.addEventListener('touchend', handleTouchRelease, { passive: true });
-      canvasEl.addEventListener('touchcancel', handleTouchRelease, { passive: true });
-
-      // أحداث الفأرة لأجهزة الكمبيوتر (تتجاهل أحداث اللمس لتجنب التكرار)
-      canvasEl.addEventListener('mousedown', (e) => {
-        if (e.button !== 0) return;
-        unlockAndInitAudio();
-        isDragging = true;
-        isPinching = false;
-        dragDistance = 0;
-        prevPointer = { x: e.clientX, y: e.clientY };
-        updatePointerLocal(e.clientX, e.clientY);
-      });
-
-      window.addEventListener('mousemove', (e) => {
-        updatePointerLocal(e.clientX, e.clientY);
-        if (!isDragging || isPinching) return;
-        const dx = e.clientX - prevPointer.x;
-        const dy = e.clientY - prevPointer.y;
-        dragDistance += Math.hypot(dx, dy);
-
-        if (state === 'GALAXY') {
-          targetRotY += dx * 0.0062;
-          targetRotX = Math.max(MIN_ROT_X, Math.min(MAX_ROT_X, targetRotX + dy * 0.0062));
-        } else if (state === 'NUCLEAR_DETONATION') {
-          userBlastBoost = Math.min(12.0, userBlastBoost + Math.hypot(dx, dy) * 0.06);
-        }
-        prevPointer = { x: e.clientX, y: e.clientY };
-      });
-
-      window.addEventListener('mouseup', (e) => {
-        if (isDragging && !isPinching && dragDistance < 12) {
-          handleGalaxyClick(e.clientX, e.clientY);
-        }
-        isDragging = false;
-      });
-
-      canvasEl.addEventListener('mouseleave', () => {
-        isHoveringCore = false;
-        if (galaxyUniforms) galaxyUniforms.uPointerActive.value = 0.0;
-        warpSteerX = 0;
-        warpSteerY = 0;
-      });
-
-      window.addEventListener('wheel', (e) => {
-        if (state === 'GALAXY') {
-          targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomDist + e.deltaY * 0.095));
-        }
       }, { passive: true });
 
-      function handleResize() {
-        const w = window.innerWidth || document.documentElement.clientWidth || 1024;
-        const h = window.innerHeight || document.documentElement.clientHeight || 768;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setPixelRatio(currentDPR);
-        renderer.setSize(w, h);
-        if (galaxyUniforms) {
-          galaxyUniforms.uPixelRatio.value = currentDPR;
+      domEl.addEventListener('mousedown', function (e) {
+        unlockAndInitAudio();
+        if (state !== 'GALAXY') return;
+        isDragging = true;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        downPointerX = e.clientX;
+        downPointerY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', function (e) {
+        if (state !== 'GALAXY') return;
+        updateCoreHover(e.clientX, e.clientY);
+        triggerInteractiveStarTouch(e.clientX, e.clientY, isDragging ? 0.95 : 0.65);
+        if (!isDragging) return;
+        const dx = e.clientX - lastPointerX;
+        const dy = e.clientY - lastPointerY;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+
+        targetRotY += dx * 0.005;
+        targetRotX = Math.max(MIN_ROT_X, Math.min(MAX_ROT_X, targetRotX + dy * 0.0045));
+      });
+
+      window.addEventListener('mouseup', function (e) {
+        if (!isDragging) return;
+        isDragging = false;
+        const moved = Math.hypot(e.clientX - downPointerX, e.clientY - downPointerY);
+        if (moved < 10) {
+          handleGalaxyClick(e.clientX, e.clientY);
         }
+      });
+
+      domEl.addEventListener('wheel', function (e) {
+        if (state !== 'GALAXY') return;
+        e.preventDefault();
+        targetZoomDist = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, targetZoomDist + e.deltaY * 0.14));
+      }, { passive: false });
+
+      /* =====================================================================
+         8. حلقة التحريك الفيزيائي المستقلة عن الإطارات (120Hz Delta-Time Engine)
+         ===================================================================== */
+      function dampFactor(lambda, dt) {
+        return 1 - Math.exp(-lambda * dt);
       }
 
-      window.addEventListener('resize', handleResize);
-
-      // ==========================================
-      // 9. حلقة التحريك الفيزيائية 120Hz (True Delta-Time + Dynamic Resolution)
-      // ==========================================
       let lastFrameTime = performance.now();
       let totalElapsedSec = 0;
 
-      function animate(nowMs) {
+      function animate(now) {
         requestAnimationFrame(animate);
 
-        const rawDeltaMs = Math.max(0.5, nowMs - lastFrameTime);
-        lastFrameTime = nowMs;
-
-        avgFrameMs = avgFrameMs * 0.92 + rawDeltaMs * 0.08;
-        if (drsCooldown > 0) {
-          drsCooldown -= rawDeltaMs * 0.001;
-        } else if (state === 'NUCLEAR_DETONATION' && avgFrameMs > 11.5 && currentDPR > MIN_DPR_FLOOR) {
-          currentDPR = Math.max(MIN_DPR_FLOOR, +(currentDPR - 0.15).toFixed(2));
-          renderer.setPixelRatio(currentDPR);
-          if (galaxyUniforms) galaxyUniforms.uPixelRatio.value = currentDPR;
-          drsCooldown = 0.6;
-        }
-
-        const dt = Math.min(rawDeltaMs * 0.001, 0.05);
+        const rawDt = (now - lastFrameTime) / 1000;
+        lastFrameTime = now;
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
         totalElapsedSec += dt;
 
-        if (state === 'EARTH') {
-          const posArr = terrainGeo.attributes.position.array;
-          for (let i = 0; i < posArr.length; i += 3) {
-            const idx = i / 3;
-            const x = posArr[i];
-            const z = posArr[i + 2];
-            posArr[i + 1] = baseTerrainY[idx] + Math.sin(totalElapsedSec * 0.55 + x * 0.04 + z * 0.04) * 0.7;
-          }
-          terrainGeo.attributes.position.needsUpdate = true;
-
-          skyStars.rotation.y = totalElapsedSec * 0.008;
-          distantGalaxy.rotation.z = totalElapsedSec * 0.15;
-          const pulse = 1 + Math.sin(totalElapsedSec * 2.2) * 0.14;
-          distCoreSprite.scale.set(15 * pulse, 15 * pulse, 1);
-
-          camera.position.x = Math.sin(totalElapsedSec * 0.22) * 1.2;
-          camera.position.y = 12 + Math.cos(totalElapsedSec * 0.18) * 0.45;
-          camera.lookAt(0, 6, -80);
+        // موازنة الدقة الديناميكية للحفاظ على 120fps
+        const frameMs = dt * 1000;
+        avgFrameMs = avgFrameMs * 0.92 + frameMs * 0.08;
+        if (avgFrameMs > 14.5 && currentDPR > 0.95 && state === 'NUCLEAR_DETONATION') {
+          currentDPR = Math.max(0.95, currentDPR - 0.05);
+          renderer.setPixelRatio(currentDPR);
+          galaxyUniforms.uPixelRatio.value = currentDPR;
         }
 
+        // 1) حالة الشاشة الأرضية الليلية
+        if (state === 'LANDING') {
+          const p = terrainGeo.attributes.position;
+          for (let i = 0; i < p.count; i++) {
+            const x = p.getX(i);
+            const z = p.getZ(i);
+            p.setY(i, baseTerrainY[i] + Math.sin(totalElapsedSec * 1.1 + x * 0.12 + z * 0.1) * 0.32);
+          }
+          p.needsUpdate = true;
+
+          camera.position.x = Math.sin(totalElapsedSec * 0.25) * 2.2;
+          camera.position.y = 14 + Math.cos(totalElapsedSec * 0.35) * 0.6;
+          camera.lookAt(0, 6, -30);
+        }
+
+        // 2) حالة السفر بسرعة الضوء (خطوط بيضاء نقية)
         else if (state === 'WARP') {
-          warpElapsedSec += dt;
-          const t = Math.min(warpElapsedSec / warpDuration, 1);
-          const easeIn = Math.pow(t, 2.5);
-          const convergence = Math.pow(t, 2.0);
+          warpElapsed += dt;
+          const t = Math.min(warpElapsed / WARP_DURATION, 1);
+          warpBarFill.style.width = (t * 100).toFixed(1) + '%';
 
-          warpBarFill.style.width = `${Math.round(t * 100)}%`;
-          if (t < 0.34) {
-            warpStatusText.textContent = 'المرحلة ١: الانطلاق الهادئ عبر الفضاء...';
-          } else if (t < 0.72) {
-            warpStatusText.textContent = 'المرحلة ٢: تقارب الخطوط البيضاء واختراق حاجز الضوء...';
-          } else {
-            warpStatusText.textContent = 'المرحلة ٣: الاقتراب من المجرّة الحلزونية البنفسجية...';
-          }
+          const speedBoost = 1 + Math.pow(t, 1.8) * 3.8;
+          const pos = warpGeo.attributes.position.array;
 
-          camera.fov = 60 + easeIn * 54;
-          camera.updateProjectionMatrix();
+          for (let i = 0; i < WARP_LINE_COUNT; i++) {
+            const idx = i * 6;
+            const moveZ = warpVelocities[i] * speedBoost * dt;
+            pos[idx + 2] += moveZ;
+            pos[idx + 5] = pos[idx + 2] - warpLengths[i] * (1 + t * 2.2);
 
-          const steerLerp = dampFactor(6.5, dt);
-          const shakeIntensity = Math.pow(t, 2.7) * 0.52;
-          camera.position.x += (warpSteerX - camera.position.x) * steerLerp + (Math.random() - 0.5) * shakeIntensity;
-          camera.position.y += (warpSteerY - camera.position.y) * steerLerp + (Math.random() - 0.5) * shakeIntensity;
-          camera.rotation.z = -camera.position.x * 0.045;
-          camera.lookAt(warpSteerX * 0.35, warpSteerY * 0.35, -120);
-
-          const sPos = streakGeo.attributes.position.array;
-          const speedMultiplier = 1.15 + easeIn * 13.5;
-          const streakLength = 1.8 + easeIn * 56;
-
-          for (let i = 0; i < streakCount; i++) {
-            const d = streakData[i];
-            d.z += d.speedPerSec * speedMultiplier * dt;
-            if (d.z > 20) {
-              d.z = -360 - Math.random() * 50;
+            if (pos[idx + 5] > 20) {
+              const angle = Math.random() * Math.PI * 2;
+              const radius = 3.2 + Math.random() * 68;
+              const nx = Math.cos(angle) * radius;
+              const ny = Math.sin(angle) * radius;
+              const nz = -280 - Math.random() * 80;
+              pos[idx] = nx;
+              pos[idx + 1] = ny;
+              pos[idx + 2] = nz;
+              pos[idx + 3] = nx;
+              pos[idx + 4] = ny;
+              pos[idx + 5] = nz - warpLengths[i];
             }
-
-            const currentR = d.initialRadius * (1 - convergence * 0.76) + d.convergedRadius * (convergence * 0.76);
-            const twist = convergence * 0.42;
-            const x = Math.cos(d.angle + twist) * currentR;
-            const y = Math.sin(d.angle + twist) * currentR;
-
-            sPos[i * 6] = x;
-            sPos[i * 6 + 1] = y;
-            sPos[i * 6 + 2] = d.z;
-
-            sPos[i * 6 + 3] = x;
-            sPos[i * 6 + 4] = y;
-            sPos[i * 6 + 5] = d.z - streakLength;
           }
-          streakGeo.attributes.position.needsUpdate = true;
-          streakMat.opacity = 0.5 + convergence * 0.5;
+          warpGeo.attributes.position.needsUpdate = true;
 
-          const beaconScale = 10 + Math.pow(t, 3.2) * 68;
-          destinationBeacon.scale.set(beaconScale, beaconScale, 1);
-          destinationBeacon.material.opacity = 0.08 + Math.pow(t, 2.6) * 0.88;
+          camera.fov = 58 + Math.sin(t * Math.PI) * 24;
+          camera.updateProjectionMatrix();
 
           if (t >= 1) {
             buildPurpleSpiralGalaxyLazy();
             state = 'GALAXY';
-            isCoreUnlocked = false;
             isDragging = false;
             isPinching = false;
             flashOverlay.style.opacity = '1';
@@ -2249,17 +1743,21 @@
               camera.lookAt(0, 0, 0);
               flashOverlay.style.opacity = '0';
 
-              galaxyHintBox.classList.remove('unlocked');
-              galaxyHintText.textContent = 'قرّب بإصبعيك نحو قلب المجرة لتتمكن من لمس النواة';
-              zoomProgressFill.style.width = '0%';
+              setCoreReadyState();
               galaxyHintBox.classList.add('visible');
             }, 220);
           }
         }
 
+        // 3) حالة استعراض المجرة أو الانفجار النووي المتدرج
         else if ((state === 'GALAXY' || state === 'NUCLEAR_DETONATION' || state === 'RADIANT_MESSAGE') && galaxyBuilt) {
           galaxyUniforms.uTime.value = totalElapsedSec;
           coreCorona.material.rotation = totalElapsedSec * 0.42;
+
+          if (touchRippleStrength > 0.001) {
+            touchRippleStrength *= Math.exp(-3.4 * dt);
+            galaxyUniforms.uTouchStrength.value = touchRippleStrength;
+          }
 
           if (state === 'GALAXY') {
             const rotDamp = dampFactor(16.0, dt);
@@ -2271,9 +1769,6 @@
             currentRotY += (targetRotY - currentRotY) * rotDamp;
             currentZoomDist += (targetZoomDist - currentZoomDist) * zoomDamp;
 
-            updateZoomUnlockState();
-
-            // دوران ذاتي لطيف جداً فقط عندما لا يلمس المستخدم الشاشة (لا تقريب ولا سحب)
             if (!isDragging && !isPinching) {
               targetRotY += 0.065 * dt;
             }
@@ -2286,189 +1781,135 @@
             camera.rotation.z = 0;
             camera.lookAt(0, 0, 0);
 
-            lockedTapPulse *= Math.exp(-8.0 * dt);
-            const unlockBoost = isCoreUnlocked ? 1.32 : 0.92;
-            const hoverBoost = (isCoreUnlocked && isHoveringCore) ? 1.18 : 1.0;
-            const pulseFreq = isCoreUnlocked ? 3.8 : 2.1;
+            const unlockBoost = 1.22;
+            const hoverBoost = isHoveringCore ? 1.18 : 1.0;
+            const pulseFreq = 4.6;
             const beat = Math.sin(totalElapsedSec * pulseFreq);
+            const fireFlicker = 1.0 + Math.sin(totalElapsedSec * 23.0) * 0.06 + Math.cos(totalElapsedSec * 37.0) * 0.04;
 
-            const innerScale = (6.4 + beat * 0.95 + lockedTapPulse * 2.2) * unlockBoost * hoverBoost;
-            coreGlow1.scale.set(innerScale, innerScale, 1);
-            coreCorona.scale.set(innerScale * 1.72, innerScale * 1.72, 1);
-            coreGlow2.scale.set(innerScale * 2.3, innerScale * 2.3, 1);
-
-            for (let i = 0; i < pulseRings.length; i++) {
-              const cycle = ((totalElapsedSec * (isCoreUnlocked ? 0.58 : 0.32)) + i / pulseRings.length) % 1;
-              const rScale = (2.6 + cycle * 10.5) * unlockBoost;
-              pulseRings[i].scale.set(rScale, rScale, 1);
-              pulseRings[i].material.opacity = Math.sin(cycle * Math.PI) * (isCoreUnlocked ? 0.92 : 0.55);
+            if (coreDiscMesh) {
+              const discScale = (1.0 + beat * 0.11) * hoverBoost * fireFlicker;
+              coreDiscMesh.scale.set(discScale, discScale, 1);
+              coreDiscMesh.material.color.setHex(0xfffbeb);
             }
+
+            const innerScale = (22.0 + beat * 2.2) * unlockBoost * hoverBoost * fireFlicker;
+            coreGlow1.scale.set(innerScale, innerScale, 1);
+            coreCorona.scale.set(innerScale * 1.65, innerScale * 1.65, 1);
+            coreGlow2.scale.set(innerScale * 2.2, innerScale * 2.2, 1);
           }
 
-          if (state === 'NUCLEAR_DETONATION') {
-            detElapsedSec += dt;
-            const detTime = detElapsedSec;
-            const totalT = Math.min(detTime / totalDetonationDuration, 1);
-            userBlastBoost *= Math.exp(-2.8 * dt);
+          // حالة الانفجار النووي المتدرج (19.5 ثانية)
+          else if (state === 'NUCLEAR_DETONATION') {
+            detonationElapsed += dt;
+            galaxyGroup.rotation.y += (0.04 + Math.min(detonationElapsed / 19.5, 1) * 0.35) * dt;
 
-            const pulseTriggerTimes = [0.4, 3.1, 6.0, 9.0, 11.4];
+            // المرحلة 1 (0 -> 4.5s): موجة نبضية بطيئة ومتدرجة تنثر النجوم مع استعار المنتصف بالتدريج أثناء تدرجها
+            if (detonationElapsed <= 4.5) {
+              const p1 = detonationElapsed / 4.5;
+              const slowGradualWave = Math.pow(p1, 1.85);
+              const waveEnvelope = Math.pow(Math.sin(p1 * Math.PI), 0.85);
+              const gradualIgnite = Math.pow(p1, 1.35);
+              const firePulse = 1.0 + Math.sin(detonationElapsed * 24.0) * 0.11 * gradualIgnite + Math.cos(detonationElapsed * 37.0) * 0.07 * gradualIgnite;
 
-            galaxyUniforms.uDetTime.value = detTime;
-            galaxyUniforms.uUserBlastBoost.value = userBlastBoost;
+              galaxyUniforms.uWave1Radius.value = slowGradualWave * 106.0;
+              galaxyUniforms.uWave1Strength.value = waveEnvelope * 2.45;
+              galaxyUniforms.uBurnIntensity.value = gradualIgnite * 1.15;
 
-            let stageBoost = 0;
-            pulseTriggerTimes.forEach((bt, idx) => {
-              if (detTime >= bt) {
-                const age = detTime - bt;
-                stageBoost += (idx + 1) * 13 * Math.exp(-age * 0.65) + (idx + 1) * 8;
-                if (!blastFlashTriggered[idx]) {
-                  blastFlashTriggered[idx] = true;
-                  flashOverlay.style.opacity = (0.24 + idx * 0.16).toString();
-                  setTimeout(() => {
-                    if (state === 'NUCLEAR_DETONATION') flashOverlay.style.opacity = '0';
-                  }, 180 + idx * 45);
-                }
+              if (coreDiscMesh) {
+                const dPulse = (1.0 + gradualIgnite * 2.8 + waveEnvelope * 0.55) * firePulse;
+                coreDiscMesh.scale.set(dPulse, dPulse, 1);
+                coreDiscMesh.material.color.setHex(p1 > 0.72 ? 0xfef08a : (p1 > 0.35 ? 0xfdba74 : 0xfffbeb));
               }
-            });
 
-            const lateExpansion = detTime > 11.0 ? Math.pow((detTime - 11.0) / 4.0, 2.3) * 260 : 0;
-            const innerCorePulseScale = 6.4 + stageBoost + lateExpansion;
+              const waveCoreScale = (22.0 + gradualIgnite * 26.0 + waveEnvelope * 11.0) * firePulse;
+              coreGlow1.scale.set(waveCoreScale, waveCoreScale, 1);
+              coreGlow1.material.color.setHex(p1 > 0.65 ? 0xfef9c3 : 0xffffff);
 
-            coreGlow1.scale.set(innerCorePulseScale, innerCorePulseScale, 1);
-            coreCorona.scale.set(innerCorePulseScale * 1.65, innerCorePulseScale * 1.65, 1);
-            coreGlow2.scale.set(innerCorePulseScale * 2.1, innerCorePulseScale * 2.1, 1);
+              coreCorona.scale.set(waveCoreScale * 1.8, waveCoreScale * 1.8, 1);
+              coreCorona.material.color.setHex(p1 > 0.3 ? 0xf97316 : 0xfb923c);
 
-            for (let b = 0; b < blastRings.length; b++) {
-              const stageIdx = Math.floor(b / 2);
-              const subOffset = (b % 2) * 0.45;
-              const bt = pulseTriggerTimes[stageIdx] + subOffset;
-              if (detTime >= bt) {
-                const age = detTime - bt;
-                const ringFront = age * (6.2 + stageIdx * 1.8);
-                if (ringFront < 140) {
-                  blastRings[b].scale.set(ringFront * 2.8, ringFront * 2.8, 1);
-                  blastRings[b].material.opacity = Math.max(0, (0.98 - stageIdx * 0.04) * (1 - ringFront / 140));
-                } else {
-                  blastRings[b].material.opacity = 0;
-                }
-              } else {
-                blastRings[b].material.opacity = 0;
-              }
+              coreGlow2.scale.set(waveCoreScale * 2.45, waveCoreScale * 2.45, 1);
+              coreGlow2.material.color.setHex(p1 > 0.45 ? 0xef4444 : 0xf97316);
+
+              camera.position.set(0, 0, detonationStartZoom);
+              camera.rotation.z = 0;
+              camera.lookAt(0, 0, 0);
             }
 
-            const sArr = sparkGeo.attributes.position.array;
-            for (let i = 0; i < sparkCount; i++) {
-              const sv = sparkVel[i];
-              const bt = pulseTriggerTimes[sv.batch];
-              if (detTime >= bt) {
-                const age = detTime - bt;
-                const drag = Math.exp(-age * 0.16);
-                sArr[i * 3] += sv.vx * dt * drag;
-                sArr[i * 3 + 1] += sv.vy * dt * drag;
-                sArr[i * 3 + 2] += sv.vz * dt * drag;
-              }
-            }
-            sparkGeo.attributes.position.needsUpdate = true;
-            sparkMat.opacity = detTime >= pulseTriggerTimes[0] ? Math.max(0, 1 - (detTime - 0.4) / 14.2) : 0;
+            // المرحلة 2 (4.5s -> 9.5s): استعار وتوهج ناري تفاعلي أعظم بالمنتصف بدون اهتزاز
+            else if (detonationElapsed <= 9.5) {
+              const p2 = (detonationElapsed - 4.5) / 5.0;
+              const flareFlicker = 1.0 + Math.sin(detonationElapsed * 36.0) * 0.16 * p2 + Math.cos(detonationElapsed * 55.0) * 0.11 * p2;
+              galaxyUniforms.uWave1Strength.value = Math.max(0.0, (1.0 - p2 * 2.2) * 0.5);
+              galaxyUniforms.uBurnIntensity.value = 1.15 + Math.pow(p2, 1.1) * 1.45;
 
-            const diveProgress = detTime > 7.5 ? Math.min((detTime - 7.5) / (totalDetonationDuration - 7.5), 1) : 0;
-            const easeDive = Math.pow(diveProgress, 2.0);
+              coreCorona.scale.set(burnScale * 1.95, burnScale * 1.95, 1);
+              coreCorona.material.color.setHex(p2 > 0.35 ? 0xf97316 : 0xfacc15);
 
-            currentZoomDist = diveStartZoom * (1 - easeDive) + 0.5 * easeDive;
-            currentRotX = Math.max(MIN_ROT_X, diveStartRotX * (1 - easeDive * 0.55));
-            currentRotY = diveStartRotY + detTime * 0.16;
+              coreGlow2.scale.set(burnScale * 2.75, burnScale * 2.75, 1);
+              coreGlow2.material.color.setHex(p2 > 0.45 ? 0xef4444 : 0xe879f9);
 
-            galaxyGroup.rotation.x = currentRotX;
-            galaxyGroup.rotation.y = currentRotY;
-            camera.position.z = currentZoomDist;
-            camera.fov = 58 + easeDive * 56;
-            camera.updateProjectionMatrix();
-
-            const dPos = diveStreakGeo.attributes.position.array;
-            const diveSpeed = 1.0 + easeDive * 13.5;
-            const diveLen = 2.0 + easeDive * 48;
-            const diveConv = Math.pow(diveProgress, 1.6);
-
-            for (let i = 0; i < diveStreakCount; i++) {
-              const d = diveStreakData[i];
-              d.z += d.speedPerSec * diveSpeed * dt;
-              if (d.z > 8) {
-                d.z = -130 - Math.random() * 20;
-              }
-              const r = d.r * (1 - diveConv * 0.65);
-              const x = Math.cos(d.angle + diveConv * 0.4) * r;
-              const y = Math.sin(d.angle + diveConv * 0.4) * r;
-              dPos[i * 6] = x;
-              dPos[i * 6 + 1] = y;
-              dPos[i * 6 + 2] = d.z;
-              dPos[i * 6 + 3] = x;
-              dPos[i * 6 + 4] = y;
-              dPos[i * 6 + 5] = d.z - diveLen;
-            }
-            diveStreakGeo.attributes.position.needsUpdate = true;
-            diveStreakMat.opacity = Math.min(1, diveProgress * 1.4);
-
-            // اهتزازات زلزالية عظيمة ومستمرة طوال الـ 15 ثانية وتتفاقم تدريجياً
-            const continuousSeismic = 0.55 + Math.pow(totalT, 1.45) * 3.1;
-            let pulseSpike = 0;
-            pulseTriggerTimes.forEach((bt, idx) => {
-              if (detTime >= bt) {
-                const age = detTime - bt;
-                const stagePower = [0.65, 1.15, 1.75, 2.45, 3.30][idx];
-                pulseSpike += stagePower * Math.exp(-age * 0.75);
-              }
-            });
-            const nukeIntensity = continuousSeismic + pulseSpike;
-
-            const shakeX = ((Math.random() - 0.5) * 34 + Math.sin(detTime * 68) * 16) * nukeIntensity;
-            const shakeY = ((Math.random() - 0.5) * 34 + Math.cos(detTime * 74) * 16) * nukeIntensity;
-            const lensScale = 1.03 + Math.sin(detTime * 36) * 0.055 * nukeIntensity;
-
-            viewportWrapper.style.transform = `translate3d(${shakeX}px, ${shakeY}px, 0) scale(${lensScale})`;
-
-            const uiShakeX = ((Math.random() - 0.5) * 28) * nukeIntensity;
-            const uiShakeY = ((Math.random() - 0.5) * 22) * nukeIntensity;
-            uiLayer.style.transform = `translate3d(${uiShakeX}px, ${uiShakeY}px, 0)`;
-
-            const rgbShift = Math.min(34, nukeIntensity * 11.5);
-            const dispScale = Math.min(78, nukeIntensity * 26);
-            nukeTurb.setAttribute('seed', Math.floor(detTime * 48).toString());
-            nukeDisp.setAttribute('scale', dispScale.toFixed(1));
-            nukeRedOff.setAttribute('dx', rgbShift.toFixed(1));
-            nukeRedOff.setAttribute('dy', (-rgbShift * 0.42).toFixed(1));
-            nukeBlueOff.setAttribute('dx', (-rgbShift).toFixed(1));
-            nukeBlueOff.setAttribute('dy', (rgbShift * 0.42).toFixed(1));
-
-            viewportWrapper.style.filter = `url(#nuke-rgb-warp) contrast(${1 + nukeIntensity * 0.25}) brightness(${1 + nukeIntensity * 0.22})`;
-            uiLayer.style.filter = nukeIntensity > 1.1 ? `url(#nuke-rgb-warp)` : 'none';
-            nukeGlitchOverlay.style.opacity = Math.min(0.92, nukeIntensity * 0.34).toFixed(2);
-
-            camera.position.x = (Math.random() - 0.5) * 2.6 * nukeIntensity;
-            camera.position.y = (Math.random() - 0.5) * 2.6 * nukeIntensity;
-            camera.rotation.z = 0;
-            camera.lookAt(0, 0, 0);
-
-            // الفتح البطيء للنور في الثواني الثلاث الأخيرة (من الثانية 12.0 إلى 15.0)
-            if (detTime >= 12.0) {
-              const lightProgress = Math.min((detTime - 12.0) / 3.0, 1);
-              const smoothVeil = Math.pow(lightProgress, 1.5);
-              slowLightVeil.style.opacity = smoothVeil.toFixed(3);
-
-              if (smoothVeil > 0.85 && galaxyPoints && galaxyPoints.visible) {
-                galaxyPoints.visible = false;
-                sparkPoints.visible = false;
-              }
+              const smoothApproach = detonationStartZoom - Math.min(detonationStartZoom * 0.14, 22) * p2;
+              camera.position.set(0, 0, smoothApproach);
+              camera.rotation.z = 0;
+              camera.lookAt(0, 0, 0);
             }
 
-            if (totalT >= 1.0 && !lightFloodTriggered) {
-              lightFloodTriggered = true;
-              state = 'RADIANT_MESSAGE';
-              resetAllScreenDistortions();
-              diveStreaks.visible = false;
-              triggerSereneWhiteLightAudio();
-              radiantScreen.classList.add('active');
-              topBadge.classList.add('light-mode');
-              revealMessageLinesSequentially();
+            // المرحلة 3 (9.5s -> 19.5s): الانفجار النووي الأعظم وبداية الاهتزاز الزلزالي العنيف
+            else {
+              const p3 = Math.min((detonationElapsed - 9.5) / 10.0, 1.0);
+              const blastFlare = 1.0 + Math.sin(detonationElapsed * 44.0) * 0.14;
+              galaxyUniforms.uBurnIntensity.value = 2.1;
+              galaxyUniforms.uBlastProgress.value = p3;
+              galaxyUniforms.uShockRadius.value = p3 * 155.0;
+
+              const fireballScale = (85 + Math.pow(p3, 1.42) * 235) * blastFlare;
+              if (coreDiscMesh) {
+                const discBlast = 11.0 + Math.pow(p3, 1.32) * 34.0;
+                coreDiscMesh.scale.set(discBlast, discBlast, 1);
+                coreDiscMesh.material.color.setHex(0xffffff);
+              }
+              coreGlow1.scale.set(fireballScale, fireballScale, 1);
+              coreGlow1.material.color.setHex(0xffffff);
+              coreCorona.scale.set(fireballScale * 1.65, fireballScale * 1.65, 1);
+              coreCorona.material.color.setHex(0xfb923c);
+              coreGlow2.scale.set(fireballScale * 2.25, fireballScale * 2.25, 1);
+
+              const quakeEnv = Math.sin(Math.min(p3 * 1.15, 1) * Math.PI * 0.85);
+              const shakeAmp = (4.2 + p3 * 7.2) * quakeEnv;
+              const sx = (Math.random() - 0.5) * 2 * shakeAmp;
+              const sy = (Math.random() - 0.5) * 2 * shakeAmp;
+              const sz = (Math.random() - 0.5) * shakeAmp;
+
+              const baseZ = detonationStartZoom - Math.min(detonationStartZoom * 0.14, 22);
+              camera.position.set(sx, sy, baseZ + sz);
+              camera.rotation.z = (Math.random() - 0.5) * 0.15 * quakeEnv;
+              camera.lookAt(sx * 0.4, sy * 0.4, 0);
+
+              const cssShakeX = (Math.random() - 0.5) * 28 * quakeEnv;
+              const cssShakeY = (Math.random() - 0.5) * 28 * quakeEnv;
+              const cssRot = (Math.random() - 0.5) * 2.5 * quakeEnv;
+              container.style.transform = `translate3d(${cssShakeX}px, ${cssShakeY}px, 0) scale(${1 + quakeEnv * 0.048}) rotate(${cssRot}deg)`;
+              container.style.filter = `contrast(${1 + quakeEnv * 0.6}) brightness(${1 + p3 * 1.75})`;
+
+              glitchLayer.style.opacity = (quakeEnv * 0.82).toFixed(2);
+              glitchLayer.style.transform = `translate3d(${-cssShakeX * 1.4}px, ${-cssShakeY * 1.4}px, 0) scale(${1.05 + p3 * 0.14})`;
+
+              if (p3 > 0.72) {
+                const whiteout = (p3 - 0.72) / 0.28;
+                flashOverlay.style.opacity = Math.min(whiteout * 1.15, 1).toFixed(3);
+              }
+
+              if (p3 >= 0.97 && !lightFloodTriggered) {
+                lightFloodTriggered = true;
+                state = 'RADIANT_MESSAGE';
+                topGiftBadge.style.opacity = '0';
+                container.style.transform = 'none';
+                container.style.filter = 'none';
+                glitchLayer.style.opacity = '0';
+                finalMessageScreen.classList.add('visible');
+              }
             }
           }
         }
@@ -2476,8 +1917,15 @@
         renderer.render(scene, camera);
       }
 
-      handleResize();
-      requestAnimationFrame(animate);
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      window.onload = function () {
+        requestAnimationFrame(animate);
+      };
     })();
   </script>
 </body>
