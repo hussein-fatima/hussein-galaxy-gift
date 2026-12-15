@@ -2597,8 +2597,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           a.og.gain.setTargetAtTime(0.0001, T, 0.6);
           return;
         }
-        const airGain = 0.015 + 0.14 * airDensity * (0.2 + 0.8 * speedNorm);
-        const airFreq = 160 + 2400 * airDensity * speedNorm;
+        const airGain = 0.022 + 0.19 * airDensity * (0.2 + 0.8 * speedNorm);
+        const airFreq = 180 + 2850 * airDensity * speedNorm;
         a.ng.gain.setTargetAtTime(airGain, T, 0.18);
         a.lp.frequency.setTargetAtTime(airFreq, T, 0.18);
         a.og.gain.setTargetAtTime(0.015 + 0.055 * speedNorm * (0.3 + 0.7 * airDensity), T, 0.22);
@@ -3254,20 +3254,20 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const now = AU.ctx.currentTime, L = AU.L, tc = 0.09, p = S.pressure, st = S.storm, ht = S.heat, ig = bell(S.u, 0.06, 0.05);
           const thin = 1 - sm(0.66, 0.95, S.u);
           const sd = Math.pow(spd, 0.9);
-          L.wind.g.gain.setTargetAtTime((0.01 + 0.30 * Math.pow(spd, 1.1) * (0.35 + 0.65 * p)) * thin * (1 + 0.6 * S.shear + 0.4 * S.dust), now, tc);
+          L.wind.g.gain.setTargetAtTime((0.016 + 0.38 * Math.pow(spd, 1.1) * (0.30 + 0.70 * p)) * thin * (1 + 0.85 * S.shear + 0.65 * S.dust), now, tc);
           L.wind.f.frequency.setTargetAtTime(260 + 1500 * Math.pow(spd, 0.8) * (0.5 + 0.5 * p), now, tc);
           if (L.wind.p) L.wind.p.pan.setTargetAtTime(clamp(spX.x / 1.6 + 0.4 * n1(S.u * 40), -0.8, 0.8), now, 0.2);
-          L.rum.g.gain.setTargetAtTime((0.04 + 0.36 * p * sd + 0.30 * ig) * thin, now, 0.2);
+          L.rum.g.gain.setTargetAtTime((0.055 + 0.44 * p * sd + 0.38 * ig) * thin, now, 0.2);
           AU.subG.gain.setTargetAtTime((0.03 + 0.17 * (p + ig * 1.2)) * thin, now, 0.25);
           AU.sub.frequency.setTargetAtTime(28 + 38 * sd + 4 * n1(S.u * 90), now, 0.25);
           L.buf.g.gain.setTargetAtTime((0.04 * ig + (0.26 * S.shakeMag + 0.12 * st + 0.14 * S.vortex) * (0.4 + 0.6 * CF[comfort].cam + 0.0)) * thin, now, 0.1);
           L.buf.f.frequency.setTargetAtTime(120 + 220 * (0.5 + 0.5 * n1(S.u * 140)), now, 0.1);
           if (L.buf.p) L.buf.p.pan.setTargetAtTime(clamp(-spR.x * 8, -0.7, 0.7), now, 0.12);
-          L.hiss.g.gain.setTargetAtTime(0.045 * spd * p * thin, now, tc);
+          L.hiss.g.gain.setTargetAtTime(0.065 * spd * p * thin, now, tc);
           L.fire.g.gain.setTargetAtTime(0.20 * ht * thin, now, 0.15);
           L.fire.f.frequency.setTargetAtTime(700 + 700 * ht, now, 0.2);
           if (ht > 0.06 && Math.random() < dt * 3 * (8 + 55 * ht)) {
-            const g = 0.04 + 0.13 * ht * Math.random();
+            const g = 0.05 + 0.17 * ht * Math.random();
             L.crk.g.gain.setTargetAtTime(g, now, 0.002); L.crk.g.gain.setTargetAtTime(0.0001, now + 0.014, 0.02);
           }
         }
@@ -3356,7 +3356,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
 /*V4-BEGIN*/
 /* =====================  v4: نظام الارتطام الاتجاهي + شخصيات العواصف  ===================== */
-const HZ = 4.2, PJ_N = 64, TRAIL = 5, SP_N = 300;
+const HZ = 4.2, PJ_N = 88, TRAIL = 6, SP_N = 420;
 const PJ = [];
 for (let i = 0; i < PJ_N; i++) PJ.push({ on: false, tx: 0, ty: 0, x0: 0, y0: 0, d: 0, d0: 1, vc: 0, cls: 0, mag: 0, miss: false, sz: 1, cr: 1, cg: 1, cb: 1 });
 const SPK = {
@@ -3386,17 +3386,17 @@ function mkPts(n) {
 /* ---------- حارس الأصوات: يمنع التراكم والتشبع ---------- */
 const VOX = { t: [], last: [-1e9, -1e9, -1e9] };
 function allowVoice(cls, now) {
-  const gap = [32, 70, 300][cls];
+  const gap = [24, 48, 220][cls];
   if (now - VOX.last[cls] < gap) return false;
   while (VOX.t.length && now - VOX.t[0] > 700) VOX.t.shift();
-  if (cls < 2 && VOX.t.length >= 12) return false;
+  if (cls < 2 && VOX.t.length >= 18) return false;
   VOX.t.push(now); VOX.last[cls] = now; return true;
 }
 function audioImpact(hx, hy, mag, cls) {
   if (!AU || muted) return;
   if (!allowVoice(cls, performance.now())) return;
   try {
-    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = clamp(0.26 + 0.55 * mag, 0, 0.9);
+    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = clamp(0.34 + 0.62 * mag, 0, 0.98);
     const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null, out = ctx.createGain(); out.gain.value = 1;
     if (pn) { pn.pan.value = clamp(hx * 0.85, -0.9, 0.9); out.connect(pn); pn.connect(AU.bus); } else out.connect(AU.bus);
     const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine';
@@ -3405,7 +3405,7 @@ function audioImpact(hx, hy, mag, cls) {
     o.connect(og); og.connect(out); o.start(t); o.stop(t + 0.3 + 0.6 * mag);
     const s = ctx.createBufferSource(); s.buffer = AU.noise;
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = cls === 0 ? 2.0 : 0.9; f.frequency.value = 700 + 2200 * (1 - mag) + hy * 350;
-    const sg = ctx.createGain(); sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(g * 0.9, t + 0.004); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07 + 0.20 * mag);
+    const sg = ctx.createGain(); sg.gain.setValueAtTime(0.0001, t); sg.gain.linearRampToValueAtTime(g * 1.08, t + 0.004); sg.gain.exponentialRampToValueAtTime(0.0001, t + 0.07 + 0.20 * mag);
     s.connect(f); f.connect(sg); sg.connect(out); s.start(t, Math.random() * 3); s.stop(t + 0.3);
     if (cls >= 1) {
       const r = ctx.createOscillator(), rg = ctx.createGain(); r.type = 'triangle'; r.frequency.value = 52 + 16 * cls + hx * 4;
@@ -3485,10 +3485,10 @@ function emitSparks(n, m, hx, hy, cls) {
 
 /* ---------- الارتطام: يحسب الاتجاه والقوة والموضع النسبي ثم يحوّلها إلى إزاحة ودوران واهتزاز وصوت وضوء ---------- */
 function doHit(s) {
-  const cf = CF[comfort], m = s.mag, hx = clamp(s.tx / HZ, -1, 1), hy = clamp(s.ty / HZ, -1, 1), k = cf.cam * (0.35 + 0.9 * m);   /* حتى أصغر جسيم يزيح الكاميرا بوضوح */
-  spX.v += -hx * k * 13 - (hx === 0 ? 0 : 0); spY.v += -hy * k * 8.5; spR.v += hx * k * 0.80; spW.v += -hx * k * 0.26; spP.v += hy * k * 0.24; spF.v += m * 30 * cf.fov;
-  if (Math.abs(hx) < 0.15 && Math.abs(hy) < 0.15) spY.v += -k * 5;   /* اصطدام أمامي مباشر: دفعة عمودية */
-  S.hitShake = Math.max(S.hitShake, m * cf.cam);
+  const cf = CF[comfort], m = s.mag, hx = clamp(s.tx / HZ, -1, 1), hy = clamp(s.ty / HZ, -1, 1), k = cf.cam * (0.55 + 1.2 * m);   /* حتى أصغر جسيم يزيح الكاميرا بوضوح */
+  spX.v += -hx * k * 20; spY.v += -hy * k * 12.5; spR.v += hx * k * 1.18; spW.v += -hx * k * 0.40; spP.v += hy * k * 0.36; spF.v += m * 38 * cf.fov;
+  if (Math.abs(hx) < 0.15 && Math.abs(hy) < 0.15) spY.v += -k * 7.5;   /* اصطدام أمامي مباشر: دفعة عمودية */
+  S.hitShake = Math.max(S.hitShake, m * 1.45 * cf.cam);
   S.burst = Math.max(S.burst, m * 0.9);
   if (m > 0.4 && (S.fCool || 0) <= 0 && cf.flash > 0.2) { S.flash = Math.max(S.flash, (0.18 + 0.4 * m) * cf.flash); S.fCool = 0.45; }
   const sx = 0.5 + hx * 0.38, sy = 0.5 + hy * 0.30;
@@ -3614,8 +3614,8 @@ function v4Reset() {
             gustNow = strength * (0.35 + 0.65 * Math.max(S.storm, S.pressure * 0.5));
             S.nextGust = lerp(2.0, 0.40, S.storm) * (0.65 + 0.7 * Math.random());
             const side = S.gustSide, c1 = cf.cam, g = gustNow;
-            spX.v += side * g * 9.5 * c1; spR.v += -side * g * 0.70 * c1; spW.v += side * g * 0.22 * c1;
-            spP.v += (Math.random() < 0.5 ? -1 : 1) * g * 0.10 * c1; spF.v += g * 14 * cf.fov; spY.v += (Math.random() - 0.5) * g * 3.0 * c1;
+            spX.v += side * g * 16.0 * c1; spR.v += -side * g * 1.15 * c1; spW.v += side * g * 0.38 * c1;
+            spP.v += (Math.random() < 0.5 ? -1 : 1) * g * 0.18 * c1; spF.v += g * 20 * cf.fov; spY.v += (Math.random() - 0.5) * g * 5.0 * c1;
             S.burst = Math.max(S.burst, Math.min(1, g * 1.2));
             burstLens(side, g); audioGust(side, g);
             if (S.storm > 0.3 && S.fCool <= 0 && Math.random() < 0.6 * cf.flash) { S.flash = Math.max(S.flash, 0.55 * g); S.fCool = 0.45; }
@@ -3629,28 +3629,28 @@ function v4Reset() {
           S.flash *= Math.exp(-dt * 7.5); S.burst *= Math.exp(-dt * 2.6);
 
           /* ---- قوى مستمرة (تموّج + اضطراب) ---- */
-          const S1 = 1.9 * cf.cam * fade * Math.max(S.I * (0.30 + 0.70 * S.storm), 0.22 * ig2);
+          const S1 = 2.45 * cf.cam * fade * Math.max(S.I * (0.24 + 0.92 * S.storm), 0.30 * ig2);
           const tt = t * 1.0;
           const windSlow = n1(tt * 0.11 + 5.3);
           const shK = Math.tanh(n1(tt * 0.13 + 11.7) * 3);
-          const fxExtra = cf.cam * fade * (62 * S.shear * shK + 26 * S.vortex * Math.cos(tt * 1.7) + 20 * S.dust * shK);
-          const frExtra = cf.cam * fade * 2.0 * S.vortex * Math.sin(tt * 1.7 + 0.6);
+          const fxExtra = cf.cam * fade * (94 * S.shear * shK + 44 * S.vortex * Math.cos(tt * 1.7) + 32 * S.dust * shK);
+          const frExtra = cf.cam * fade * 3.1 * S.vortex * Math.sin(tt * 1.7 + 0.6);
           const sub = dt > 0.018 ? 2 : 1, h = dt / sub;
           for (let k = 0; k < sub; k++) {
-            spX.step(h, fbm1(tt * 0.62 + 1.3) * 22 * S1 + fxExtra);
-            spY.step(h, fbm1(tt * 0.9 + 8.1) * 14 * S1);
-            spR.step(h, (fbm1(tt * 0.46 + 9.2) * 0.50 - windSlow * 0.30 * S.storm) * S1 + frExtra);
-            spW.step(h, fbm1(tt * 0.50 + 3.3) * 0.27 * S1);
-            spP.step(h, fbm1(tt * 0.58 + 6.6) * 0.41 * S1);
+            spX.step(h, fbm1(tt * 0.62 + 1.3) * 30 * S1 + fxExtra);
+            spY.step(h, fbm1(tt * 0.9 + 8.1) * 19 * S1);
+            spR.step(h, (fbm1(tt * 0.46 + 9.2) * 0.68 - windSlow * 0.42 * S.storm) * S1 + frExtra);
+            spW.step(h, fbm1(tt * 0.50 + 3.3) * 0.40 * S1);
+            spP.step(h, fbm1(tt * 0.58 + 6.6) * 0.56 * S1);
             spF.step(h, 0);
           }
           const hf = S1 * (0.5 + S.storm);
-          const trX = (n1(tt * 19.0) + 0.6 * n1(tt * 27.3 + 4.0)) * 0.045 * hf + n1(tt * 43.0) * 0.50 * S.hitShake;
-          const trY = (n1(tt * 23.0 + 9.0) + 0.6 * n1(tt * 31.7 + 2.0)) * 0.040 * hf + n1(tt * 47.0 + 3.0) * 0.38 * S.hitShake;
-          const trR = n1(tt * 17.0 + 1.3) * 0.0035 * hf + n1(tt * 39.0 + 7.0) * 0.034 * S.hitShake;
+          const trX = (n1(tt * 19.0) + 0.6 * n1(tt * 27.3 + 4.0)) * 0.062 * hf + n1(tt * 43.0) * 0.78 * S.hitShake;
+          const trY = (n1(tt * 23.0 + 9.0) + 0.6 * n1(tt * 31.7 + 2.0)) * 0.056 * hf + n1(tt * 47.0 + 3.0) * 0.62 * S.hitShake;
+          const trR = n1(tt * 17.0 + 1.3) * 0.0050 * hf + n1(tt * 39.0 + 7.0) * 0.055 * S.hitShake;
           const lim = function (v, L) { return L * Math.tanh(v / L); };
-          const ox = lim(spX.x + trX, 4.6), oy = lim(spY.x + trY, 2.8);
-          const roll = lim(spR.x + trR, 0.24), yaw = lim(spW.x, 0.10), pit = lim(spP.x, 0.08);
+          const ox = lim(spX.x + trX, 8.4), oy = lim(spY.x + trY, 4.8);
+          const roll = lim(spR.x + trR, 0.44), yaw = lim(spW.x, 0.17), pit = lim(spP.x, 0.13);
           S.shakeMag = clamp(S.hitShake * 0.8 + (Math.abs(roll) / 0.06 + Math.abs(ox) / 1.4 + Math.abs(spR.v) * 2.0) * 0.5 * (cf.cam > 0 ? 1 : 0.2), 0, 1);
 
           /* ---- لقطات سينمائية: اندفاع الإقلاع، انجراف بطيء، ميلان مع الرياح ---- */
@@ -3670,7 +3670,7 @@ function v4Reset() {
           updateFlowBasis(dt, basePos);
           const su = sharedU;
           su.uCam.value.copy(basePos); su.uDir.value.copy(flowDir); su.uTime.value = t;
-          su.uSpeed.value = Math.min(1, spd); su.uTurb.value = 0.35 + 1.2 * S.storm + 0.6 * S.vortex;
+          su.uSpeed.value = Math.min(1, spd); su.uTurb.value = 0.52 + 1.75 * S.storm + 0.92 * S.vortex;
           S.windX = (spX.x * 0.55 + windSlow * 0.9 * (0.3 + S.storm) + 0.9 * S.shear * shK) * (0.5 + 0.5 * cf.cam);
           S.windZ = n1(tt * 0.17 + 2.2) * 0.4 * S.storm;
           su.uWind.value.set(S.windX, S.windZ); su.uBurst.value = S.burst;
