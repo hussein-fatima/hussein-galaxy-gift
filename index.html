@@ -3872,8 +3872,8 @@ function cruiseFrame(dt) {
         const s = wx * DUNE_N.x + wz * DUNE_N.z;   // عبر الكثبان
         // مقدّمة هادئة قرب الكاميرا، وكثبان أكبر وأطول كلما ابتعدنا نحو الأفق
         const dCam = Math.sqrt(x * x + (z - 169) * (z - 169));
-        const nearMul = 0.72 + 0.28 * duneSmooth(25, 190, dCam);
-        const farMul = 1 + 0.72 * duneSmooth(160, 950, 169 - z);
+        const nearMul = 0.88 + 0.12 * duneSmooth(25, 190, dCam);
+        const farMul = 1 + 0.38 * duneSmooth(160, 950, 169 - z);
 
         // 1) تموجات الأرض الواسعة (أرضية شبه مسطحة لكنها غير مستوية)
         let h = duneNoise(x * 0.0046 + 1.3, z * 0.0046 - 2.1) * 2.4 + duneNoise(x * 0.011 - 6.0, z * 0.011 + 4.0) * 1.05
@@ -3885,12 +3885,28 @@ function cruiseFrame(dt) {
         const basin = duneSmooth(0.30, 0.62, duneNoise(x * 0.0029 + 12.0, z * 0.0029 - 9.0));
         h += mesa * (0.35 + 0.65 * nearMul) - basin * 1.6;
 
-        // 3) كثبان طولية غير متماثلة (منحدر هابّ لطيف وجبهة انزلاق أشد)، كل كثيب بارتفاع وانقطاع مختلف
+        // 3) الحقول الماكروية للكثبان العملاقة: حواف عريضة متداخلة وأحواض عميقة،
+        // مستوحاة من تضاريس الصورة المرجعية؛ إحداثيات عالمية كي تبقى الحواف متصلة بين Tiles.
+        const macroS = s
+          + duneNoise(u * 0.0021 + 15.0, s * 0.0021 - 4.0) * 92
+          + duneNoise(u * 0.0065 - 8.0, s * 0.0065 + 19.0) * 26;
+        const macroPhase = macroS / 226
+          + duneNoise(u * 0.0028 + 31.0, s * 0.0019 - 12.0) * 0.16;
+        const macroT = macroPhase - Math.floor(macroPhase);
+        const macroWindward = duneSmooth(0.035, 0.59, macroT);
+        const macroSlipFace = 1.0 - duneSmooth(0.59, 0.79, macroT);
+        const macroCrest = Math.pow(macroWindward, 1.12) * macroSlipFace;
+        const macroAmp = 18.0 + 13.0 * duneNoise(u * 0.0037 + 7.0, s * 0.0037 + 22.0);
+        h += macroCrest * macroAmp * (0.92 + 0.08 * nearMul) * farMul;
+        // أكتاف رملية ثانوية تكسر انتظام القمم وتكوّن ممرات وأحواضاً بين الكثبان.
+        h += (duneNoise(wx * 0.009 + 43.0, wz * 0.009 - 17.0) - 0.5) * 5.2;
+
+        // 4) كثبان طولية غير متماثلة (منحدر هابّ لطيف وجبهة انزلاق أشد)، كل كثيب بارتفاع وانقطاع مختلف
         const lin = duneSmooth(-0.30, 0.22, duneNoise(wx * 0.0050 + 2.0, wz * 0.0050 - 6.0));
         const ph = s / 118 + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 1.5 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.22;
         const k = Math.floor(ph), tt = ph - k;
         const prof = Math.pow(duneSmooth(0, 0.70, tt), 1.25) * (1 - duneSmooth(0.70, 1.0, tt));
-        const ampK = 8.6 + 5.4 * duneHash(k, 7);
+        const ampK = 13.0 + 8.0 * duneHash(k, 7);
         const brk = 0.45 + 0.55 * (0.5 + 0.5 * duneNoise(u * 0.0075 + k * 3.7, 11.0));
         h += lin * prof * ampK * brk * farMul * nearMul;
 
@@ -3904,7 +3920,7 @@ function cruiseFrame(dt) {
               const r1 = duneHash(i + 31, j - 17);
               if (r1 < 0) continue;
               const r2 = duneHash(i - 43, j + 29), r3 = duneHash(i + 7, j + 91);
-              const L = 46 + 26 * r3, Wd = 32 + 20 * duneHash(i + 3, j - 5), Hh = 4.0 + 3.2 * (0.5 + 0.5 * r2);
+              const L = 78 + 54 * r3, Wd = 48 + 38 * duneHash(i + 3, j - 5), Hh = 9.0 + 8.0 * (0.5 + 0.5 * r2);
               const a = u - (i + 0.5 + 0.3 * r2) * 230, bb = (s - (j + 0.5 + 0.3 * r1) * 190) / Wd;
               if (bb > 1.7 || bb < -1.7) continue;
               const ae = a - bb * bb * L * 0.95;           // القرون تمتد مع اتجاه الرياح
@@ -3922,9 +3938,9 @@ function cruiseFrame(dt) {
       }
 
       // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
-      const cSandShadow = new THREE.Color(0x111a2a);
-      const cSandMid = new THREE.Color(0x34445c);
-      const cSandCrest = new THREE.Color(0x8998b2);
+      const cSandShadow = new THREE.Color(0x0a101a);
+      const cSandMid = new THREE.Color(0x303a49);
+      const cSandCrest = new THREE.Color(0x8490a0);
       const tmpSandCol = new THREE.Color();
 
       // بناء Tile مستقل بإحداثيات عالمية ثابتة؛ هذا يحافظ على تطابق الارتفاعات
@@ -4023,8 +4039,8 @@ function cruiseFrame(dt) {
         uSandWaveAge: { value: 10.0 }
       };
       const desertAtmo = {
-        near: { value: new THREE.Color(0.62, 0.52, 0.41) },
-        far: { value: new THREE.Color(0.48, 0.40, 0.32) },
+        near: { value: new THREE.Color(0.34, 0.39, 0.50) },
+        far: { value: new THREE.Color(0.19, 0.24, 0.34) },
         k: { value: 0.00215 }
       };
       const desertMat = new THREE.MeshStandardMaterial({
@@ -4178,7 +4194,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-midnight-blue-moonlit-dunes-v15'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-reference-sculpted-megadunes-v16'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4456,11 +4472,11 @@ function cruiseFrame(dt) {
       };
 
       // إضاءة القمر الساطعة والمتوازنة لإبراز قمم الكثبان الرملية وتموجاتها في القرب والبعد دون تبييض
-      const moonLight = new THREE.DirectionalLight(0xc5d7ff, 1.65);
+      const moonLight = new THREE.DirectionalLight(0xcbd6e8, 1.72);
       moonLight.position.set(-70, 24, -25);
       landingGroup.add(moonLight);
 
-      const skyFillLight = new THREE.HemisphereLight(0x829bd0, 0x18243a, 0.72);
+      const skyFillLight = new THREE.HemisphereLight(0x8396b5, 0x121a29, 0.62);
       landingGroup.add(skyFillLight);
 
       const horizonWarmLight = new THREE.PointLight(0x7189bd, 0.16, 520);
