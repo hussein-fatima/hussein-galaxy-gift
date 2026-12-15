@@ -3887,7 +3887,8 @@ function cruiseFrame(dt) {
 
         // 3) كثبان طولية غير متماثلة (منحدر هابّ لطيف وجبهة انزلاق أشد)، كل كثيب بارتفاع وانقطاع مختلف
         const lin = duneSmooth(-0.30, 0.22, duneNoise(wx * 0.0050 + 2.0, wz * 0.0050 - 6.0));
-        const ph = s / 118 + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 1.5 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.22;
+        const duneSpacing = 136 + 22 * duneNoise(u * 0.0038 + 6.2, s * 0.0017 - 4.1);
+        const ph = s / duneSpacing + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 2.9 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.46 + duneNoise(wx * 0.009, wz * 0.009 + 13.0) * 0.32;
         const k = Math.floor(ph), tt = ph - k;
         const prof = Math.pow(duneSmooth(0, 0.70, tt), 1.25) * (1 - duneSmooth(0.70, 1.0, tt));
         const ampK = 6.2 + 4.0 * duneHash(k, 7);
@@ -3917,7 +3918,7 @@ function cruiseFrame(dt) {
         }
 
         // 5) أمواج رملية متوسطة على المسطحات (أطول من فراغ الشبكة كي لا تتشوه)
-        h += Math.sin(s * 0.075 + duneNoise(u * 0.01, s * 0.01) * 3.0) * 0.32 * (1 - lin * 0.6) * (0.4 + 0.6 * nearMul);
+        h += (duneNoise(wx * 0.034 + 8.0, wz * 0.034 - 3.0) * 0.72 + duneNoise(wx * 0.071 - 2.0, wz * 0.071 + 11.0) * 0.22) * (1 - lin * 0.52) * (0.35 + 0.65 * nearMul);
         return h;
       }
 
@@ -4175,7 +4176,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-natural-desert-sand-v10'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-irregular-dunes-deep-horizon-v11'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4285,8 +4286,8 @@ function cruiseFrame(dt) {
         desertTileMap.delete(tile.userData.tileX + ':' + tile.userData.tileZ);
       }
 
-      // البداية تحتفظ بتغطية العالم السابقة 3×2، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
-      for (let tz = 0; tz < 2; tz++) {
+      // البداية تحتفظ بتغطية أولية أعمق باتجاه الأفق 3×4، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
+      for (let tz = -2; tz < 2; tz++) {
         for (let tx = 0; tx < 3; tx++) { try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); } }
       }
       desertMesh.userData.tiles = desertTileMeshes;
@@ -4330,8 +4331,8 @@ function cruiseFrame(dt) {
             desertStreamCenterZ = centerTileZ;
             desertPendingKeep = new Set();
             const candidates = [];
-            // نافذة ممتدة نحو الأفق (3 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
-            for (let z = centerTileZ - 3; z <= centerTileZ; z++) {
+            // نافذة أعمق نحو الأفق (6 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
+            for (let z = centerTileZ - 5; z <= centerTileZ; z++) {
               for (let x = centerTileX - 2; x <= centerTileX + 2; x++) {
                 const key = x + ':' + z;
                 desertPendingKeep.add(key);
