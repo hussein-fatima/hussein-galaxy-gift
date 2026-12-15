@@ -3703,9 +3703,9 @@ function cruiseFrame(dt) {
 
             // ألوان ليلية رملية دافئة لكن منخفضة التشبع، لتبقى متوافقة مع الإضاءة القمرية.
             const tone = (h - 0.5) * 25.0 + macro * 17.0 + mid * 10.0 + grain * 2.0;
-            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(232 + tone * 0.9)));
-            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(221 + tone * 0.85)));
-            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(203 + tone * 0.75)));
+            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(211 + tone * 0.82)));
+            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(177 + tone * 0.78)));
+            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(126 + tone * 0.68)));
             cImg.data[idx + 3] = 255;
 
             const bump = Math.max(0, Math.min(255, Math.round(128 + (h - 0.5) * 112 + micro * 42)));
@@ -3922,9 +3922,9 @@ function cruiseFrame(dt) {
       }
 
       // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
-      const cSandShadow = new THREE.Color(0xd2b68c);
-      const cSandMid = new THREE.Color(0xecd4a8);
-      const cSandCrest = new THREE.Color(0xf8e8c4);
+      const cSandShadow = new THREE.Color(0xa77b4d);
+      const cSandMid = new THREE.Color(0xc99b5e);
+      const cSandCrest = new THREE.Color(0xe2bd7d);
       const tmpSandCol = new THREE.Color();
 
       // بناء Tile مستقل بإحداثيات عالمية ثابتة؛ هذا يحافظ على تطابق الارتفاعات
@@ -4020,8 +4020,8 @@ function cruiseFrame(dt) {
         uSandWaveAge: { value: 10.0 }
       };
       const desertAtmo = {
-        near: { value: new THREE.Color(0.62, 0.45, 0.40) },
-        far: { value: new THREE.Color(0.34, 0.145, 0.20) },
+        near: { value: new THREE.Color(0.68, 0.43, 0.25) },
+        far: { value: new THREE.Color(0.43, 0.22, 0.13) },
         k: { value: 0.00135 }
       };
       const desertMat = new THREE.MeshStandardMaterial({
@@ -4113,12 +4113,12 @@ function cruiseFrame(dt) {
             float dView = distance(cameraPosition, vDesertWorldPos);
             // رسوبات لونية واسعة: ذهبي، عسلي، أصفر مغبر، برتقالي رملي خفيف
             float sed = desertNoise(dXZ * 0.012 + 3.0) * 0.5 + desertNoise(dXZ * 0.034) * 0.3 + desertNoise(dXZ * 0.11 + 17.0) * 0.2;
-            vec3 tint = mix(vec3(1.03, 0.98, 0.90), vec3(1.02, 0.92, 0.78), smoothstep(0.25, 0.7, sed));
-            tint = mix(tint, vec3(0.99, 0.98, 0.92), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.55);
-            tint = mix(tint, vec3(1.02, 0.88, 0.76), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.5);
+            vec3 tint = mix(vec3(0.98, 0.82, 0.59), vec3(1.04, 0.86, 0.60), smoothstep(0.25, 0.7, sed));
+            tint = mix(tint, vec3(0.91, 0.72, 0.46), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.42);
+            tint = mix(tint, vec3(1.02, 0.74, 0.43), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.42);
             diffuseColor.rgb *= tint;
             // تراب أغمق في المنخفضات، وقمم أفتح تحت الشمس
-            diffuseColor.rgb *= mix(vec3(0.88, 0.82, 0.76), vec3(1.04, 1.03, 1.0), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
+            diffuseColor.rgb *= mix(vec3(0.72, 0.53, 0.34), vec3(1.08, 0.88, 0.62), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
             // خطوط دقيقة موازية للرياح + حبيبات تتلاشى مع المسافة
             float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
             float fineF = 1.0 - smoothstep(120.0, 420.0, dView);
