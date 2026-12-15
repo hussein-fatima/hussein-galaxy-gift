@@ -4124,7 +4124,7 @@ function cruiseFrame(dt) {
             diffuseColor.rgb *= mix(vec3(0.82, 0.75, 0.64), vec3(1.025, 0.99, 0.92), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
             // خطوط دقيقة موازية للرياح + حبيبات تتلاشى مع المسافة
             float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
-            float fineF = 1.0 - smoothstep(120.0, 420.0, dView);
+            float fineF = 1.0 - smoothstep(260.0, 1500.0, dView);
             diffuseColor.rgb *= 1.0 + (streak - 0.5) * 0.10 * mix(0.3, 1.0, fineF) + (desertNoise(dXZ * 3.1) - 0.5) * 0.07 * fineF;
             diffuseColor.rgb *= 1.0 - smoothstep(0.10, 0.62, vDesertSlope) * 0.05;`
           )
@@ -4132,7 +4132,7 @@ function cruiseFrame(dt) {
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
             float desertRoughViewDistance = distance(cameraPosition, vDesertWorldPos);
-            float desertRoughMicroFade = 1.0 - smoothstep(180.0, 560.0, desertRoughViewDistance);
+            float desertRoughMicroFade = 1.0 - smoothstep(320.0, 1500.0, desertRoughViewDistance);
             float desertRoughDetail = desertNoise(vDesertWorldPos.xz * 0.19 + 31.0);
             float desertRidgeRough = abs(sin(dot(vDesertWorldPos.xz, vec2(0.84, 0.54)) * 4.8));
             roughnessFactor = clamp(roughnessFactor
@@ -4152,8 +4152,8 @@ function cruiseFrame(dt) {
               // تموجات رياح عالمية الإحداثيات متعامدة مع اتجاه الرياح + حبيبات مجهرية؛ تتلاشى بحسب المسافة
               vec2 pp = vDesertWorldPos.xz;
               float vd = distance(cameraPosition, vDesertWorldPos);
-              float fadeA = 1.0 - smoothstep(22.0, 95.0, vd);
-              float fadeB = 1.0 - smoothstep(70.0, 280.0, vd);
+              float fadeA = 1.0 - smoothstep(35.0, 240.0, vd);
+              float fadeB = 1.0 - smoothstep(180.0, 1050.0, vd);
               float flatK = 1.0 - smoothstep(0.30, 0.70, vDesertSlope);
               vec2 wA = vec2(0.8192, -0.5736);
               vec2 wB = vec2(0.9397, -0.3420);
@@ -4178,7 +4178,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-horizon-seam-atmospheric-fade-v12'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-full-detail-horizon-v13'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4197,9 +4197,9 @@ function cruiseFrame(dt) {
       const tileSegmentsZ = 130;
       const desertLODLevels = [
         { name: 'HIGH', segmentsX: 100, segmentsZ: 130 },
-        { name: 'MEDIUM', segmentsX: 50, segmentsZ: 65 },
-        { name: 'LOW', segmentsX: 25, segmentsZ: 33 }
-      ];
+        { name: 'MEDIUM', segmentsX: 100, segmentsZ: 130 },
+        { name: 'LOW', segmentsX: 100, segmentsZ: 130 }
+      ]; // دقة هندسية موحدة حتى الأفق
       const desertSkirtMaterial = desertMat.clone();
       desertSkirtMaterial.onBeforeCompile = desertMat.onBeforeCompile;
       desertSkirtMaterial.customProgramCacheKey = desertMat.customProgramCacheKey;
@@ -4250,7 +4250,7 @@ function cruiseFrame(dt) {
         const centerX = tileX * tileWidth - 360 + tileWidth * 0.5;
         const centerZ = tileZ * tileDepth - 320 + tileDepth * 0.5;
         const tileDist = Math.hypot(centerX - (camX || 0), centerZ - (camZ === undefined ? 169 : camZ));
-        const startLvl = tileDist < 300 ? 0 : (tileDist < 560 ? 1 : 2);
+        const startLvl = 0; // جميع المسافات تستخدم شبكة هندسية عالية الدقة
         const startLod = desertLODLevels[startLvl];
         const tileMesh = new THREE.Mesh(
           buildDesertTileGeometry(centerX, centerZ, tileWidth, tileDepth, startLod.segmentsX, startLod.segmentsZ),
@@ -4300,10 +4300,10 @@ function cruiseFrame(dt) {
 
       // المرحلة 11: LOD مستقل لكل Tile بحسب المسافة، مع hysteresis لتقليل التبديل المتكرر.
       let desertLODTransitions = 0;
-      const DESERT_LOD_HIGH_TO_MEDIUM = 300;
-      const DESERT_LOD_MEDIUM_TO_HIGH = 240;
-      const DESERT_LOD_MEDIUM_TO_LOW = 560;
-      const DESERT_LOD_LOW_TO_MEDIUM = 480;
+      const DESERT_LOD_HIGH_TO_MEDIUM = Infinity;
+      const DESERT_LOD_MEDIUM_TO_HIGH = 0;
+      const DESERT_LOD_MEDIUM_TO_LOW = Infinity;
+      const DESERT_LOD_LOW_TO_MEDIUM = 0;
       const desertCameraWorld = new THREE.Vector3();
       const desertCameraLocal = new THREE.Vector3();
       const desertTileWorldCenter = new THREE.Vector3();
@@ -4334,7 +4334,7 @@ function cruiseFrame(dt) {
             desertPendingKeep = new Set();
             const candidates = [];
             // نافذة ممتدة نحو الأفق (3 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
-            for (let z = centerTileZ - 3; z <= centerTileZ; z++) {
+            for (let z = centerTileZ - 6; z <= centerTileZ; z++) {
               for (let x = centerTileX - 2; x <= centerTileX + 2; x++) {
                 const key = x + ':' + z;
                 desertPendingKeep.add(key);
