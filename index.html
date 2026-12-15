@@ -4023,9 +4023,9 @@ function cruiseFrame(dt) {
         uSandWaveAge: { value: 10.0 }
       };
       const desertAtmo = {
-        near: { value: new THREE.Color(0.59, 0.48, 0.36) },
-        far: { value: new THREE.Color(0.34, 0.27, 0.21) },
-        k: { value: 0.00135 }
+        near: { value: new THREE.Color(0.62, 0.52, 0.41) },
+        far: { value: new THREE.Color(0.48, 0.40, 0.32) },
+        k: { value: 0.00215 }
       };
       const desertMat = new THREE.MeshStandardMaterial({
         map: sandTextures.map,
@@ -4172,13 +4172,13 @@ function cruiseFrame(dt) {
             {
               // منظور جوي: غبار دافئ قريب يتحول تدريجياً إلى لون توهج الأفق، دون ضباب كثيف
               float hd = distance(cameraPosition, vDesertWorldPos);
-              float hf = min(1.0 - exp(-pow(hd * uHazeK, 1.55)), 0.82);
-              hf = max(hf, smoothstep(840.0, 1160.0, hd));
+              float hf = min(1.0 - exp(-pow(hd * uHazeK, 1.42)), 0.90);
+              hf = max(hf, smoothstep(620.0, 980.0, hd));
               gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHazeNear, uHazeFar, smoothstep(60.0, 900.0, hd)), hf);
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-natural-desert-sand-v10'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-horizon-seam-atmospheric-fade-v12'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
