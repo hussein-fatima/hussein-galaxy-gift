@@ -3872,8 +3872,8 @@ function cruiseFrame(dt) {
         const s = wx * DUNE_N.x + wz * DUNE_N.z;   // عبر الكثبان
         // مقدّمة هادئة قرب الكاميرا، وكثبان أكبر وأطول كلما ابتعدنا نحو الأفق
         const dCam = Math.sqrt(x * x + (z - 169) * (z - 169));
-        const nearMul = 0.26 + 0.74 * duneSmooth(25, 190, dCam);
-        const farMul = 1 + 0.85 * duneSmooth(160, 950, 169 - z);
+        const nearMul = 0.72 + 0.28 * duneSmooth(25, 190, dCam);
+        const farMul = 1 + 0.72 * duneSmooth(160, 950, 169 - z);
 
         // 1) تموجات الأرض الواسعة (أرضية شبه مسطحة لكنها غير مستوية)
         let h = duneNoise(x * 0.0046 + 1.3, z * 0.0046 - 2.1) * 2.4 + duneNoise(x * 0.011 - 6.0, z * 0.011 + 4.0) * 1.05
@@ -3890,7 +3890,7 @@ function cruiseFrame(dt) {
         const ph = s / 118 + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 1.5 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.22;
         const k = Math.floor(ph), tt = ph - k;
         const prof = Math.pow(duneSmooth(0, 0.70, tt), 1.25) * (1 - duneSmooth(0.70, 1.0, tt));
-        const ampK = 6.2 + 4.0 * duneHash(k, 7);
+        const ampK = 8.6 + 5.4 * duneHash(k, 7);
         const brk = 0.45 + 0.55 * (0.5 + 0.5 * duneNoise(u * 0.0075 + k * 3.7, 11.0));
         h += lin * prof * ampK * brk * farMul * nearMul;
 
@@ -3904,7 +3904,7 @@ function cruiseFrame(dt) {
               const r1 = duneHash(i + 31, j - 17);
               if (r1 < 0) continue;
               const r2 = duneHash(i - 43, j + 29), r3 = duneHash(i + 7, j + 91);
-              const L = 46 + 26 * r3, Wd = 32 + 20 * duneHash(i + 3, j - 5), Hh = 3.2 + 2.8 * (0.5 + 0.5 * r2);
+              const L = 46 + 26 * r3, Wd = 32 + 20 * duneHash(i + 3, j - 5), Hh = 4.0 + 3.2 * (0.5 + 0.5 * r2);
               const a = u - (i + 0.5 + 0.3 * r2) * 230, bb = (s - (j + 0.5 + 0.3 * r1) * 190) / Wd;
               if (bb > 1.7 || bb < -1.7) continue;
               const ae = a - bb * bb * L * 0.95;           // القرون تمتد مع اتجاه الرياح
@@ -3922,9 +3922,9 @@ function cruiseFrame(dt) {
       }
 
       // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
-      const cSandShadow = new THREE.Color(0x958267);
-      const cSandMid = new THREE.Color(0xbda477);
-      const cSandCrest = new THREE.Color(0xd0ba8b);
+      const cSandShadow = new THREE.Color(0x111a2a);
+      const cSandMid = new THREE.Color(0x34445c);
+      const cSandCrest = new THREE.Color(0x8998b2);
       const tmpSandCol = new THREE.Color();
 
       // بناء Tile مستقل بإحداثيات عالمية ثابتة؛ هذا يحافظ على تطابق الارتفاعات
@@ -3988,9 +3988,9 @@ function cruiseFrame(dt) {
           const tx = fgx - gx0, tz = fgz - gz0, gw = gxN + 1;
           const sh = (shGrid[gz0 * gw + gx0] * (1 - tx) + shGrid[gz0 * gw + gx0 + 1] * tx) * (1 - tz)
                    + (shGrid[(gz0 + 1) * gw + gx0] * (1 - tx) + shGrid[(gz0 + 1) * gw + gx0 + 1] * tx) * tz;
-          colors[i * 3] = tmpSandCol.r * (0.70 + 0.30 * sh);
-          colors[i * 3 + 1] = tmpSandCol.g * (0.66 + 0.34 * sh);
-          colors[i * 3 + 2] = tmpSandCol.b * (0.62 + 0.38 * sh);
+          colors[i * 3] = tmpSandCol.r * (0.38 + 0.62 * sh);
+          colors[i * 3 + 1] = tmpSandCol.g * (0.43 + 0.57 * sh);
+          colors[i * 3 + 2] = tmpSandCol.b * (0.55 + 0.45 * sh);
 
           // مشتقة مركزية بإزاحة عالمية ثابتة؛ تمنع اختلاف الـ Normals عند حدود الـ Tiles وبين مستويات LOD.
           const normalStep = 2.0;
@@ -4116,12 +4116,12 @@ function cruiseFrame(dt) {
             float dView = distance(cameraPosition, vDesertWorldPos);
             // رسوبات لونية واسعة: ذهبي، عسلي، أصفر مغبر، برتقالي رملي خفيف
             float sed = desertNoise(dXZ * 0.012 + 3.0) * 0.5 + desertNoise(dXZ * 0.034) * 0.3 + desertNoise(dXZ * 0.11 + 17.0) * 0.2;
-            vec3 tint = mix(vec3(0.98, 0.95, 0.88), vec3(1.02, 0.98, 0.90), smoothstep(0.25, 0.7, sed));
-            tint = mix(tint, vec3(0.89, 0.83, 0.72), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.16);
-            tint = mix(tint, vec3(1.00, 0.94, 0.81), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.14);
+            vec3 tint = mix(vec3(0.78, 0.85, 1.02), vec3(0.94, 0.98, 1.08), smoothstep(0.25, 0.7, sed));
+            tint = mix(tint, vec3(0.60, 0.70, 0.88), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.13);
+            tint = mix(tint, vec3(1.02, 1.04, 1.12), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.10);
             diffuseColor.rgb *= tint;
             // تراب أغمق في المنخفضات، وقمم أفتح تحت الشمس
-            diffuseColor.rgb *= mix(vec3(0.82, 0.75, 0.64), vec3(1.025, 0.99, 0.92), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
+            diffuseColor.rgb *= mix(vec3(0.42, 0.52, 0.72), vec3(1.10, 1.15, 1.28), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
             // خطوط دقيقة موازية للرياح + حبيبات تتلاشى مع المسافة
             float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
             float fineF = 1.0 - smoothstep(260.0, 1500.0, dView);
@@ -4143,7 +4143,7 @@ function cruiseFrame(dt) {
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
-            totalEmissiveRadiance += vec3(1.0, 0.65, 0.22) * vSandGlow * 0.55;`
+            totalEmissiveRadiance += vec3(0.38, 0.48, 0.82) * vSandGlow * 0.22;`
           )
           .replace(
             '#include <normal_fragment_maps>',
@@ -4178,7 +4178,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-seamless-preloaded-horizon-v14'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-midnight-blue-moonlit-dunes-v15'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4456,14 +4456,14 @@ function cruiseFrame(dt) {
       };
 
       // إضاءة القمر الساطعة والمتوازنة لإبراز قمم الكثبان الرملية وتموجاتها في القرب والبعد دون تبييض
-      const moonLight = new THREE.DirectionalLight(0xe9e1cf, 1.85);
+      const moonLight = new THREE.DirectionalLight(0xc5d7ff, 1.65);
       moonLight.position.set(-70, 24, -25);
       landingGroup.add(moonLight);
 
-      const skyFillLight = new THREE.HemisphereLight(0x7f8fc4, 0x8d806d, 0.58);
+      const skyFillLight = new THREE.HemisphereLight(0x829bd0, 0x18243a, 0.72);
       landingGroup.add(skyFillLight);
 
-      const horizonWarmLight = new THREE.PointLight(0xc6aa84, 0.30, 460);
+      const horizonWarmLight = new THREE.PointLight(0x7189bd, 0.16, 520);
       horizonWarmLight.position.set(0, 28, -280);
       landingGroup.add(horizonWarmLight);
 
@@ -4471,9 +4471,9 @@ function cruiseFrame(dt) {
       const horizonGlow = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: glowTexGold,
-          color: 0xc5a77e,
+          color: 0x647eaf,
           transparent: true,
-          opacity: 0.075,
+          opacity: 0.045,
           blending: THREE.AdditiveBlending,
           depthWrite: false
         })
@@ -4481,8 +4481,8 @@ function cruiseFrame(dt) {
       horizonGlow.position.set(0, 14, -360);
       horizonGlow.scale.set(580, 72, 1);
       landingGroup.add(horizonGlow);
-      const rimLight = new THREE.DirectionalLight(0xffc89a, 0.30); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
-      const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x6254b4, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const rimLight = new THREE.DirectionalLight(0x9eb8ee, 0.26); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
+      const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x526b9e, transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false }));
       horizonHaze.position.set(0, 24, -364); horizonHaze.scale.set(760, 130, 1); landingGroup.add(horizonHaze);
 
       // النجوم في سماء الصحراء الصافية
