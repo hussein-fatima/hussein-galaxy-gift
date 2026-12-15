@@ -1,7 +1,18 @@
 <!DOCTYPE html>
-<!-- Galaxy Project | Group 1 + Desert Revision 1 | Brighter Sand + Natural Plateaus -->
+<!-- Galaxy Project | Group 1 + Desert Revision 2 | Rub al-Khali terrain rebuild -->
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* DIAG: يعرض أي خطأ تشغيل على الشاشة (للتشخيص فقط) */
+(function(){
+  function show(m){try{var d=document.getElementById('__diag');if(!d){d=document.createElement('div');d.id='__diag';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:2147483647;max-height:45vh;overflow:auto;background:rgba(120,0,0,.92);color:#fff;font:11px/1.4 monospace;padding:8px;white-space:pre-wrap;direction:ltr;pointer-events:none';(document.body||document.documentElement).appendChild(d);}d.textContent+=m+'\n---\n';}catch(e){}}
+  window.__dg=function(l,e){show('['+l+'] '+(e&&e.message||e)+'\n'+((e&&e.stack)||'').slice(0,500));};
+  var ce=console.error;console.error=function(){try{show('console.error: '+Array.prototype.slice.call(arguments).join(' ').slice(0,900));}catch(x){}ce.apply(console,arguments);};
+  window.addEventListener('error',function(e){show('ERROR: '+e.message+'\n'+(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,700));});
+  window.addEventListener('unhandledrejection',function(e){show('REJECTION: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});
+})();
+</script>
+
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
@@ -14,22 +25,22 @@
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
 
   <!-- مكتبة Three.js لرسم الصحراء والكون والمجرة ثلاثية الأبعاد -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/AfterimageShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/AfterimagePass.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+  <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js" crossorigin="anonymous"><\/script>')</script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/AfterimageShader.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/AfterimagePass.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/FXAAShader.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
   <script>window.gsap||document.write('<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"><\/script>')</script>
-  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" crossorigin="anonymous"></script>
   <script>
     window.Tone||document.write('<script src="https://unpkg.com/tone@14.8.49/build/Tone.js"><\/script>');
     if(window.THREE&&!(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass&&THREE.RenderPass)){
@@ -988,7 +999,6 @@
       border: 1px solid rgba(148, 163, 184, 0.28);
     }
 
-
     #btn-no:hover {
       background: rgba(51, 65, 85, 0.9);
       color: #ffffff;
@@ -997,7 +1007,8 @@
 
     /* رسالة لطيفة عند الضغط على "لا" */
     #no-feedback-toast {
-      margin-top: 14px;      font-size: 0.88rem;
+      margin-top: 14px;
+      font-size: 0.88rem;
       color: #f0abfc;
       min-height: 22px;
       opacity: 0;
@@ -1985,8 +1996,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         });
       }
       function pxFinalWhenReady(n) {
-        if (document.fonts && document.fonts.check && !document.fonts.check('800 12px Cairo') && n < 25) return setTimeout(function () { pxFinalWhenReady(n + 1); }, 300);
-        pxFinal();
+        if (document.fonts && document.fonts.check && !document.fonts.check('800 12px Cairo') && n < 25) return setTimeout(function () { pxFinalWhenReady(n + 1); }, 300);        pxFinal();
       }
 
       function showBubble(msg, btn, follow) {
@@ -1996,7 +2006,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         }
         setTimeout(function () {
           pxBlock(elMsg, msg, '#fbe9ff', true, 0.88);
-          elBubble.classList.toggle('follow', !!follow);          elBubble.classList.toggle('btn', !!btn);
+          elBubble.classList.toggle('follow', !!follow);
+          elBubble.classList.toggle('btn', !!btn);
           cine.follow = !!follow;
           if (!follow) elBubble.style.top = '';
           if (btn) {
@@ -2984,20 +2995,24 @@ function cruiseFrame(dt) {
         }
 
         // حركة الرمال المستمرة والتفاعلية عبر المظللات والرياح
-        sandUniforms.uTime.value = t;
-        sandUniforms.uSandPush.value *= Math.exp(-3.2 * dt);
+        sandUniforms.uTime.value = t;        sandUniforms.uSandPush.value *= Math.exp(-3.2 * dt);
         sandUniforms.uSandWaveAge.value = Math.min(10.0, sandUniforms.uSandWaveAge.value + dt);
-        sandTextures.map.offset.x = (sandTextures.map.offset.x - dt * 0.08) % 1;
-        sandTextures.map.offset.y = (sandTextures.map.offset.y + dt * 0.025) % 1;
-        sandTextures.bumpMap.offset.copy(sandTextures.map.offset);
+        // (أُزيل انزلاق الخامة فوق هندسة ثابتة؛ الحركة الآن من جسيمات الرياح)
 
         // حركة ذرات الرمال الذهبية التي تذروها الرياح الصحراوية فوق الكثبان وتفاعلها مع اللمس
+        try {
         const windPos = windSandGeo.attributes.position.array;
         const pushActive = sandUniforms.uSandPush.value > 0.05;
+        windFrame++;
         for (let i = 0; i < WIND_SAND_COUNT; i++) {
-          const idx = i * 3;          windPos[idx] += (7.5 + (i % 9) * 1.35) * dt;
-          windPos[idx + 1] += Math.sin(t * 2.1 + i * 0.45) * 0.55 * dt;
-          windPos[idx + 2] += Math.cos(t * 1.4 + i * 0.3) * 0.65 * dt;
+          const idx = i * 3;
+          const gust = 1 + 0.35 * Math.sin(t * 0.45 + windPos[idx] * 0.012 + windPos[idx + 2] * 0.017);
+          const sp = windSpd[i] * gust;
+          windPos[idx] += (DUNE_W.x * sp + Math.sin(t * 0.9 + i) * 0.35) * dt;
+          windPos[idx + 2] += (DUNE_W.z * sp + Math.cos(t * 0.7 + i * 1.3) * 0.25) * dt;
+          if (((i + windFrame) & 3) === 0) windGround[i] = evalDuneHeight(windPos[idx], windPos[idx + 2] + 165) - 5.5;
+          const target = windGround[i] + 0.15 + Math.abs(Math.sin(t * windHz[i] + windPh[i])) * windAmp[i];
+          windPos[idx + 1] += (target - windPos[idx + 1]) * Math.min(1, dt * 8);
           if (pushActive) {
             const dx = windPos[idx] - desertHitPoint.x;
             const dz = windPos[idx + 2] - desertHitPoint.z;
@@ -3009,11 +3024,9 @@ function cruiseFrame(dt) {
               windPos[idx + 2] += (dz / Math.sqrt(d2)) * inv * 18 * dt;
             }
           }
-          if (windPos[idx] > 180) {
-            windPos[idx] = -180;
-            windPos[idx + 1] = evalDuneHeight(windPos[idx], windPos[idx + 2] + 165) - 5.0 + 0.3 + Math.random() * 3.8;
-          }
+          if (windPos[idx] > 175 || windPos[idx + 2] < -290) windRespawn(i, false);
         }
+        } catch (e) { if (!window.__e2) { window.__e2 = 1; window.__dg('windUpdate', e); } }
         windSandGeo.attributes.position.needsUpdate = true;
 
         // تحديث شرارات الرمال عند النقر على الصحراء
@@ -3195,9 +3208,9 @@ function cruiseFrame(dt) {
         MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 0.86, megaRatio: 0.72, nebCount: 168, clusterCount: 136, computeCount: 10240, volSamples: 8, bloomOn: true, bloomScale: 0.88 },
         LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 0.68, megaRatio: 0.48, nebCount: 112, clusterCount: 88, computeCount: 6144, volSamples: 5, bloomOn: true, bloomScale: 0.72 }
       };
+      window.__qualityRatios = { mega: currentQualityKey === 'LOW' ? 0.48 : (currentQualityKey === 'MEDIUM' ? 0.72 : 1.0) };
       let currentQualityKey = (hwMem <= 2 || hwThreads <= 2) ? 'LOW' : (isCoarsePointer || hwThreads <= 4 ? 'MEDIUM' : 'HIGH');
       let currentQuality = QualityTiers[currentQualityKey];
-      window.__qualityRatios = { mega: currentQualityKey === 'LOW' ? 0.48 : (currentQualityKey === 'MEDIUM' ? 0.72 : 1.0) };
       currentDPR = Math.min(MAX_DPR_TARGET, currentQuality.dprCap);
 
       // مسار WebGL 2 صريح مع تراجع آمن إلى WebGL 1 عند الحاجة
@@ -3674,29 +3687,25 @@ function cruiseFrame(dt) {
           const v = (y / size) * Math.PI * 2;
           for (let x = 0; x < size; x++) {
             const u = (x / size) * Math.PI * 2;
-            // طبقات رسوبية طبيعية: تباين واسع منخفض التردد، ثم آثار ريح
-            // متكسرة الاتجاه، وأخيراً حبيبات دقيقة لا تتحول إلى ضجيج بصري.
-            const macro = Math.sin(u * 2.6 + Math.cos(v * 1.7) * 0.9)
-                        * Math.cos(v * 2.1 - Math.sin(u * 1.3)) * 0.20;
-            const mid = Math.sin(u * 10.5 + Math.sin(v * 4.2) * 1.5)
-                      * Math.cos(v * 9.0 - u * 1.7) * 0.12;
-            const windWarp = Math.sin(u * 4.0 + Math.sin(v * 3.0) * 1.1);
-            const rippleA = Math.sin(v * 31.0 + windWarp * 2.1 + Math.sin(u * 2.0) * 0.8);
-            const rippleB = Math.sin(v * 63.0 + Math.sin(u * 7.0) * 1.5 - u * 1.8) * 0.34;
-            const rippleC = Math.sin(v * 94.0 + windWarp * 3.0) * 0.12;
+            // اختلافات رسوبية عريضة لا تتكرر على شكل بقع واضحة.
+            const macro = Math.sin(u * 3.0 + Math.cos(v * 2.0) * 0.8)
+                        * Math.cos(v * 2.5 - Math.sin(u * 1.5)) * 0.16;
+            const mid = Math.sin(u * 13.0 + Math.sin(v * 5.0) * 1.3)
+                      * Math.cos(v * 11.0 - u * 2.0) * 0.10;
+            // تموجات رياح دقيقة متوازية مع انحراف طبيعي في مساراتها.
+            const rippleA = Math.sin(v * 34.0 + Math.sin(u * 5.0) * 1.8 + Math.sin(u * 2.0) * 0.7);
+            const rippleB = Math.sin(v * 68.0 + Math.sin(u * 9.0) * 1.2 - u * 2.0) * 0.30;
             const micro = Math.sin(u * 127.0 + Math.sin(v * 41.0) * 1.7)
                         * Math.sin(v * 119.0 - Math.cos(u * 37.0)) * 0.10;
-            const h = Math.max(0, Math.min(1, 0.50 + macro + mid + rippleA * 0.15 + rippleB * 0.065 + rippleC + micro));
+            const h = Math.max(0, Math.min(1, 0.50 + macro + mid + rippleA * 0.05 + rippleB * 0.02 + micro));
             const grain = Math.sin(u * 211.0 + v * 173.0) * Math.cos(v * 197.0 - u * 89.0);
-            const mineral = Math.sin(u * 6.0 + Math.sin(v * 4.0)) * Math.cos(v * 5.0 - u * 1.2);
             const idx = (y * size + x) * 4;
 
-            // تدرج ذهبي-عنّابي متنوع: قمم أدفأ، تجاويف أعمق، ورسوبيات باهتة.
-            const tone = (h - 0.5) * 31.0 + macro * 19.0 + mid * 12.0 + grain * 2.2 + mineral * 2.8;
-            const pale = Math.max(0, mineral) * 3.0;
-            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(164 + tone + pale)));
-            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(116 + tone * 0.76 + pale * 0.72)));
-            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(79 + tone * 0.53 + pale * 0.38)));
+            // ألوان ليلية رملية دافئة لكن منخفضة التشبع، لتبقى متوافقة مع الإضاءة القمرية.
+            const tone = (h - 0.5) * 25.0 + macro * 17.0 + mid * 10.0 + grain * 2.0;
+            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(232 + tone * 0.9)));
+            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(221 + tone * 0.85)));
+            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(203 + tone * 0.75)));
             cImg.data[idx + 3] = 255;
 
             const bump = Math.max(0, Math.min(255, Math.round(128 + (h - 0.5) * 112 + micro * 42)));
@@ -3811,6 +3820,7 @@ function cruiseFrame(dt) {
         })
       );
       skyDome.renderOrder = -10;
+      skyDome.scale.setScalar(3.4);
       landingGroup.add(skyDome);
 
       // تضاريس الكثبان والهضاب الرملية المجسمة الممتدة إلى الأفق البعيد بنفس اللون والتموجات تماماً
@@ -3848,151 +3858,73 @@ function cruiseFrame(dt) {
         return t * t * (3 - 2 * t);
       }
 
+      // ===== تضاريس الربع الخالي (إعادة بناء): حتمية، متعددة المقاييس، بلا تكرار دوري =====
+      // الرياح السائدة نحو (+x,-z) بزاوية -35°؛ الكثبان الطولية موازية لها، والشمس المنخفضة من اليسار.
+      try { window.__dgReady = 1; } catch (e) {}
+      const DUNE_W = { x: 0.8192, z: -0.5736 };
+      const DUNE_N = { x: 0.5736, z: 0.8192 };
+      const DUNE_LIGHT = { x: -0.942, z: -0.336, tanE: 0.323 };
       function evalDuneHeight(x, z) {
-        // سطح الربع الخالي: سهول رملية واسعة شبه مستوية، تتخللها
-        // ألسنة كثبان منخفضة، مصاطب رملية وأحواض تصريف طبيعية.
-        const broad = duneNoise(x * 0.008 + 4.0, z * 0.007 - 7.0);
-        const medium = duneNoise(x * 0.021 - 8.0, z * 0.018 + 3.0);
-        const fine = duneNoise(x * 0.058 + 2.0, z * 0.052 - 5.0);
+        // التواء المجال لكسر الاستقامة الهندسية
+        const wx = x + duneNoise(x * 0.0042 + 9.1, z * 0.0042 - 3.3) * 46 + duneNoise(x * 0.012, z * 0.012 + 7.7) * 10;
+        const wz = z + duneNoise(x * 0.0042 - 5.2, z * 0.0042 + 1.7) * 46 + duneNoise(x * 0.012 + 3.3, z * 0.012) * 10;
+        const u = wx * DUNE_W.x + wz * DUNE_W.z;   // على امتداد الرياح
+        const s = wx * DUNE_N.x + wz * DUNE_N.z;   // عبر الكثبان
+        // مقدّمة هادئة قرب الكاميرا، وكثبان أكبر وأطول كلما ابتعدنا نحو الأفق
+        const dCam = Math.sqrt(x * x + (z - 169) * (z - 169));
+        const nearMul = 0.26 + 0.74 * duneSmooth(25, 190, dCam);
+        const farMul = 1 + 0.85 * duneSmooth(160, 950, 169 - z);
 
-        // تضاريس أساسية هادئة؛ يبقى معظم السطح منخفض الانحدار.
-        const regional = broad * 1.55 + medium * 0.72
-          + Math.sin(z * 0.014 + x * 0.005 + broad * 1.7) * 0.62
-          + fine * 0.16;
-        let h = regional;
+        // 1) تموجات الأرض الواسعة (أرضية شبه مسطحة لكنها غير مستوية)
+        let h = duneNoise(x * 0.0046 + 1.3, z * 0.0046 - 2.1) * 2.4 + duneNoise(x * 0.011 - 6.0, z * 0.011 + 4.0) * 1.05
+              + duneNoise(x * 0.027 + 2.0, z * 0.026 - 8.0) * 0.42 + duneNoise(x * 0.06 - 3.0, z * 0.058 + 5.0) * 0.14;
+        h *= 0.55 + 0.45 * nearMul;
 
-        // أشرطة كثبان طولية عريضة ومنخفضة، متقطعة بفعل الرياح
-        // وتغير اتجاه الحقول الرملية، لا تهيمن على كامل المشهد.
-        const bend = duneNoise(z * 0.010 + 11.0, 6.0) * 2.6
-                   + duneNoise(z * 0.024 - 4.0, 15.0) * 1.15;
-        const ridgePhase = (x * 0.034 + bend) * Math.PI * 2;
-        // مقطع كثيب غير متماثل: صعود طويل لطيف مع جهة انزلاق أكثر حدة،
-        // بدلاً من موجات جيبية متطابقة تعطي الأرض مظهراً اصطناعياً.
-        const ridgeT = ((ridgePhase / (Math.PI * 2)) % 1 + 1) % 1;
-        const crestAt = 0.69 + medium * 0.035;
-        const windward = Math.pow(Math.max(0, ridgeT / crestAt), 1.42);
-        const leeT = Math.max(0, (ridgeT - crestAt) / (1 - crestAt));
-        const leeFace = 1 - Math.pow(leeT, 0.58);
-        const asymmetricProfile = ridgeT < crestAt ? windward : leeFace;
-        const ridgeShape = Math.pow(Math.max(0, asymmetricProfile), 2.35);
-        const ridgeBreak = 0.22 + 0.78 * (0.5 + 0.5 * Math.sin(z * 0.014 + medium * 2.7 + broad));
-        const duneField = ridgeShape * ridgeBreak * (1.75 + 0.88 * Math.max(0, broad + 0.2));
-        const secondaryPhase = x * 0.021 - z * 0.012 + medium * 1.4 + duneNoise(x * 0.012, z * 0.011) * 0.75;
-        const secondaryDunes = Math.pow(Math.max(0, Math.sin(secondaryPhase)), 4.0) * 0.72;
-        h += duneField + secondaryDunes;
+        // 2) مصاطب/هضاب رملية منخفضة بحواف ناعمة، وأحواض ضحلة
+        const mesa = duneSmooth(0.16, 0.36, duneNoise(x * 0.0034 - 4.0, z * 0.0034 + 8.0)) * (2.6 + 1.2 * duneNoise(x * 0.01, z * 0.01 + 2.0));
+        const basin = duneSmooth(0.30, 0.62, duneNoise(x * 0.0029 + 12.0, z * 0.0029 - 9.0));
+        h += mesa * (0.35 + 0.65 * nearMul) - basin * 1.6;
 
-        // بقع جغرافية واسعة متداخلة: رقع سهلية، أحواض، ومصاطب منخفضة.
-        let plainMask = 0, basinMask = 0, terraceMask = 0;
-        let terraceLevel = 0;
-        for (let gx = -2; gx <= 2; gx++) {
-          for (let gz = -2; gz <= 2; gz++) {
-            const seed = duneHash(gx + 41, gz - 23);
-            const seedB = duneHash(gx - 61, gz + 37);
-            const cx = gx * 122 + seed * 35;
-            const cz = gz * 108 + seedB * 31;
-            const dx = x - cx, dz = z - cz;
-            const angle = seed * 1.25;
-            const ca = Math.cos(angle), sa = Math.sin(angle);
-            const rx = dx * ca - dz * sa;
-            const rz = dx * sa + dz * ca;
-            const radius = Math.sqrt((rx / (48 + (seedB + 1) * 18)) ** 2
-                                   + (rz / (40 + (seed + 1) * 17)) ** 2);
-            const patch = 1 - duneSmooth(0.68, 1.22, radius);
+        // 3) كثبان طولية غير متماثلة (منحدر هابّ لطيف وجبهة انزلاق أشد)، كل كثيب بارتفاع وانقطاع مختلف
+        const lin = duneSmooth(-0.30, 0.22, duneNoise(wx * 0.0050 + 2.0, wz * 0.0050 - 6.0));
+        const ph = s / 118 + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 1.5 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.22;
+        const k = Math.floor(ph), tt = ph - k;
+        const prof = Math.pow(duneSmooth(0, 0.70, tt), 1.25) * (1 - duneSmooth(0.70, 1.0, tt));
+        const ampK = 6.2 + 4.0 * duneHash(k, 7);
+        const brk = 0.45 + 0.55 * (0.5 + 0.5 * duneNoise(u * 0.0075 + k * 3.7, 11.0));
+        h += lin * prof * ampK * brk * farMul * nearMul;
 
-            if (seed < -0.08) {
-              plainMask = Math.max(plainMask, patch * 0.94);
-            } else if (seed < 0.50) {
-              basinMask = Math.max(basinMask, patch * 0.72);
-            } else {
-              terraceMask = Math.max(terraceMask, patch * 0.76);
-              terraceLevel = Math.max(terraceLevel, 1.25 + (seedB + 1) * 0.85);
+        // 4) كثبان هلالية ناعمة (برخانية) في بعض المناطق
+        const bm = duneSmooth(-0.10, 0.35, duneNoise(wx * 0.0042 - 7.0, wz * 0.0042 + 3.0));
+        if (bm > 0.01) {
+          let cres = 0;
+          const ci = Math.floor(u / 230), cj = Math.floor(s / 190);
+          for (let i = ci - 1; i <= ci + 1; i++) {
+            for (let j = cj - 1; j <= cj + 1; j++) {
+              const r1 = duneHash(i + 31, j - 17);
+              if (r1 < 0) continue;
+              const r2 = duneHash(i - 43, j + 29), r3 = duneHash(i + 7, j + 91);
+              const L = 46 + 26 * r3, Wd = 32 + 20 * duneHash(i + 3, j - 5), Hh = 3.2 + 2.8 * (0.5 + 0.5 * r2);
+              const a = u - (i + 0.5 + 0.3 * r2) * 230, bb = (s - (j + 0.5 + 0.3 * r1) * 190) / Wd;
+              if (bb > 1.7 || bb < -1.7) continue;
+              const ae = a - bb * bb * L * 0.95;           // القرون تمتد مع اتجاه الرياح
+              if (ae < -L || ae > L * 0.4) continue;
+              const p2 = ae < 0 ? Math.pow(duneSmooth(-L, 0, ae), 1.15) : 1 - duneSmooth(0, L * 0.38, ae);
+              cres = Math.max(cres, Hh * p2 * Math.exp(-bb * bb * 1.5));
             }
           }
+          h += cres * bm * (1 - lin * 0.55) * farMul * nearMul;
         }
 
-        // تسوية طبيعية وليست هندسية: تخفيف التضاريس داخل السهول
-        // مع الإبقاء على انحناءات دقيقة وآثار تموج الرياح.
-        const plainSurface = broad * 0.72 + medium * 0.30
-          + Math.sin(x * 0.010 + z * 0.007) * 0.34 + fine * 0.12 - 0.15;
-        h = h * (1 - plainMask * 0.82) + plainSurface * (plainMask * 0.82);
-
-        // أحواض رملية ضحلة واسعة الانتقال، لا تبدو كحفر مصطنعة.
-        h -= basinMask * (0.85 + Math.max(0, broad) * 0.42);
-
-        // مصاطب وهضاب منخفضة ذات حواف متهالكة ومتدرجة.
-        const terraceTop = terraceLevel + broad * 0.30 + medium * 0.16;
-        h = h * (1 - terraceMask * 0.70) + terraceTop * (terraceMask * 0.70);
-
-        // تلال بعيدة ومنخفضة موزعة على نحو غير منتظم.
-        const hillField = Math.max(0, broad + 0.18);
-        h += hillField * hillField * 1.75 * (1 - plainMask * 0.58);
-
-        // هضاب رملية متفرقة: قمم عريضة شبه مستوية، وحواف متآكلة
-        // تصعد تدريجياً من السهل بدلاً من تكوين جدران صخرية حادة.
-        // مواقعها حتمية وثابتة مكانياً حتى تتطابق تماماً بين وحدات Chunk.
-        let plateauInfluence = 0;
-        for (let pgx = -3; pgx <= 3; pgx++) {
-          for (let pgz = -3; pgz <= 3; pgz++) {
-            const pSeed = duneHash(pgx + 117, pgz - 83);
-            const pSeedB = duneHash(pgx - 29, pgz + 149);
-            if (pSeed < 0.28) continue;
-            const pcx = pgx * 205 + pSeed * 62;
-            const pcz = pgz * 190 + pSeedB * 54;
-            const pdx = x - pcx, pdz = z - pcz;
-            const pAngle = (pSeedB + 1) * 1.35;
-            const pca = Math.cos(pAngle), psa = Math.sin(pAngle);
-            const prx = pdx * pca - pdz * psa;
-            const prz = pdx * psa + pdz * pca;
-            const pRadius = Math.sqrt(
-              (prx / (34 + (pSeedB + 1) * 10)) ** 2 +
-              (prz / (29 + (pSeed + 1) * 9)) ** 2
-            );
-            const edgeNoise = duneNoise(x * 0.035 + pgx * 7.1, z * 0.034 + pgz * 5.3) * 0.10;
-            const shapedRadius = pRadius + edgeNoise;
-            const shoulder = 1 - duneSmooth(0.76, 1.28, shapedRadius);
-            const flatTop = 1 - duneSmooth(0.68, 0.88, shapedRadius);
-            const rise = 5.2 + pSeed * 2.0;
-            const topLevel = regional * 0.42 + 5.8 + pSeedB * 0.55 + rise * 0.35;
-            const plateauHeight = h * (1 - flatTop) + topLevel * flatTop;
-            const candidate = plateauHeight + rise * shoulder * (1 - flatTop * 0.82);
-            const influence = Math.max(flatTop, shoulder * 0.72);
-            if (influence > plateauInfluence) {
-              plateauInfluence = influence;
-              h = Math.max(h, candidate);
-            }
-          }
-        }
-
-        // مجارٍ سطحية متعرجة وآثار جريان رملية رقيقة.
-        const channelCenter = x * 0.19 + Math.sin(z * 0.012) * 19
-                            + duneNoise(z * 0.016, 28.0) * 13;
-        const channelDist = Math.abs(x - channelCenter);
-        const channel = 1 - duneSmooth(6.0, 19.0, channelDist);
-        h -= channel * (0.42 + 0.28 * (1 - plainMask));
-
-        // تموجات دقيقة متباعدة تحافظ على قراءة السطح شبه المستوي.
-        // تموجات ريح دقيقة ذات اتجاه غالب، تتكسر وتخف تدريجياً في الأحواض.
-        const rippleWarp = duneNoise(x * 0.026 + 17.0, z * 0.019 - 9.0);
-        const rippleAxis = x * 0.112 + z * 0.036 + rippleWarp * 2.4 + medium * 1.8;
-        const windRipples = Math.sin(rippleAxis) * (0.065 + 0.045 * (0.5 + 0.5 * Math.sin(z * 0.018 + broad)));
-        const rippleSecondary = Math.sin(z * 0.083 - x * 0.017 + rippleWarp * 1.6) * 0.035;
-        // خطوط بعيدة واسعة وغير متوازية تمنح السطح قراءة تضاريسية من دون رفعه جبلياً.
-        const longWind = Math.sin(x * 0.016 + Math.sin(z * 0.006) * 1.55 + broad * 0.55)
-                       * Math.sin(z * 0.009 - x * 0.0035 + medium * 0.35);
-        const crossWind = Math.sin((x + z * 0.29) * 0.028 + duneNoise(x * 0.008, z * 0.008) * 2.0);
-        const openGround = 1 - plainMask * 0.38;
-        h += windRipples + rippleSecondary + fine * 0.12 + longWind * 0.56 * openGround + crossWind * 0.19 * openGround;
-
-        // ارتفاع طفيف جدًا قرب خط الأفق لاندماج الأرض مع المشهد البعيد.
-        const far = Math.max(0, Math.min(1, (-z + 55) / 390));
-        h += far * (0.65 + broad * 0.55);
+        // 5) أمواج رملية متوسطة على المسطحات (أطول من فراغ الشبكة كي لا تتشوه)
+        h += Math.sin(s * 0.075 + duneNoise(u * 0.01, s * 0.01) * 3.0) * 0.32 * (1 - lin * 0.6) * (0.4 + 0.6 * nearMul);
         return h;
       }
 
-      // توحيد لوحة ألوان الرمال الذهبية-النحاسية الدافئة للنطاقين القريب والبعيد
-      const cSandShadow = new THREE.Color(0x49372d);
-      const cSandMid = new THREE.Color(0x98704b);
-      const cSandCrest = new THREE.Color(0xd2a16c);
+      // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
+      const cSandShadow = new THREE.Color(0xd2b68c);
+      const cSandMid = new THREE.Color(0xecd4a8);
+      const cSandCrest = new THREE.Color(0xf8e8c4);
       const tmpSandCol = new THREE.Color();
 
       // بناء Tile مستقل بإحداثيات عالمية ثابتة؛ هذا يحافظ على تطابق الارتفاعات
@@ -4009,11 +3941,32 @@ function cruiseFrame(dt) {
         const stepX = width / segX;
         const stepZ = depth / segZ;
 
-        // مرحلة أولى: حساب الارتفاع مرة واحدة لكل رأس؛ كانت النسخة السابقة        // تعيد تقييم الضوضاء خمس مرات لكل رأس لحساب المشتقات، ما يضاعف كلفة إنشاء Tile.
+        // مرحلة أولى: حساب الارتفاع مرة واحدة لكل رأس؛ كانت النسخة السابقة
+        // تعيد تقييم الضوضاء خمس مرات لكل رأس لحساب المشتقات، ما يضاعف كلفة إنشاء Tile.
         for (let i = 0; i < pos.count; i++) {
           const x = pos.getX(i) + centerX;
           const z = pos.getZ(i) + centerZ;
           heights[i] = evalDuneHeight(x, z);
+        }
+
+        // ظلال الكثبان: تتبّع نحو الشمس بإحداثيات عالمية على شبكة خشنة ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
+        const gxN = Math.min(segX, 34), gzN = Math.min(segZ, 44);
+        const shGrid = new Float32Array((gxN + 1) * (gzN + 1));
+        const SH_STEPS = [4, 9, 16, 26, 40, 60, 88];
+        for (let gz = 0; gz <= gzN; gz++) {
+          for (let gx = 0; gx <= gxN; gx++) {
+            const sx = centerX - width * 0.5 + (gx / gxN) * width;
+            const sz = centerZ - depth * 0.5 + (gz / gzN) * depth;
+            const h0 = evalDuneHeight(sx, sz);
+            let lit = 1;
+            for (let q = 0; q < SH_STEPS.length; q++) {
+              const d = SH_STEPS[q];
+              const occ = (evalDuneHeight(sx + DUNE_LIGHT.x * d, sz + DUNE_LIGHT.z * d) - (h0 + DUNE_LIGHT.tanE * d)) / (0.5 + d * 0.045);
+              const v = 1 - duneSmooth(-0.15, 0.9, occ);
+              if (v < lit) lit = v;
+            }
+            shGrid[gz * (gxN + 1) + gx] = lit;
+          }
         }
 
         // مرحلة ثانية: إعادة استخدام الارتفاعات المجاورة لاشتقاق Normal متصل
@@ -4027,23 +3980,23 @@ function cruiseFrame(dt) {
           pos.setXYZ(i, x, h, z);
           uv.setXY(i, (x + 360) / 720, (320 - z) / 640);
 
+          const localRelief = Math.max(0, Math.min(1, (h + 3.0) / 15.0));
+          if (localRelief < 0.45) tmpSandCol.lerpColors(cSandShadow, cSandMid, localRelief / 0.45);
+          else tmpSandCol.lerpColors(cSandMid, cSandCrest, (localRelief - 0.45) / 0.55);
+          const fgx = ix / segX * gxN, fgz = iz / segZ * gzN;
+          const gx0 = Math.min(gxN - 1, Math.floor(fgx)), gz0 = Math.min(gzN - 1, Math.floor(fgz));
+          const tx = fgx - gx0, tz = fgz - gz0, gw = gxN + 1;
+          const sh = (shGrid[gz0 * gw + gx0] * (1 - tx) + shGrid[gz0 * gw + gx0 + 1] * tx) * (1 - tz)
+                   + (shGrid[(gz0 + 1) * gw + gx0] * (1 - tx) + shGrid[(gz0 + 1) * gw + gx0 + 1] * tx) * tz;
+          colors[i * 3] = tmpSandCol.r * (0.50 + 0.50 * sh);
+          colors[i * 3 + 1] = tmpSandCol.g * (0.49 + 0.51 * sh);
+          colors[i * 3 + 2] = tmpSandCol.b * (0.66 + 0.34 * sh);
+
           const left = heights[iz * stride + Math.max(0, ix - 1)];
           const right = heights[iz * stride + Math.min(segX, ix + 1)];
-          const up = heights[Math.max(0, iz - 1) * stride + ix];
-          const down = heights[Math.min(segZ, iz + 1) * stride + ix];
+          const up = heights[Math.max(0, iz - 1) * stride + ix];          const down = heights[Math.min(segZ, iz + 1) * stride + ix];
           const dx = (right - left) / ((ix === 0 || ix === segX) ? stepX : 2 * stepX);
           const dz = (down - up) / ((iz === 0 || iz === segZ) ? stepZ : 2 * stepZ);
-
-          const localRelief = Math.max(0, Math.min(1, (h + 2.0) / 10.0));
-          if (localRelief < 0.44) tmpSandCol.lerpColors(cSandShadow, cSandMid, localRelief / 0.44);
-          else tmpSandCol.lerpColors(cSandMid, cSandCrest, (localRelief - 0.44) / 0.56);
-          const slope = Math.min(1, Math.sqrt(dx * dx + dz * dz) * 0.42);
-          const faceShade = 0.94 + Math.max(-0.12, Math.min(0.10, -dx * 0.055 + dz * 0.035));
-          const reliefTint = 0.97 + localRelief * 0.055 - slope * 0.075;
-          const sediment = 0.985 + duneNoise(x * 0.018 + 3.0, z * 0.016 - 2.0) * 0.035;
-          colors[i * 3] = Math.max(0, Math.min(1, tmpSandCol.r * faceShade * reliefTint * sediment));
-          colors[i * 3 + 1] = Math.max(0, Math.min(1, tmpSandCol.g * faceShade * reliefTint * sediment));
-          colors[i * 3 + 2] = Math.max(0, Math.min(1, tmpSandCol.b * faceShade * (reliefTint + 0.012) * sediment));
           const invLen = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
           normals[i * 3] = -dx * invLen;
           normals[i * 3 + 1] = invLen;
@@ -4066,12 +4019,17 @@ function cruiseFrame(dt) {
         uSandWavePos: { value: new THREE.Vector3(9999, 0, 9999) },
         uSandWaveAge: { value: 10.0 }
       };
+      const desertAtmo = {
+        near: { value: new THREE.Color(0.62, 0.45, 0.40) },
+        far: { value: new THREE.Color(0.34, 0.145, 0.20) },
+        k: { value: 0.00135 }
+      };
       const desertMat = new THREE.MeshStandardMaterial({
         map: sandTextures.map,
         bumpMap: sandTextures.bumpMap,
-        bumpScale: 0.18,
+        bumpScale: 0.07,
         normalMap: sandTextures.normalMap,
-        normalScale: new THREE.Vector2(0.28, 0.28),
+        normalScale: new THREE.Vector2(0.12, 0.12),
         aoMap: sandTextures.aoMap,
         aoMapIntensity: 0.22,
         roughnessMap: sandTextures.roughnessMap,
@@ -4087,6 +4045,9 @@ function cruiseFrame(dt) {
         shader.uniforms.uSandPush = sandUniforms.uSandPush;
         shader.uniforms.uSandWavePos = sandUniforms.uSandWavePos;
         shader.uniforms.uSandWaveAge = sandUniforms.uSandWaveAge;
+        shader.uniforms.uHazeNear = desertAtmo.near;
+        shader.uniforms.uHazeFar = desertAtmo.far;
+        shader.uniforms.uHazeK = desertAtmo.k;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
@@ -4130,6 +4091,9 @@ function cruiseFrame(dt) {
             varying float vSandGlow;
             varying vec3 vDesertWorldPos;
             varying float vDesertSlope;
+            uniform vec3 uHazeNear;
+            uniform vec3 uHazeFar;
+            uniform float uHazeK;
             float desertHash(vec2 p) {
               p = fract(p * vec2(123.34, 456.21));
               p += dot(p, p + 45.32);
@@ -4145,67 +4109,73 @@ function cruiseFrame(dt) {
           .replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-            // نظام خامات صحراوي متعدد المقاييس: رواسب واسعة، أشرطة ريحية،
-            // تموجات دقيقة وحبيبات متلاشية مع المسافة لتفادي الضجيج البصري.
-            vec2 desertXZ = vDesertWorldPos.xz;
-            float desertViewDistance = distance(cameraPosition, vDesertWorldPos);
-            float desertMicroFade = 1.0 - smoothstep(145.0, 520.0, desertViewDistance);
-            float sedimentA = desertNoise(desertXZ * 0.018 + 4.0);
-            float sedimentB = desertNoise(desertXZ * 0.052 - 13.0);
-            float sedimentC = desertNoise(desertXZ * 0.14 + 27.0);
-            float sediment = sedimentA * 0.48 + sedimentB * 0.34 + sedimentC * 0.18;
-            vec2 windDir = normalize(vec2(0.83, 0.56));
-            float windCoord = dot(desertXZ, windDir);
-            float windWarp = desertNoise(desertXZ * 0.031 + vec2(7.0, -11.0)) * 2.8;
-            float megaDune = sin(windCoord * 0.092 + windWarp);
-            float duneShoulder = smoothstep(-0.62, 0.72, megaDune);
-            float rippleFine = sin(windCoord * 2.7 + windWarp * 2.1
-                              + desertNoise(desertXZ * 0.22) * 2.4);
-            float rippleCross = sin(dot(desertXZ, vec2(-windDir.y, windDir.x)) * 0.34
-                               + windWarp * 1.7);
-            float grainA = desertNoise(desertXZ * 1.7 + 31.0);
-            float grainB = desertNoise(desertXZ * 4.6 - 19.0);
-            float fineGrain = ((grainA - 0.5) * 0.65 + (grainB - 0.5) * 0.35)
-                              * mix(0.12, 1.0, desertMicroFade);
-            float slopeReveal = smoothstep(0.08, 0.58, vDesertSlope);
-            float heightTint = smoothstep(-7.0, 5.0, vDesertWorldPos.y);
-            float leeShade = smoothstep(0.35, 0.95, megaDune) * slopeReveal;
-            vec3 coolShadowSand = vec3(0.82, 0.76, 0.70);
-            vec3 warmSunSand = vec3(1.075, 1.015, 0.925);
-            vec3 paleCrestSand = vec3(1.105, 1.035, 0.935);
-            float layerTone = (sediment - 0.5) * 0.105
-                            + rippleFine * 0.012 * desertMicroFade
-                            + rippleCross * 0.006 * desertMicroFade
-                            + fineGrain * 0.032;
-            vec3 sandPalette = mix(coolShadowSand, warmSunSand, 0.34 + heightTint * 0.20);
-            sandPalette = mix(sandPalette, paleCrestSand, duneShoulder * 0.12);
-            diffuseColor.rgb *= sandPalette;
-            diffuseColor.rgb *= 1.0 + layerTone;
-            diffuseColor.rgb *= 1.0 - leeShade * 0.075;`
+            vec2 dXZ = vDesertWorldPos.xz;
+            float dView = distance(cameraPosition, vDesertWorldPos);
+            // رسوبات لونية واسعة: ذهبي، عسلي، أصفر مغبر، برتقالي رملي خفيف
+            float sed = desertNoise(dXZ * 0.012 + 3.0) * 0.5 + desertNoise(dXZ * 0.034) * 0.3 + desertNoise(dXZ * 0.11 + 17.0) * 0.2;
+            vec3 tint = mix(vec3(1.03, 0.98, 0.90), vec3(1.02, 0.92, 0.78), smoothstep(0.25, 0.7, sed));
+            tint = mix(tint, vec3(0.99, 0.98, 0.92), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.55);
+            tint = mix(tint, vec3(1.02, 0.88, 0.76), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.5);
+            diffuseColor.rgb *= tint;
+            // تراب أغمق في المنخفضات، وقمم أفتح تحت الشمس
+            diffuseColor.rgb *= mix(vec3(0.88, 0.82, 0.76), vec3(1.04, 1.03, 1.0), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
+            // خطوط دقيقة موازية للرياح + حبيبات تتلاشى مع المسافة
+            float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
+            float fineF = 1.0 - smoothstep(120.0, 420.0, dView);
+            diffuseColor.rgb *= 1.0 + (streak - 0.5) * 0.10 * mix(0.3, 1.0, fineF) + (desertNoise(dXZ * 3.1) - 0.5) * 0.07 * fineF;
+            diffuseColor.rgb *= 1.0 - smoothstep(0.10, 0.62, vDesertSlope) * 0.05;`
           )
           .replace(
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
             float desertRoughViewDistance = distance(cameraPosition, vDesertWorldPos);
-            float desertRoughMicroFade = 1.0 - smoothstep(145.0, 520.0, desertRoughViewDistance);
-            vec2 roughUV = vDesertWorldPos.xz;
-            float desertRoughDetail = desertNoise(roughUV * 0.24 + 31.0);
-            float desertGrainRough = desertNoise(roughUV * 1.9 - 8.0);
-            float desertRidgeRough = abs(sin(dot(roughUV, vec2(0.83, 0.56)) * 5.7
-                                      + desertNoise(roughUV * 0.04) * 2.0));
+            float desertRoughMicroFade = 1.0 - smoothstep(180.0, 560.0, desertRoughViewDistance);
+            float desertRoughDetail = desertNoise(vDesertWorldPos.xz * 0.19 + 31.0);
+            float desertRidgeRough = abs(sin(dot(vDesertWorldPos.xz, vec2(0.84, 0.54)) * 4.8));
             roughnessFactor = clamp(roughnessFactor
-              + (desertRoughDetail - 0.5) * 0.075 * mix(0.18, 1.0, desertRoughMicroFade)
-              + (desertGrainRough - 0.5) * 0.035 * desertRoughMicroFade
-              + desertRidgeRough * 0.026 * mix(0.25, 1.0, desertRoughMicroFade)
-              + vDesertSlope * 0.035, 0.70, 1.0);`
+              + (desertRoughDetail - 0.5) * 0.055 * mix(0.25, 1.0, desertRoughMicroFade)
+              + desertRidgeRough * 0.018 * mix(0.35, 1.0, desertRoughMicroFade)
+              + vDesertSlope * 0.025, 0.72, 1.0);`
           )
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
             totalEmissiveRadiance += vec3(1.0, 0.65, 0.22) * vSandGlow * 0.55;`
+          )
+          .replace(
+            '#include <normal_fragment_maps>',
+            `#include <normal_fragment_maps>
+            {
+              // تموجات رياح عالمية الإحداثيات متعامدة مع اتجاه الرياح + حبيبات مجهرية؛ تتلاشى بحسب المسافة
+              vec2 pp = vDesertWorldPos.xz;
+              float vd = distance(cameraPosition, vDesertWorldPos);
+              float fadeA = 1.0 - smoothstep(22.0, 95.0, vd);
+              float fadeB = 1.0 - smoothstep(70.0, 280.0, vd);
+              float flatK = 1.0 - smoothstep(0.30, 0.70, vDesertSlope);
+              vec2 wA = vec2(0.8192, -0.5736);
+              vec2 wB = vec2(0.9397, -0.3420);
+              float gA = cos(dot(pp, wA) * 6.6 + desertNoise(pp * 0.21) * 5.0) * 0.26 * fadeA * flatK;
+              float gB = cos(dot(pp, wB) * 2.55 + desertNoise(pp * 0.09 + 8.0) * 6.0) * 0.22 * fadeB;
+              vec2 gp = pp * 7.5;
+              float g0 = desertNoise(gp);
+              vec2 grain = vec2(desertNoise(gp + vec2(0.35, 0.0)) - g0, desertNoise(gp + vec2(0.0, 0.35)) - g0) * 0.55 * fadeA;
+              vec2 gr = wA * gA + wB * gB + grain;
+              normal = normalize(normal - (viewMatrix * vec4(gr.x, 0.0, gr.y, 0.0)).xyz * 0.9);
+            }`
+          )
+          .replace(
+            '#include <dithering_fragment>',
+            `#include <dithering_fragment>
+            {
+              // منظور جوي: غبار دافئ قريب يتحول تدريجياً إلى لون توهج الأفق، دون ضباب كثيف
+              float hd = distance(cameraPosition, vDesertWorldPos);
+              float hf = min(1.0 - exp(-pow(hd * uHazeK, 1.55)), 0.82);
+              hf = max(hf, smoothstep(840.0, 1160.0, hd));
+              gl_FragColor.rgb = mix(gl_FragColor.rgb, mix(uHazeNear, uHazeFar, smoothstep(60.0, 900.0, hd)), hf);
+            }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-cinematic-multiscale-sediment-v9'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-rebuild-v8'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4273,11 +4243,14 @@ function cruiseFrame(dt) {
         return g;
       }
 
-      function createDesertTile(tileX, tileZ) {
+      function createDesertTile(tileX, tileZ, camX, camZ) {
         const centerX = tileX * tileWidth - 360 + tileWidth * 0.5;
         const centerZ = tileZ * tileDepth - 320 + tileDepth * 0.5;
+        const tileDist = Math.hypot(centerX - (camX || 0), centerZ - (camZ === undefined ? 169 : camZ));
+        const startLvl = tileDist < 300 ? 0 : (tileDist < 560 ? 1 : 2);
+        const startLod = desertLODLevels[startLvl];
         const tileMesh = new THREE.Mesh(
-          buildDesertTileGeometry(centerX, centerZ, tileWidth, tileDepth, tileSegmentsX, tileSegmentsZ),
+          buildDesertTileGeometry(centerX, centerZ, tileWidth, tileDepth, startLod.segmentsX, startLod.segmentsZ),
           desertMat
         );
         tileMesh.name = 'Desert_Tile_' + tileX + '_' + tileZ;
@@ -4285,17 +4258,16 @@ function cruiseFrame(dt) {
         tileMesh.userData.tileX = tileX;
         tileMesh.userData.tileZ = tileZ;
         tileMesh.userData.worldCenter = new THREE.Vector3(centerX, 0, centerZ);
-        tileMesh.userData.lodGeometries = [tileMesh.geometry, null, null];
-        tileMesh.userData.skirtGeometries = [
-          buildDesertTileSkirtGeometry(tileMesh.geometry, tileSegmentsX, tileSegmentsZ, 9),
-          null, null
-        ];
-        const skirtMesh = new THREE.Mesh(tileMesh.userData.skirtGeometries[0], desertSkirtMaterial);
+        tileMesh.userData.lodGeometries = [null, null, null];
+        tileMesh.userData.lodGeometries[startLvl] = tileMesh.geometry;
+        tileMesh.userData.skirtGeometries = [null, null, null];
+        tileMesh.userData.skirtGeometries[startLvl] = buildDesertTileSkirtGeometry(tileMesh.geometry, startLod.segmentsX, startLod.segmentsZ, 16);
+        const skirtMesh = new THREE.Mesh(tileMesh.userData.skirtGeometries[startLvl], desertSkirtMaterial);
         skirtMesh.name = tileMesh.name + '_EdgeSkirt';
         skirtMesh.frustumCulled = true;
         tileMesh.add(skirtMesh);
         tileMesh.userData.skirtMesh = skirtMesh;
-        tileMesh.userData.lodLevel = 0;
+        tileMesh.userData.lodLevel = startLvl;
         desertMesh.add(tileMesh);
         desertTileMeshes.push(tileMesh);
         desertTileMap.set(tileX + ':' + tileZ, tileMesh);
@@ -4315,7 +4287,7 @@ function cruiseFrame(dt) {
 
       // البداية تحتفظ بتغطية العالم السابقة 3×2، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
       for (let tz = 0; tz < 2; tz++) {
-        for (let tx = 0; tx < 3; tx++) createDesertTile(tx, tz);
+        for (let tx = 0; tx < 3; tx++) { try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); } }
       }
       desertMesh.userData.tiles = desertTileMeshes;
       desertMesh.userData.lodLevels = desertLODLevels;
@@ -4356,11 +4328,11 @@ function cruiseFrame(dt) {
           if (centerTileX !== desertStreamCenterX || centerTileZ !== desertStreamCenterZ) {
             desertStreamCenterX = centerTileX;
             desertStreamCenterZ = centerTileZ;
-            const radius = 1;
             desertPendingKeep = new Set();
             const candidates = [];
-            for (let z = centerTileZ - radius; z <= centerTileZ + radius; z++) {
-              for (let x = centerTileX - radius; x <= centerTileX + radius; x++) {
+            // نافذة ممتدة نحو الأفق (3 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
+            for (let z = centerTileZ - 3; z <= centerTileZ; z++) {
+              for (let x = centerTileX - 2; x <= centerTileX + 2; x++) {
                 const key = x + ':' + z;
                 desertPendingKeep.add(key);
                 if (!desertTileMap.has(key)) {
@@ -4379,7 +4351,7 @@ function cruiseFrame(dt) {
           const next = desertPendingTiles.shift();
           const key = next.x + ':' + next.z;
           if (!desertTileMap.has(key)) {
-            createDesertTile(next.x, next.z);
+            createDesertTile(next.x, next.z, desertCameraLocal.x, desertCameraLocal.z);
             desertChunksCreated++;
           }
           desertStreamBuildFrame++;
@@ -4433,7 +4405,7 @@ function cruiseFrame(dt) {
               const cz = tile.userData.worldCenter.z;
               const g = buildDesertTileGeometry(cx, cz, tileWidth, tileDepth, lod.segmentsX, lod.segmentsZ);
               tile.userData.lodGeometries[nextLevel] = g;
-              tile.userData.skirtGeometries[nextLevel] = buildDesertTileSkirtGeometry(g, lod.segmentsX, lod.segmentsZ, 9);
+              tile.userData.skirtGeometries[nextLevel] = buildDesertTileSkirtGeometry(g, lod.segmentsX, lod.segmentsZ, 16);
             }
             tile.geometry = tile.userData.lodGeometries[nextLevel];
             tile.userData.skirtMesh.geometry = tile.userData.skirtGeometries[nextLevel];
@@ -4473,11 +4445,11 @@ function cruiseFrame(dt) {
       };
 
       // إضاءة القمر الساطعة والمتوازنة لإبراز قمم الكثبان الرملية وتموجاتها في القرب والبعد دون تبييض
-      const moonLight = new THREE.DirectionalLight(0xe5e0cf, 1.02);
-      moonLight.position.set(55, 68, 30);
+      const moonLight = new THREE.DirectionalLight(0xffd2a0, 2.4);
+      moonLight.position.set(-70, 24, -25);
       landingGroup.add(moonLight);
 
-      const skyFillLight = new THREE.HemisphereLight(0x8293b8, 0x493729, 0.48);
+      const skyFillLight = new THREE.HemisphereLight(0x7f8fc4, 0xb08a62, 0.70);
       landingGroup.add(skyFillLight);
 
       const horizonWarmLight = new THREE.PointLight(0xe0a071, 0.66, 460);
@@ -4498,7 +4470,7 @@ function cruiseFrame(dt) {
       horizonGlow.position.set(0, 14, -360);
       horizonGlow.scale.set(580, 72, 1);
       landingGroup.add(horizonGlow);
-      const rimLight = new THREE.DirectionalLight(0xb58bcf, 0.10); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(0xffc89a, 0.30); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
       const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x6254b4, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false }));
       horizonHaze.position.set(0, 24, -364); horizonHaze.scale.set(760, 130, 1); landingGroup.add(horizonHaze);
 
@@ -4704,27 +4676,41 @@ function cruiseFrame(dt) {
       });
 
       // ذرات رمال ذهبية خفيفة تذروها الرياح فوق قمم الكثبان الرملية
-      const WIND_SAND_COUNT = 750;
+      const WIND_SAND_COUNT = (isCoarsePointer || hwThreads <= 4) ? 700 : 1300;
       const windSandGeo = new THREE.BufferGeometry();
       const windSandArr = new Float32Array(WIND_SAND_COUNT * 3);
-      for (let i = 0; i < WIND_SAND_COUNT; i++) {
-        const wx = (Math.random() - 0.5) * 340;
-        const wz = -10 - Math.random() * 280;
-        const groundY = evalDuneHeight(wx, wz + 165) - 5.2;
+      const windGround = new Float32Array(WIND_SAND_COUNT);
+      const windSpd = new Float32Array(WIND_SAND_COUNT);
+      const windHz = new Float32Array(WIND_SAND_COUNT);
+      const windPh = new Float32Array(WIND_SAND_COUNT);
+      const windAmp = new Float32Array(WIND_SAND_COUNT);
+      let windFrame = 0;
+      // رياح موحّدة الاتجاه (DUNE_W) مع سرعات وقفزات (saltation) متفاوتة؛ قلة من الجسيمات تتصاعد كعمود غبار خفيف
+      function windRespawn(i, anywhere) {
+        let wx, wz;
+        if (anywhere) { wx = (Math.random() - 0.5) * 340; wz = -22 - Math.random() * 262; }
+        else if (Math.random() < 0.55) { wx = -170; wz = -285 + Math.random() * 263; }
+        else { wx = -170 + Math.random() * 340; wz = -22; }
+        windGround[i] = evalDuneHeight(wx, wz + 165) - 5.5;
+        windSpd[i] = 5 + Math.random() * 8;
+        windHz[i] = 1.5 + Math.random() * 3.5;
+        windPh[i] = Math.random() * 6.283;
+        windAmp[i] = Math.random() < 0.06 ? 2.0 + Math.random() * 3.5 : 0.1 + Math.random() * 0.9;
         windSandArr[i * 3] = wx;
-        windSandArr[i * 3 + 1] = groundY + 0.4 + Math.random() * 3.8;
+        windSandArr[i * 3 + 1] = windGround[i] + 0.3;
         windSandArr[i * 3 + 2] = wz;
       }
+      try { for (let i = 0; i < WIND_SAND_COUNT; i++) windRespawn(i, true); } catch (e) { window.__dg('windInit', e); }
       windSandGeo.setAttribute('position', new THREE.BufferAttribute(windSandArr, 3));
       landingGroup.add(
         new THREE.Points(
           windSandGeo,
           new THREE.PointsMaterial({
             map: glowTexGold,
-            color: 0xfcd34d,
-            size: 1.5,
+            color: 0xf2d6a2,
+            size: 0.8,
             transparent: true,
-            opacity: 0.48,
+            opacity: 0.5,
             blending: THREE.AdditiveBlending,
             depthWrite: false
           })
@@ -5007,8 +4993,7 @@ function cruiseFrame(dt) {
                 vec3 whiteHot = vec3(1.0, 1.0, 0.98);
                 vec3 burnTint = mix(fieryMid, fieryHot, clamp(coreHeat * 1.45, 0.0, 1.0));
                 burnTint = mix(burnTint, whiteHot, clamp(coreHeat * coreHeat * 1.35, 0.0, 1.0));
-                finalColor = mix(finalColor, burnTint * plasmaFlicker * 1.85, clamp(coreHeat * 1.65, 0.0, 1.0));
-                pos.y += sin(uTime * 20.0 + aRandom.y * 6.0) * coreHeat * 3.2;
+                finalColor = mix(finalColor, burnTint * plasmaFlicker * 1.85, clamp(coreHeat * 1.65, 0.0, 1.0));                pos.y += sin(uTime * 20.0 + aRandom.y * 6.0) * coreHeat * 3.2;
               }
 
               if (uBlastProgress > 0.001) {
@@ -5035,6 +5020,7 @@ function cruiseFrame(dt) {
 
               float sizeScale = aRandom.x * (1.15 + uCamProximity * 0.22 + uBurnIntensity * 0.45 + uBlastProgress * 0.95);
               gl_PointSize = clamp((sizeScale * 195.0 * uPixelRatio) / max(-mvPosition.z, 1.0), 2.5, 22.0);
+
               vColor = finalColor;
               vPhase = aRandom.y + uTime * 2.2;
               vAlpha = clamp(0.9 + 0.1 * sin(vPhase), 0.45, 1.0) * uArrivalAlpha;
@@ -6006,8 +5992,7 @@ function cruiseFrame(dt) {
         const clamped = Math.max(MIN_RENDER_DPR, Math.min(tierCap, nextDPR));
         if (Math.abs(clamped - currentDPR) < 0.035) return;
         currentDPR = clamped;
-        renderer.setPixelRatio(currentDPR);
-        if (composer) composer.setPixelRatio(currentDPR);
+        renderer.setPixelRatio(currentDPR);        if (composer) composer.setPixelRatio(currentDPR);
         if (galaxyUniforms && galaxyUniforms.uPixelRatio) galaxyUniforms.uPixelRatio.value = currentDPR;
         const w = Math.max(1, window.innerWidth || 1), h = Math.max(1, window.innerHeight || 1);
         if (lensPass && lensPass.uniforms.uTexel) lensPass.uniforms.uTexel.value.set(1 / (w * currentDPR), 1 / (h * currentDPR));
@@ -6034,7 +6019,8 @@ function cruiseFrame(dt) {
           });
         }
         if (window.__galSt) {
-          const showGalStars = galaxyGroup.visible && state !== 'WARP';          window.__galSt.visible = showGalStars;
+          const showGalStars = galaxyGroup.visible && state !== 'WARP';
+          window.__galSt.visible = showGalStars;
           if (showGalStars) { window.__galSt.position.copy(camera.position); window.__galSt.rotation.y = galaxyGroup.rotation.y * 0.25; }
         }
 
@@ -6079,12 +6065,11 @@ function cruiseFrame(dt) {
         // 1) حالة الشاشة الصحراوية الليلية
         if (state === 'LANDING') {
           cineLandingUpdate(dt);
-          updateDesertStreaming(dt);
-          updateDesertLOD(dt);
+          try { updateDesertStreaming(dt); updateDesertLOD(dt); } catch (e) { if (!window.__e1) { window.__e1 = 1; window.__dg('streamLOD', e); } }
           { const tt = totalElapsedSec, pn = window.__pnt || { x: 0, y: 0 };
             horizonWarmLight.intensity = 0.52 + Math.sin(tt * 0.8) * 0.045;
             horizonHaze.material.opacity = 0.16 + Math.sin(tt * 0.5 + 1.0) * 0.025;
-            rimLight.position.x = -60 + pn.x * 50; rimLight.intensity = 0.10 + Math.sin(tt * 0.6) * 0.015; }
+            rimLight.position.x = -60 + pn.x * 50; rimLight.intensity = 0.30 + Math.sin(tt * 0.6) * 0.03; }
         }
 
         // 2) حالة السفر بسرعة الضوء
