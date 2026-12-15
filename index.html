@@ -3195,9 +3195,9 @@ function cruiseFrame(dt) {
         MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 0.86, megaRatio: 0.72, nebCount: 168, clusterCount: 136, computeCount: 10240, volSamples: 8, bloomOn: true, bloomScale: 0.88 },
         LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 0.68, megaRatio: 0.48, nebCount: 112, clusterCount: 88, computeCount: 6144, volSamples: 5, bloomOn: true, bloomScale: 0.72 }
       };
-      window.__qualityRatios = { mega: currentQualityKey === 'LOW' ? 0.48 : (currentQualityKey === 'MEDIUM' ? 0.72 : 1.0) };
       let currentQualityKey = (hwMem <= 2 || hwThreads <= 2) ? 'LOW' : (isCoarsePointer || hwThreads <= 4 ? 'MEDIUM' : 'HIGH');
       let currentQuality = QualityTiers[currentQualityKey];
+      window.__qualityRatios = { mega: currentQualityKey === 'LOW' ? 0.48 : (currentQualityKey === 'MEDIUM' ? 0.72 : 1.0) };
       currentDPR = Math.min(MAX_DPR_TARGET, currentQuality.dprCap);
 
       // مسار WebGL 2 صريح مع تراجع آمن إلى WebGL 1 عند الحاجة
