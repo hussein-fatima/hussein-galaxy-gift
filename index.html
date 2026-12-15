@@ -5483,7 +5483,7 @@ function cruiseFrame(dt) {
         reassembleT = 0;
         glideT = 0;
 
-        currentDPR = MAX_DPR_TARGET;
+        // احتفظ بدقة التصيير التكيفية التي استقر عليها الجهاز؛ لا نفرض أعلى دقة عند العودة.
         renderer.setPixelRatio(currentDPR);
         if (composer) composer.setPixelRatio(currentDPR);
         galaxyUniforms.uPixelRatio.value = currentDPR;
@@ -5503,6 +5503,8 @@ function cruiseFrame(dt) {
         camera.updateProjectionMatrix();
         state = 'REASSEMBLE';
         topGiftBadge.style.opacity = '1';
+        // أعد تشغيل محرك المجرة عند طلب العودة إليها فقط.
+        wakeMainLoop();
       }
 
       btnReturnGalaxy.addEventListener('click', handleReturnGalaxy);
@@ -5945,8 +5947,25 @@ function cruiseFrame(dt) {
       let mainLoopActive = true;
       let mainFrameHandle = 0;
 
+      // حلقة المشهد ثلاثي الأبعاد تعمل فقط أثناء المراحل السينمائية النشطة.
+      function pauseMainLoop() {
+        mainLoopActive = false;
+        if (mainFrameHandle) cancelAnimationFrame(mainFrameHandle);
+        mainFrameHandle = 0;
+      }
+
+      function wakeMainLoop() {
+        if (document.hidden || state === 'RADIANT_MESSAGE' || mainLoopActive) return;
+        mainLoopActive = true;
+        lastFrameTime = performance.now();
+        mainFrameHandle = requestAnimationFrame(animate);
+      }
+
       function animate(now) {
-        if (!mainLoopActive || document.hidden) return;
+        if (!mainLoopActive || document.hidden || state === 'RADIANT_MESSAGE') {
+          if (state === 'RADIANT_MESSAGE') pauseMainLoop();
+          return;
+        }
         mainFrameHandle = requestAnimationFrame(animate);
 
         const rawDt = (now - lastFrameTime) / 1000;
@@ -5955,8 +5974,22 @@ function cruiseFrame(dt) {
         totalElapsedSec += dt;
         cineTick(dt);
         window.__starT.value = totalElapsedSec;
-        if (window.__skyL && window.__pnt) window.__skyL.forEach(function (L, i) { L.rotation.y += (window.__pnt.x * 0.05 * (i + 1) - L.rotation.y) * 0.04; L.rotation.x += (window.__pnt.y * 0.03 * (i + 1) - L.rotation.x) * 0.04; });
-        if (window.__galSt) { window.__galSt.visible = galaxyGroup.visible && state !== 'WARP'; window.__galSt.position.copy(camera.position); window.__galSt.rotation.y = galaxyGroup.rotation.y * 0.25; }
+        // لا نحدّث طبقات السماء إلا في مشهدي الصحراء/الغلاف الجوي.
+        if ((state === 'LANDING' || state === 'ATMO') && window.__skyL && window.__pnt) {
+          window.__skyL.forEach(function (L, i) {
+            L.rotation.y += (window.__pnt.x * 0.05 * (i + 1) - L.rotation.y) * 0.04;
+            L.rotation.x += (window.__pnt.y * 0.03 * (i + 1) - L.rotation.x) * 0.04;
+          });
+        }
+        // النجوم البعيدة لا تُحدّث موضعها/دورانها ما لم تكن طبقة المجرة ظاهرة.
+        if (window.__galSt) {
+          const showGalacticStars = galaxyGroup.visible && state !== 'WARP';
+          window.__galSt.visible = showGalacticStars;
+          if (showGalacticStars) {
+            window.__galSt.position.copy(camera.position);
+            window.__galSt.rotation.y = galaxyGroup.rotation.y * 0.25;
+          }
+        }
 
         // قياس الأداء الفعلي وضبط الجودة التكيفية ديناميكياً (بدون افتراض 120 FPS)
         const frameMs = Math.min(rawDt * 1000, 100);
@@ -6367,6 +6400,8 @@ function cruiseFrame(dt) {
                 finalMessageScreen.setAttribute('aria-hidden', 'false');
                 playFinalChord();
                 startFinalFx();
+                // شاشة الرسالة لها حلقتها المستقلة؛ أوقف محرك المشهد الخلفي بالكامل.
+                pauseMainLoop();
                 setTimeout(() => btnReturnGalaxy.focus({ preventScroll: true }), 2600);
               }
             }
@@ -6506,11 +6541,7 @@ function cruiseFrame(dt) {
           fLoop = false;
           return;
         }
-        lastFrameTime = performance.now();
-        if (!mainLoopActive) {
-          mainLoopActive = true;
-          mainFrameHandle = requestAnimationFrame(animate);
-        }
+        if (state !== 'RADIANT_MESSAGE') wakeMainLoop();
         if (finalMessageScreen.classList.contains('visible') && !fLoop) {
           fLoop = true;
           fLast = performance.now();
@@ -6526,8 +6557,7 @@ function cruiseFrame(dt) {
       renderer.domElement.addEventListener('webglcontextrestored', function () {
         if (document.hidden) return;
         lastFrameTime = performance.now();
-        mainLoopActive = true;
-        mainFrameHandle = requestAnimationFrame(animate);
+        if (state !== 'RADIANT_MESSAGE') wakeMainLoop();
         syncViewport();
       }, false);
 
