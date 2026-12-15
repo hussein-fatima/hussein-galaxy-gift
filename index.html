@@ -7643,6 +7643,9 @@ function v4Reset() {
 
       function startFinalFx() {
         fxResize();
+        // Build glow sprites before the first animated frame to avoid a one-time canvas allocation hitch.
+        for (let i = 0; i < HUES.length; i++) glowDot(0, 0, 0, HUES[i], 0);
+        fctx.clearRect(0, 0, fxW, fxH);
         motes = Array.from({ length: 48 }, mkMote);
         sparks = []; sparkCount = 0;
         ptr.x = ptr.tx = fxW / 2; ptr.y = ptr.ty = fxH * 0.46; ptr.on = false;
