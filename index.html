@@ -4145,36 +4145,59 @@ function cruiseFrame(dt) {
           .replace(
             '#include <color_fragment>',
             `#include <color_fragment>
-            // طبقات لونية مكانية: ترسبات واسعة، حبيبات دقيقة، وآثار رياح مائلة.
+            // نظام خامات صحراوي متعدد المقاييس: رواسب واسعة، أشرطة ريحية،
+            // تموجات دقيقة وحبيبات متلاشية مع المسافة لتفادي الضجيج البصري.
             vec2 desertXZ = vDesertWorldPos.xz;
-            float sediment = desertNoise(desertXZ * 0.035) * 0.55
-                           + desertNoise(desertXZ * 0.11 + 17.0) * 0.30
-                           + desertNoise(desertXZ * 0.42 - 9.0) * 0.15;
-            float windRidges = sin(dot(desertXZ, normalize(vec2(0.84, 0.54))) * 5.2
-                               + desertNoise(desertXZ * 0.075) * 3.0);
             float desertViewDistance = distance(cameraPosition, vDesertWorldPos);
-            float desertMicroFade = 1.0 - smoothstep(180.0, 560.0, desertViewDistance);
-            float fineGrain = (desertNoise(desertXZ * 2.8) - 0.5) * mix(0.22, 1.0, desertMicroFade);
-            float slopeReveal = smoothstep(0.10, 0.62, vDesertSlope);
+            float desertMicroFade = 1.0 - smoothstep(145.0, 520.0, desertViewDistance);
+            float sedimentA = desertNoise(desertXZ * 0.018 + 4.0);
+            float sedimentB = desertNoise(desertXZ * 0.052 - 13.0);
+            float sedimentC = desertNoise(desertXZ * 0.14 + 27.0);
+            float sediment = sedimentA * 0.48 + sedimentB * 0.34 + sedimentC * 0.18;
+            vec2 windDir = normalize(vec2(0.83, 0.56));
+            float windCoord = dot(desertXZ, windDir);
+            float windWarp = desertNoise(desertXZ * 0.031 + vec2(7.0, -11.0)) * 2.8;
+            float megaDune = sin(windCoord * 0.092 + windWarp);
+            float duneShoulder = smoothstep(-0.62, 0.72, megaDune);
+            float rippleFine = sin(windCoord * 2.7 + windWarp * 2.1
+                              + desertNoise(desertXZ * 0.22) * 2.4);
+            float rippleCross = sin(dot(desertXZ, vec2(-windDir.y, windDir.x)) * 0.34
+                               + windWarp * 1.7);
+            float grainA = desertNoise(desertXZ * 1.7 + 31.0);
+            float grainB = desertNoise(desertXZ * 4.6 - 19.0);
+            float fineGrain = ((grainA - 0.5) * 0.65 + (grainB - 0.5) * 0.35)
+                              * mix(0.12, 1.0, desertMicroFade);
+            float slopeReveal = smoothstep(0.08, 0.58, vDesertSlope);
             float heightTint = smoothstep(-7.0, 5.0, vDesertWorldPos.y);
-            vec3 coolShadowSand = vec3(0.88, 0.82, 0.78);
-            vec3 warmSediment = vec3(1.045, 0.985, 0.91);
-            float layerTone = (sediment - 0.5) * 0.075 + windRidges * 0.012 + fineGrain * 0.018;
-            diffuseColor.rgb *= mix(coolShadowSand, warmSediment, 0.42 + heightTint * 0.18);
+            float leeShade = smoothstep(0.35, 0.95, megaDune) * slopeReveal;
+            vec3 coolShadowSand = vec3(0.82, 0.76, 0.70);
+            vec3 warmSunSand = vec3(1.075, 1.015, 0.925);
+            vec3 paleCrestSand = vec3(1.105, 1.035, 0.935);
+            float layerTone = (sediment - 0.5) * 0.105
+                            + rippleFine * 0.012 * desertMicroFade
+                            + rippleCross * 0.006 * desertMicroFade
+                            + fineGrain * 0.032;
+            vec3 sandPalette = mix(coolShadowSand, warmSunSand, 0.34 + heightTint * 0.20);
+            sandPalette = mix(sandPalette, paleCrestSand, duneShoulder * 0.12);
+            diffuseColor.rgb *= sandPalette;
             diffuseColor.rgb *= 1.0 + layerTone;
-            diffuseColor.rgb *= 1.0 - slopeReveal * 0.028;`
+            diffuseColor.rgb *= 1.0 - leeShade * 0.075;`
           )
           .replace(
             '#include <roughnessmap_fragment>',
             `#include <roughnessmap_fragment>
             float desertRoughViewDistance = distance(cameraPosition, vDesertWorldPos);
-            float desertRoughMicroFade = 1.0 - smoothstep(180.0, 560.0, desertRoughViewDistance);
-            float desertRoughDetail = desertNoise(vDesertWorldPos.xz * 0.19 + 31.0);
-            float desertRidgeRough = abs(sin(dot(vDesertWorldPos.xz, vec2(0.84, 0.54)) * 4.8));
+            float desertRoughMicroFade = 1.0 - smoothstep(145.0, 520.0, desertRoughViewDistance);
+            vec2 roughUV = vDesertWorldPos.xz;
+            float desertRoughDetail = desertNoise(roughUV * 0.24 + 31.0);
+            float desertGrainRough = desertNoise(roughUV * 1.9 - 8.0);
+            float desertRidgeRough = abs(sin(dot(roughUV, vec2(0.83, 0.56)) * 5.7
+                                      + desertNoise(roughUV * 0.04) * 2.0));
             roughnessFactor = clamp(roughnessFactor
-              + (desertRoughDetail - 0.5) * 0.055 * mix(0.25, 1.0, desertRoughMicroFade)
-              + desertRidgeRough * 0.018 * mix(0.35, 1.0, desertRoughMicroFade)
-              + vDesertSlope * 0.025, 0.72, 1.0);`
+              + (desertRoughDetail - 0.5) * 0.075 * mix(0.18, 1.0, desertRoughMicroFade)
+              + (desertGrainRough - 0.5) * 0.035 * desertRoughMicroFade
+              + desertRidgeRough * 0.026 * mix(0.25, 1.0, desertRoughMicroFade)
+              + vDesertSlope * 0.035, 0.70, 1.0);`
           )
           .replace(
             '#include <emissivemap_fragment>',
@@ -4182,7 +4205,7 @@ function cruiseFrame(dt) {
             totalEmissiveRadiance += vec3(1.0, 0.65, 0.22) * vSandGlow * 0.55;`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-layered-sand-v7-warm-plateaus'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-cinematic-multiscale-sediment-v9'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
