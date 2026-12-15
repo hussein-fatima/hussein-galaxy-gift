@@ -2166,14 +2166,14 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         Y0: 8.2,
         Y_SPACE: 4200,
         LOOK_LAUNCH: new THREE.Vector3(0, 752, -1454).normalize(),
-        LOOK_UP: new THREE.Vector3(0, 0.95, -0.31).normalize(),
+        LOOK_UP: new THREE.Vector3(0, 1, 0).normalize(),
         LOOK_SPACE: new THREE.Vector3(0, 0.055, -1.0).normalize(),
         EARTH_POS: new THREE.Vector3(0, 1420, -3250),
         EARTH_R: 2500,
         SUN_POS: new THREE.Vector3(2350, 4620, -4150),
         MOON_POS: new THREE.Vector3(-2250, 4600, -4000),
         G: new THREE.Vector3(0, 4640, -3550),
-        DIR: new THREE.Vector3(0, 0.95, -0.31).normalize()
+        DIR: new THREE.Vector3(0, 1, 0).normalize()
       };
 
       const atSmooth = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -2959,21 +2959,38 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           'varying vec2 vUv;uniform float uT,uOp,uFlow,uFlash,uAsp,uHeat,uStorm,uQ,uDust;uniform vec2 uWind;',
           'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
           'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}',
-          'float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*vn(p);p=p*2.05+vec2(1.7,9.2);a*=.5;}return s;}',
+          'float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}',
           'void main(){',
-          ' vec2 q=(vUv-.5)*vec2(uAsp,1.);float r=length(q)+1e-4;vec2 dir=q/r;',
-          ' float rad=log(r+.10)*2.3-uFlow;',
-          ' vec2 c=dir*rad+dir.yx*5.3+uWind*.9;',
-          ' float n=fb(c);',
-          ' float n2=uQ>.5?fb(c*1.9+vec2(7.1,-uFlow*1.5)+n*1.4):n;',
-          ' float edge=smoothstep(.10,.85,r);',
-          ' float dens=smoothstep(.30,.80,n*.6+n2*.55)*edge*(uStorm+uDust*.9);',
-          ' vec3 fog=mix(vec3(.045,.035,.15),vec3(.22,.15,.44),n2);',
-          ' fog=mix(fog,vec3(.34,.24,.12)*(.5+n2),clamp(uDust,0.,1.)*.75);',
-          ' fog+=vec3(1.,.42,.10)*uHeat*pow(edge,1.6)*n2*.85;',
-          ' float fl=uFlash*(.35+.65*n2)*(.35+.65*smoothstep(.15,.9,r*1.25));',
-          ' vec3 col=fog+vec3(.62,.55,1.)*fl*1.5;',
-          ' gl_FragColor=vec4(col,clamp(dens*.60+fl*.50,0.,.78)*uOp);',
+          ' vec2 uv=vUv;vec2 q=(uv-.5)*vec2(uAsp,1.);',
+          ' vec2 wind=vec2(uWind.x*.018,-.34-uWind.y*.012);',
+          ' vec2 adv=q*vec2(1.15,1.75)+wind*uFlow;',
+          ' float n0=fb(adv*3.2+vec2(uT*.10,-uFlow*1.8));',
+          ' float n1=fb(adv*7.4+vec2(-uT*.17,uFlow*2.6)+n0*1.7);',
+          ' float n2=fb(adv*15.0+vec2(uT*.23,-uFlow*3.8)+n1*1.4);',
+          ' float edge=smoothstep(.04,.78,length(q));',
+          ' float curtain=pow(max(0.,sin((uv.y*15.0+n0*3.5+uFlow*2.2)*3.14159)),7.0);',
+          ' float shear=pow(max(0.,1.0-abs(sin((uv.x*5.0+n1*2.0+uWind.x*.04)*3.14159))),5.0);',
+          ' float flowLines=clamp(curtain*.62+shear*.38,0.,1.)*edge;',
+          ' float radius=length(q-vec2(.5*sin(uT*.19),.06*cos(uT*.13)));',
+          ' float waveA=exp(-abs(fract(radius*2.8-uFlow*.72)-.5)*34.0);',
+          ' float waveB=exp(-abs(fract(radius*5.1-uFlow*1.08)-.5)*48.0);',
+          ' float pressure=(waveA*.55+waveB*.32)*(.18+uStorm*.82+uFlash*.25);',
+          ' float vortex=fb(vec2(atan(q.y,q.x)*1.7,length(q)*8.0-uFlow*2.0)+n1*2.0);',
+          ' float cloudBody=smoothstep(.34,.78,n0*.52+n1*.34+n2*.24)*edge;',
+          ' float dens=clamp(cloudBody*(uStorm*.92+uDust*.82)+flowLines*(.10+uStorm*.38)+pressure*.42,0.,1.);',
+          ' vec3 cool=mix(vec3(.018,.025,.085),vec3(.13,.19,.38),n1);',
+          ' vec3 violet=vec3(.24,.18,.48)*(vortex*.42+flowLines*.32);',
+          ' vec3 fog=cool+violet;',
+          ' fog+=vec3(.38,.62,1.0)*(pressure*.65+flowLines*.22);',
+          ' fog=mix(fog,vec3(.42,.23,.12)*(.45+n2),clamp(uDust,0.,1.)*.52);',
+          ' fog+=vec3(1.,.46,.19)*uHeat*pow(edge,1.35)*n2*.92;',
+          ' float thermal=(n1-.5)*(.008+uHeat*.028+uStorm*.012);',
+          ' float shimmer=pow(max(0.,sin((uv.y*38.0+n2*7.0-uT*1.7)*3.14159)),10.0)*uHeat;',
+          ' float fl=uFlash*(.25+.75*n2)*(.25+.75*edge);',
+          ' vec3 col=fog+vec3(.72,.82,1.)*(fl*1.35+shimmer*.55);',
+          ' col+=vec3(.34,.48,.85)*pressure*.85;',
+          ' float alpha=clamp(dens*.58+pressure*.34+fl*.48+shimmer*.10,0.,.86)*uOp;',
+          ' gl_FragColor=vec4(col*(1.0+thermal),alpha);',
           '}'
         ].join('\n');
 
@@ -3018,11 +3035,11 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const Kfire = { rMin: 0.18, spMin: 0.9, spMax: 1.5, sMin: 1.1, sMax: 3.4, sPow: 1.6, lMin: 0.9, lMax: 3.2, sparkP: 0.40, hotP: 1.0, span: 380, back: 100, R: 150, latK: 80, len: 85, sizeK: 1.0, curve: 0.9, gain: 1.25, cA: 0xfff0c8, cB: 0xff8a2a, cC: 0xc2230a, order: 43 };
           const Krib = { rMin: 0.25, spMin: 0.8, spMax: 1.2, sMin: 0.9, sMax: 1.7, sPow: 1.2, lMin: 1.2, lMax: 3.6, sparkP: 0.0, hotP: 0.0, span: 520, back: 120, R: 170, latK: 85, len: 70, sizeK: 1.0, curve: 1.6, gain: 0.70, cA: 0xdfe7ff, cB: 0x9a8cff, cC: 0x4a3ea8, order: 42 };
           const Kdust = { rMin: 0.04, spMin: 0.35, spMax: 1.0, sMin: 0.8, sMax: 2.3, sPow: 2.2, lMin: 0.3, lMax: 1.4, sparkP: 0.2, hotP: 0.1, span: 700, back: 200, R: 260, latK: 120, len: 6, sizeK: 1.0, curve: 0.1, gain: 0.85, cA: 0xf3eaff, cB: 0xb59cff, cC: 0xffd9a0, order: 39 };
-          sysAir = makeSys('air', 3200, 1, Kair);
-          sysNear = makeSys('near', 280, 1, Knear);
-          sysFire = makeSys('fire', 520, 6, Kfire);
-          sysRib = makeSys('rib', 110, 10, Krib);
-          sysDust = makeSys('dust', 1500, 1, Kdust);
+          sysAir = makeSys('air', 4600, 1, Kair);
+          sysNear = makeSys('near', 520, 1, Knear);
+          sysFire = makeSys('fire', 760, 6, Kfire);
+          sysRib = makeSys('rib', 190, 10, Krib);
+          sysDust = makeSys('dust', 2200, 1, Kdust);
           [sysDust, sysAir, sysRib, sysFire, sysNear].forEach(function (s) { g.add(s.mesh); });
           pjPts = mkPts(PJ_N * TRAIL); spPts = mkPts(SP_N); g.add(pjPts.mesh); g.add(spPts.mesh);
 
@@ -3254,17 +3271,17 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const now = AU.ctx.currentTime, L = AU.L, tc = 0.09, p = S.pressure, st = S.storm, ht = S.heat, ig = bell(S.u, 0.06, 0.05);
           const thin = 1 - sm(0.66, 0.95, S.u);
           const sd = Math.pow(spd, 0.9);
-          L.wind.g.gain.setTargetAtTime((0.016 + 0.38 * Math.pow(spd, 1.1) * (0.30 + 0.70 * p)) * thin * (1 + 0.85 * S.shear + 0.65 * S.dust), now, tc);
+          L.wind.g.gain.setTargetAtTime((0.022 + 0.46 * Math.pow(spd, 1.1) * (0.30 + 0.70 * p)) * thin * (1 + 1.05 * S.shear + 0.82 * S.dust), now, tc);
           L.wind.f.frequency.setTargetAtTime(260 + 1500 * Math.pow(spd, 0.8) * (0.5 + 0.5 * p), now, tc);
           if (L.wind.p) L.wind.p.pan.setTargetAtTime(clamp(spX.x / 1.6 + 0.4 * n1(S.u * 40), -0.8, 0.8), now, 0.2);
-          L.rum.g.gain.setTargetAtTime((0.055 + 0.44 * p * sd + 0.38 * ig) * thin, now, 0.2);
+          L.rum.g.gain.setTargetAtTime((0.070 + 0.52 * p * sd + 0.46 * ig + 0.12 * S.vortex) * thin, now, 0.2);
           AU.subG.gain.setTargetAtTime((0.03 + 0.17 * (p + ig * 1.2)) * thin, now, 0.25);
           AU.sub.frequency.setTargetAtTime(28 + 38 * sd + 4 * n1(S.u * 90), now, 0.25);
           L.buf.g.gain.setTargetAtTime((0.04 * ig + (0.26 * S.shakeMag + 0.12 * st + 0.14 * S.vortex) * (0.4 + 0.6 * CF[comfort].cam + 0.0)) * thin, now, 0.1);
           L.buf.f.frequency.setTargetAtTime(120 + 220 * (0.5 + 0.5 * n1(S.u * 140)), now, 0.1);
           if (L.buf.p) L.buf.p.pan.setTargetAtTime(clamp(-spR.x * 8, -0.7, 0.7), now, 0.12);
-          L.hiss.g.gain.setTargetAtTime(0.065 * spd * p * thin, now, tc);
-          L.fire.g.gain.setTargetAtTime(0.20 * ht * thin, now, 0.15);
+          L.hiss.g.gain.setTargetAtTime(0.085 * spd * p * thin, now, tc);
+          L.fire.g.gain.setTargetAtTime(0.26 * ht * thin, now, 0.15);
           L.fire.f.frequency.setTargetAtTime(700 + 700 * ht, now, 0.2);
           if (ht > 0.06 && Math.random() < dt * 3 * (8 + 55 * ht)) {
             const g = 0.05 + 0.17 * ht * Math.random();
@@ -3277,7 +3294,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             const ctx = AU.ctx, t = ctx.currentTime + 0.01, s = ctx.createBufferSource(); s.buffer = AU.noise;
             const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.1;
             f.frequency.setValueAtTime(420, t); f.frequency.exponentialRampToValueAtTime(1900, t + 0.35); f.frequency.exponentialRampToValueAtTime(380, t + 1.0);
-            const gg = ctx.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.linearRampToValueAtTime(0.20 * g, t + 0.16); gg.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
+            const gg = ctx.createGain(); gg.gain.setValueAtTime(0.0001, t); gg.gain.linearRampToValueAtTime(0.25 * g, t + 0.12); gg.gain.exponentialRampToValueAtTime(0.0001, t + 1.05);
             const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
             s.connect(f); f.connect(gg);
             if (pn) { pn.pan.setValueAtTime(-side * 0.75, t); pn.pan.linearRampToValueAtTime(side * 0.35, t + 0.9); gg.connect(pn); pn.connect(AU.bus); } else gg.connect(AU.bus);
@@ -3386,17 +3403,17 @@ function mkPts(n) {
 /* ---------- حارس الأصوات: يمنع التراكم والتشبع ---------- */
 const VOX = { t: [], last: [-1e9, -1e9, -1e9] };
 function allowVoice(cls, now) {
-  const gap = [24, 48, 220][cls];
+  const gap = [14, 28, 120][cls];
   if (now - VOX.last[cls] < gap) return false;
   while (VOX.t.length && now - VOX.t[0] > 700) VOX.t.shift();
-  if (cls < 2 && VOX.t.length >= 18) return false;
+  if (cls < 2 && VOX.t.length >= 30) return false;
   VOX.t.push(now); VOX.last[cls] = now; return true;
 }
 function audioImpact(hx, hy, mag, cls) {
   if (!AU || muted) return;
   if (!allowVoice(cls, performance.now())) return;
   try {
-    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = clamp(0.34 + 0.62 * mag, 0, 0.98);
+    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = clamp(0.42 + 0.68 * mag, 0, 1.0);
     const pn = ctx.createStereoPanner ? ctx.createStereoPanner() : null, out = ctx.createGain(); out.gain.value = 1;
     if (pn) { pn.pan.value = clamp(hx * 0.85, -0.9, 0.9); out.connect(pn); pn.connect(AU.bus); } else out.connect(AU.bus);
     const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine';
@@ -3436,7 +3453,7 @@ function audioWhoosh(side, mag) {
 function audioBoom(mag) {
   if (!AU || muted) return;
   try {
-    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = 0.5 * mag;
+    const ctx = AU.ctx, t = ctx.currentTime + 0.004, g = 0.62 * mag;
     const o = ctx.createOscillator(), og = ctx.createGain(); o.type = 'sine';
     o.frequency.setValueAtTime(64, t); o.frequency.exponentialRampToValueAtTime(26, t + 1.0);
     og.gain.setValueAtTime(0.0001, t); og.gain.linearRampToValueAtTime(g, t + 0.02); og.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
@@ -3485,16 +3502,16 @@ function emitSparks(n, m, hx, hy, cls) {
 
 /* ---------- الارتطام: يحسب الاتجاه والقوة والموضع النسبي ثم يحوّلها إلى إزاحة ودوران واهتزاز وصوت وضوء ---------- */
 function doHit(s) {
-  const cf = CF[comfort], m = s.mag, hx = clamp(s.tx / HZ, -1, 1), hy = clamp(s.ty / HZ, -1, 1), k = cf.cam * (0.55 + 1.2 * m);   /* حتى أصغر جسيم يزيح الكاميرا بوضوح */
-  spX.v += -hx * k * 20; spY.v += -hy * k * 12.5; spR.v += hx * k * 1.18; spW.v += -hx * k * 0.40; spP.v += hy * k * 0.36; spF.v += m * 38 * cf.fov;
-  if (Math.abs(hx) < 0.15 && Math.abs(hy) < 0.15) spY.v += -k * 7.5;   /* اصطدام أمامي مباشر: دفعة عمودية */
-  S.hitShake = Math.max(S.hitShake, m * 1.45 * cf.cam);
-  S.burst = Math.max(S.burst, m * 0.9);
+  const cf = CF[comfort], m = s.mag, hx = clamp(s.tx / HZ, -1, 1), hy = clamp(s.ty / HZ, -1, 1), k = cf.cam * (0.78 + 1.48 * m);   /* حتى أصغر جسيم يزيح الكاميرا بوضوح */
+  spX.v += -hx * k * 29; spY.v += -hy * k * 18; spR.v += hx * k * 1.55; spW.v += -hx * k * 0.48; spP.v += hy * k * 0.28; spF.v += m * 48 * cf.fov;
+  if (Math.abs(hx) < 0.15) spY.v += -k * 10.5;   /* اصطدام أمامي مباشر: دفعة عمودية */
+  S.hitShake = Math.max(S.hitShake, m * 1.85 * cf.cam);
+  S.burst = Math.max(S.burst, m * 1.18);
   if (m > 0.4 && (S.fCool || 0) <= 0 && cf.flash > 0.2) { S.flash = Math.max(S.flash, (0.18 + 0.4 * m) * cf.flash); S.fCool = 0.45; }
   const sx = 0.5 + hx * 0.38, sy = 0.5 + hy * 0.30;
   pushRip(0, m * 1.1, sx, sy, 0.45 + 0.6 * m);
   lensAt(sx, 1 - sy, m);
-  emitSparks(s.cls === 0 ? 16 : s.cls === 1 ? 36 : 80, m, hx, hy, s.cls);
+  emitSparks(s.cls === 0 ? 26 : s.cls === 1 ? 58 : 112, m, hx, hy, s.cls);
   audioImpact(hx, hy, m, s.cls);
   S.stats[s.cls]++;
 }
@@ -3510,12 +3527,12 @@ function bigWave(cf, pw) {
 function spawnPJ(cls, spd) {
   let s = null; for (let i = 0; i < PJ_N; i++) if (!PJ[i].on) { s = PJ[i]; break; }
   if (!s) return;
-  const r = Math.random, miss = r() < 0.08 && cls < 2;
-  const ang = r() * TAU, rad = miss ? 5.5 + r() * 9 : Math.sqrt(r()) * HZ * (cls === 2 ? 0.7 : 1.0);
-  s.tx = Math.cos(ang) * rad; s.ty = Math.sin(ang) * rad * 0.8;
-  const sa = ang + (r() - 0.5) * 1.4, sr = 16 + r() * 34;
-  s.x0 = s.tx + Math.cos(sa) * sr; s.y0 = s.ty + Math.sin(sa) * sr * 0.7;
-  s.d0 = 120 + r() * 60; s.d = s.d0; s.vc = 70 + 300 * clamp(spd, 0, 1) * (0.6 + 0.4 * r()); s.cls = cls; s.miss = miss; s.on = true;
+  const r = Math.random, miss = false;
+  const lane = (r() - 0.5) * HZ * 1.35;
+  s.tx = lane; s.ty = -HZ * (0.78 + r() * 0.16);
+  const drift = (r() - 0.5) * HZ * 0.20;
+  s.x0 = lane + drift; s.y0 = HZ * (1.05 + r() * 0.22);
+  s.d0 = 155 + r() * 95; s.d = s.d0; s.vc = 70 + 300 * clamp(spd, 0, 1) * (0.6 + 0.4 * r()); s.cls = cls; s.miss = miss; s.on = true;
   const lo = cls === 0 ? 0.40 : cls === 1 ? 0.65 : 1.0, hi = cls === 0 ? 0.55 : cls === 1 ? 0.88 : 1.35;
   s.mag = (lo + (hi - lo) * r()) * (0.85 + 0.15 * clamp(spd, 0, 1));
   s.sz = cls === 0 ? 0.55 + 0.5 * r() : cls === 1 ? 1.1 + 0.9 * r() : 2.4 + 1.6 * r();
@@ -3609,12 +3626,12 @@ function v4Reset() {
           S.nextGust -= dt; S.fCool = Math.max(0, (S.fCool || 0) - dt);
           let gustNow = 0;
           if (S.nextGust <= 0 && (S.pressure > 0.12 || u > 0.3) && u < 0.88) {
-            const strength = 0.5 + 0.5 * Math.random() + (S.storm > 0.6 && Math.random() < 0.25 ? 0.5 : 0);
+            const strength = 0.72 + 0.58 * Math.random() + (S.storm > 0.48 && Math.random() < 0.38 ? 0.65 : 0);
             S.gustSide = (Math.random() < 0.3) ? S.gustSide : -S.gustSide;
             gustNow = strength * (0.35 + 0.65 * Math.max(S.storm, S.pressure * 0.5));
             S.nextGust = lerp(2.0, 0.40, S.storm) * (0.65 + 0.7 * Math.random());
             const side = S.gustSide, c1 = cf.cam, g = gustNow;
-            spX.v += side * g * 16.0 * c1; spR.v += -side * g * 1.15 * c1; spW.v += side * g * 0.38 * c1;
+            spX.v += side * g * 23.0 * c1; spR.v += -side * g * 1.48 * c1; spW.v += side * g * 0.42 * c1;
             spP.v += (Math.random() < 0.5 ? -1 : 1) * g * 0.18 * c1; spF.v += g * 20 * cf.fov; spY.v += (Math.random() - 0.5) * g * 5.0 * c1;
             S.burst = Math.max(S.burst, Math.min(1, g * 1.2));
             burstLens(side, g); audioGust(side, g);
@@ -3629,12 +3646,12 @@ function v4Reset() {
           S.flash *= Math.exp(-dt * 7.5); S.burst *= Math.exp(-dt * 2.6);
 
           /* ---- قوى مستمرة (تموّج + اضطراب) ---- */
-          const S1 = 2.45 * cf.cam * fade * Math.max(S.I * (0.24 + 0.92 * S.storm), 0.30 * ig2);
+          const S1 = 2.85 * cf.cam * fade * Math.max(S.I * (0.30 + 1.05 * S.storm), 0.36 * ig2);
           const tt = t * 1.0;
           const windSlow = n1(tt * 0.11 + 5.3);
           const shK = Math.tanh(n1(tt * 0.13 + 11.7) * 3);
-          const fxExtra = cf.cam * fade * (94 * S.shear * shK + 44 * S.vortex * Math.cos(tt * 1.7) + 32 * S.dust * shK);
-          const frExtra = cf.cam * fade * 3.1 * S.vortex * Math.sin(tt * 1.7 + 0.6);
+          const fxExtra = cf.cam * fade * (118 * S.shear * shK + 58 * S.vortex * Math.cos(tt * 1.7) + 42 * S.dust * shK);
+          const frExtra = cf.cam * fade * 4.0 * S.vortex * Math.sin(tt * 1.7 + 0.6);
           const sub = dt > 0.018 ? 2 : 1, h = dt / sub;
           for (let k = 0; k < sub; k++) {
             spX.step(h, fbm1(tt * 0.62 + 1.3) * 30 * S1 + fxExtra);
@@ -3649,15 +3666,15 @@ function v4Reset() {
           const trY = (n1(tt * 23.0 + 9.0) + 0.6 * n1(tt * 31.7 + 2.0)) * 0.056 * hf + n1(tt * 47.0 + 3.0) * 0.62 * S.hitShake;
           const trR = n1(tt * 17.0 + 1.3) * 0.0050 * hf + n1(tt * 39.0 + 7.0) * 0.055 * S.hitShake;
           const lim = function (v, L) { return L * Math.tanh(v / L); };
-          const ox = lim(spX.x + trX, 8.4), oy = lim(spY.x + trY, 4.8);
-          const roll = lim(spR.x + trR, 0.44), yaw = lim(spW.x, 0.17), pit = lim(spP.x, 0.13);
+          const ox = lim(spX.x + trX, 12.5), oy = lim(spY.x + trY, 6.2);
+          const roll = lim(spR.x + trR, 0.30), yaw = lim(spW.x, 0.055), pit = lim(spP.x, 0.045);
           S.shakeMag = clamp(S.hitShake * 0.8 + (Math.abs(roll) / 0.06 + Math.abs(ox) / 1.4 + Math.abs(spR.v) * 2.0) * 0.5 * (cf.cam > 0 ? 1 : 0.2), 0, 1);
 
           /* ---- لقطات سينمائية: اندفاع الإقلاع، انجراف بطيء، ميلان مع الرياح ---- */
           const slowYaw = 0.040 * Math.sin(u * TAU * 1.15 + 0.6) * sm(0.10, 0.30, u) * fade * (0.4 + 0.6 * cf.cam);
           const bank = -windSlow * 0.045 * S.storm * fade * cf.cam;
           const igPitch = 0.017 * ig2 * (0.4 + 0.6 * cf.cam);
-          _e.set(pit + igPitch, yaw + slowYaw, roll + bank, 'YXZ'); _q.setFromEuler(_e);
+          _e.set(pit * 0.22 + igPitch * 0.18, yaw * 0.22 + slowYaw * 0.12, roll + bank, 'YXZ'); _q.setFromEuler(_e);
           _v.set(ox, oy, 0).applyQuaternion(baseQ);
           camera.position.add(_v);
           camera.quaternion.multiply(_q);
@@ -3774,11 +3791,11 @@ function v4Reset() {
         if (camera.far < 24000) { camera.far = 25000; camera.updateProjectionMatrix(); }
         const kLaunch = atSmooth(0.0, 0.14, u);
         const kUp = atSmooth(0.10, 0.42, u);
-        const kPreSpace = atSmooth(0.56, 1.0, u);
+        const kPreSpace = atSmooth(0.91, 0.995, u);
         camera.position.set(0, y, 4 * (1 - kLaunch) - 280 * kPreSpace);
         A.qTmp.copy(A.q0).slerp(A.qLaunch, kLaunch);
         camera.quaternion.copy(A.qTmp).slerp(A.qUp, kUp);
-        if (kPreSpace > 0.001) camera.quaternion.slerp(A.qSpace, 0.86 * kPreSpace);
+        if (kPreSpace > 0.001) camera.quaternion.slerp(A.qSpace, 0.92 * kPreSpace);
 
         /* الاهتزاز والانحرافات: تُطبَّق لاحقاً عبر AX.frame (نوابض متعددة المصادر + دفعات رياح + حدود أمان) */
 
