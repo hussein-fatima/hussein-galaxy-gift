@@ -3887,8 +3887,7 @@ function cruiseFrame(dt) {
 
         // 3) كثبان طولية غير متماثلة (منحدر هابّ لطيف وجبهة انزلاق أشد)، كل كثيب بارتفاع وانقطاع مختلف
         const lin = duneSmooth(-0.30, 0.22, duneNoise(wx * 0.0050 + 2.0, wz * 0.0050 - 6.0));
-        const duneSpacing = 136 + 22 * duneNoise(u * 0.0038 + 6.2, s * 0.0017 - 4.1);
-        const ph = s / duneSpacing + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 2.9 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.46 + duneNoise(wx * 0.009, wz * 0.009 + 13.0) * 0.32;
+        const ph = s / 118 + duneNoise(u * 0.0055 + 1.3, s * 0.0020) * 1.5 + duneNoise(u * 0.016 + 5.0, 3.1) * 0.22;
         const k = Math.floor(ph), tt = ph - k;
         const prof = Math.pow(duneSmooth(0, 0.70, tt), 1.25) * (1 - duneSmooth(0.70, 1.0, tt));
         const ampK = 6.2 + 4.0 * duneHash(k, 7);
@@ -3918,7 +3917,7 @@ function cruiseFrame(dt) {
         }
 
         // 5) أمواج رملية متوسطة على المسطحات (أطول من فراغ الشبكة كي لا تتشوه)
-        h += (duneNoise(wx * 0.034 + 8.0, wz * 0.034 - 3.0) * 0.72 + duneNoise(wx * 0.071 - 2.0, wz * 0.071 + 11.0) * 0.22) * (1 - lin * 0.52) * (0.35 + 0.65 * nearMul);
+        h += Math.sin(s * 0.075 + duneNoise(u * 0.01, s * 0.01) * 3.0) * 0.32 * (1 - lin * 0.6) * (0.4 + 0.6 * nearMul);
         return h;
       }
 
@@ -3993,11 +3992,14 @@ function cruiseFrame(dt) {
           colors[i * 3 + 1] = tmpSandCol.g * (0.66 + 0.34 * sh);
           colors[i * 3 + 2] = tmpSandCol.b * (0.62 + 0.38 * sh);
 
-          const left = heights[iz * stride + Math.max(0, ix - 1)];
-          const right = heights[iz * stride + Math.min(segX, ix + 1)];
-          const up = heights[Math.max(0, iz - 1) * stride + ix];          const down = heights[Math.min(segZ, iz + 1) * stride + ix];
-          const dx = (right - left) / ((ix === 0 || ix === segX) ? stepX : 2 * stepX);
-          const dz = (down - up) / ((iz === 0 || iz === segZ) ? stepZ : 2 * stepZ);
+          // مشتقة مركزية بإزاحة عالمية ثابتة؛ تمنع اختلاف الـ Normals عند حدود الـ Tiles وبين مستويات LOD.
+          const normalStep = 2.0;
+          const left = evalDuneHeight(x - normalStep, z);
+          const right = evalDuneHeight(x + normalStep, z);
+          const up = evalDuneHeight(x, z - normalStep);
+          const down = evalDuneHeight(x, z + normalStep);
+          const dx = (right - left) / (2 * normalStep);
+          const dz = (down - up) / (2 * normalStep);
           const invLen = 1 / Math.sqrt(dx * dx + 1 + dz * dz);
           normals[i * 3] = -dx * invLen;
           normals[i * 3 + 1] = invLen;
@@ -4176,7 +4178,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-irregular-dunes-deep-horizon-v11'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-natural-desert-sand-v10'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4286,8 +4288,8 @@ function cruiseFrame(dt) {
         desertTileMap.delete(tile.userData.tileX + ':' + tile.userData.tileZ);
       }
 
-      // البداية تحتفظ بتغطية أولية أعمق باتجاه الأفق 3×4، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
-      for (let tz = -2; tz < 2; tz++) {
+      // البداية تحتفظ بتغطية العالم السابقة 3×2، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
+      for (let tz = 0; tz < 2; tz++) {
         for (let tx = 0; tx < 3; tx++) { try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); } }
       }
       desertMesh.userData.tiles = desertTileMeshes;
@@ -4331,8 +4333,8 @@ function cruiseFrame(dt) {
             desertStreamCenterZ = centerTileZ;
             desertPendingKeep = new Set();
             const candidates = [];
-            // نافذة أعمق نحو الأفق (6 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
-            for (let z = centerTileZ - 5; z <= centerTileZ; z++) {
+            // نافذة ممتدة نحو الأفق (3 صفوف أمام الكاميرا) لتختفي حافة العالم تماماً
+            for (let z = centerTileZ - 3; z <= centerTileZ; z++) {
               for (let x = centerTileX - 2; x <= centerTileX + 2; x++) {
                 const key = x + ':' + z;
                 desertPendingKeep.add(key);
