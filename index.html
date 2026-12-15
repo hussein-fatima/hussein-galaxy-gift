@@ -2795,8 +2795,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         /* ---------- ميزانية الجودة لكل مستوى ---------- */
         const QL = {
           HIGH: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 },
-          MEDIUM: { air: 0.62, near: 0.7, fire: 0.7, rib: 0.7, dust: 0.65, lens: 0.7, veil: 1 },
-          LOW: { air: 0.34, near: 0.45, fire: 0.45, rib: 0.45, dust: 0.4, lens: 0.45, veil: 0.4 }
+          MEDIUM: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 },
+          LOW: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 }
         };
         let Q = QL.HIGH, qKey = 'HIGH';
 
@@ -4548,8 +4548,8 @@ function v4Reset() {
       // على النجوم والسدم والجسيمات والعينات الحجمية مع إبقاء التكوين السينمائي.
       const QualityTiers = {
         HIGH:   { name: 'HIGH',   dprCap: MAX_DPR_TARGET,       starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 },
-        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 0.86, megaRatio: 0.72, nebCount: 168, clusterCount: 136, computeCount: 10240, volSamples: 8, bloomOn: true, bloomScale: 0.88 },
-        LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 0.68, megaRatio: 0.48, nebCount: 112, clusterCount: 88, computeCount: 6144, volSamples: 5, bloomOn: true, bloomScale: 0.72 }
+        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 },
+        LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 }
       };
       let currentQualityKey = (hwMem <= 2 || hwThreads <= 2) ? 'LOW' : (isCoarsePointer || hwThreads <= 4 ? 'MEDIUM' : 'HIGH');
       let currentQuality = QualityTiers[currentQualityKey];
@@ -5720,6 +5720,7 @@ function v4Reset() {
       let desertChunksCreated = 0, desertChunksDisposed = 0;
 
       let desertPendingTiles = [];
+      let desertPendingTileIndex = 0;
       let desertPendingKeep = new Set();
       let desertStreamBuildFrame = 0;
       function updateDesertStreaming(dt) {
@@ -5754,12 +5755,13 @@ function v4Reset() {
             }
             candidates.sort((a, b) => a.d - b.d);
             desertPendingTiles = candidates;
+            desertPendingTileIndex = 0;
           }
         }
 
         // إنشاء وحدة واحدة فقط في الإطار الواحد يمنع قفزة CPU عند تحرك الكاميرا.
-        if (desertPendingTiles.length) {
-          const next = desertPendingTiles.shift();
+        if (desertPendingTileIndex < desertPendingTiles.length) {
+          const next = desertPendingTiles[desertPendingTileIndex++];
           const key = next.x + ':' + next.z;
           if (!desertTileMap.has(key)) {
             createDesertTile(next.x, next.z, desertCameraLocal.x, desertCameraLocal.z);
@@ -7469,6 +7471,9 @@ function v4Reset() {
       const fcard = finalMessageScreen.querySelector('.final-card');
       const HUES = ['255,226,150', '246,184,96', '178,140,255', '255,244,214'];
       let fxW = 0, fxH = 0, motes = [], sparks = [], flames = [], wordEls = [], heatOn = false, fLoop = false, fLast = 0, finalFrameHandle = 0;
+      const sparkPool = Array.from({ length: 260 }, () => ({}));
+      const flamePool = Array.from({ length: 360 }, () => ({}));
+      let sparkCount = 0, flameCount = 0;
       const ptr = { x: 0, y: 0, tx: 0, ty: 0, on: false, down: false };
       const tilt = { x: 0, y: 0 };
 
@@ -7508,13 +7513,19 @@ function v4Reset() {
       }
 
       function burst(x, y, n) {
-        for (let i = 0; i < n && sparks.length < 260; i++) {
+        for (let i = 0; i < n && sparkCount < sparkPool.length; i++) {
           const a = Math.random() * 6.283, v = 60 + Math.random() * 260;
-          sparks.push({
-            x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1,
-            r: 1.5 + Math.random() * 3, c: HUES[(Math.random() * HUES.length) | 0]
-          });
+          const p = sparkPool[sparkCount];
+          p.x = x; p.y = y; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; p.life = 1;
+          p.r = 1.5 + Math.random() * 3; p.c = HUES[(Math.random() * HUES.length) | 0];
+          sparks[sparkCount++] = p;
         }
+      }
+      function spawnFinalFlame(x, y, vx, vy, r, life, decay, phase) {
+        if (flameCount >= flamePool.length) return;
+        const p = flamePool[flameCount];
+        p.x = x; p.y = y; p.vx = vx; p.vy = vy; p.r = r; p.life = life; p.d = decay; p.ph = phase;
+        flames[flameCount++] = p;
       }
 
       function glowDot(x, y, r, c, a) {
@@ -7576,26 +7587,22 @@ function v4Reset() {
         }
 
         const nSpawn = REDUCED ? 1 : Math.min(4, Math.round(dt * 80) + 1);
-        for (let i = 0; i < nSpawn && flames.length < 150; i++) {
-          flames.push({
-            x: Math.random() * fxW, y: fxH * (Math.random() < 0.5 ? 1.03 : 0.5 + Math.random() * 0.5),
-            vx: (Math.random() - 0.5) * 24, vy: -(70 + Math.random() * 100), r: 60 + Math.random() * 70,
-            life: 1, d: 0.3 + Math.random() * 0.3, ph: Math.random() * 6.28
-          });
+        for (let i = 0; i < nSpawn && flameCount < 150; i++) {
+          spawnFinalFlame(Math.random() * fxW, fxH * (Math.random() < 0.5 ? 1.03 : 0.5 + Math.random() * 0.5),
+            (Math.random() - 0.5) * 24, -(70 + Math.random() * 100), 60 + Math.random() * 70, 1,
+            0.3 + Math.random() * 0.3, Math.random() * 6.28);
         }
         if (ptr.on && ptr.down) {
-          for (let i = 0; i < 3 && flames.length < 360; i++) {
-            flames.push({
-              x: ptr.x + (Math.random() - 0.5) * 30, y: ptr.y + (Math.random() - 0.5) * 30,
-              vx: (Math.random() - 0.5) * 60, vy: -(50 + Math.random() * 120), r: 18 + Math.random() * 28,
-              life: 1, d: 0.7 + Math.random() * 0.5, ph: Math.random() * 6.28
-            });
+          for (let i = 0; i < 3 && flameCount < flamePool.length; i++) {
+            spawnFinalFlame(ptr.x + (Math.random() - 0.5) * 30, ptr.y + (Math.random() - 0.5) * 30,
+              (Math.random() - 0.5) * 60, -(50 + Math.random() * 120), 18 + Math.random() * 28, 1,
+              0.7 + Math.random() * 0.5, Math.random() * 6.28);
           }
         }
-        for (let i = flames.length - 1; i >= 0; i--) {
+        for (let i = flameCount - 1; i >= 0; i--) {
           const f = flames[i];
           f.life -= dt * f.d;
-          if (f.life <= 0) { flames.splice(i, 1); continue; }
+          if (f.life <= 0) { flameCount--; flames[i] = flames[flameCount]; flames[flameCount] = null; continue; }
           f.vx += Math.sin(t * 3 + f.ph) * 40 * dt;
           if (ptr.on) {
             const dx = f.x - ptr.x, dy = f.y - ptr.y, d2 = dx * dx + dy * dy;
@@ -7621,10 +7628,10 @@ function v4Reset() {
           if (m.x < -20) m.x = fxW + 20; else if (m.x > fxW + 20) m.x = -20;
           glowDot(m.x, m.y, m.r * near, m.c, 0.32 + 0.3 * Math.sin(t * 1.6 + m.ph));
         }
-        for (let i = sparks.length - 1; i >= 0; i--) {
+        for (let i = sparkCount - 1; i >= 0; i--) {
           const s = sparks[i];
           s.life -= dt * 0.7;
-          if (s.life <= 0) { sparks.splice(i, 1); continue; }
+          if (s.life <= 0) { sparkCount--; sparks[i] = sparks[sparkCount]; sparks[sparkCount] = null; continue; }
           const fr = 1 - 1.8 * dt;
           s.vx *= fr; s.vy = s.vy * fr - 20 * dt;
           s.x += s.vx * dt; s.y += s.vy * dt;
@@ -7635,10 +7642,10 @@ function v4Reset() {
       function startFinalFx() {
         fxResize();
         motes = Array.from({ length: 48 }, mkMote);
-        sparks = [];
+        sparks = []; sparkCount = 0;
         ptr.x = ptr.tx = fxW / 2; ptr.y = ptr.ty = fxH * 0.46; ptr.on = false;
         tilt.x = tilt.y = 0;
-        flames = []; heatOn = false;
+        flames = []; flameCount = 0; heatOn = false;
         wordEls = Array.from(finalMessageScreen.querySelectorAll('.final-body .w'));
         setTimeout(function () { if (!REDUCED) burst(fxW / 2, fxH * 0.46, 70); }, 700);
         if (!fLoop && !document.hidden) { fLoop = true; fLast = performance.now(); finalFrameHandle = requestAnimationFrame(finalLoop); }
@@ -7738,15 +7745,16 @@ function v4Reset() {
         const rawDt = (now - lastFrameTime) / 1000;
         lastFrameTime = now;
         // Clamp long scheduling gaps so background throttling cannot create a cinematic jump.
-        const dt = Math.min(Math.max(rawDt, 0.001), 0.025);
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
         totalElapsedSec += dt;
         cineTick(dt);
         window.__starT.value = totalElapsedSec;
         if ((state === 'LANDING' || state === 'ATMO' || state === 'WARP') && window.__skyL && window.__pnt) {
-          window.__skyL.forEach(function (L, i) {
-            L.rotation.y += (window.__pnt.x * 0.05 * (i + 1) - L.rotation.y) * 0.04;
-            L.rotation.x += (window.__pnt.y * 0.03 * (i + 1) - L.rotation.x) * 0.04;
-          });
+          for (let i = 0, n = window.__skyL.length; i < n; i++) {
+            const L = window.__skyL[i], layer = i + 1, skyK = 1 - Math.exp(-2.4 * dt);
+            L.rotation.y += (window.__pnt.x * 0.05 * layer - L.rotation.y) * skyK;
+            L.rotation.x += (window.__pnt.y * 0.03 * layer - L.rotation.x) * skyK;
+          }
         }
         if (window.__galSt) {
           const showGalStars = galaxyGroup.visible && state !== 'WARP';
@@ -7756,7 +7764,7 @@ function v4Reset() {
 
         // قياس الأداء الفعلي وضبط الجودة التكيفية ديناميكياً (بدون افتراض 120 FPS)
         const frameMs = Math.min(rawDt * 1000, 100);
-        avgFrameMs = avgFrameMs * 0.92 + frameMs * 0.08;
+        avgFrameMs += (frameMs - avgFrameMs) * (1 - Math.exp(-5.0 * Math.min(Math.max(rawDt, 0), 0.1)));
         _fc++;
         if (_fc >= 45 && (now - _lastDrop) > 1800) {
           _fc = 0;
@@ -7789,7 +7797,7 @@ function v4Reset() {
 
         _camDelta.subVectors(camera.position, _prevCamPos);
         _prevCamPos.copy(camera.position);
-        galaxyUniforms.uCamVelocity.value.lerp(_camDelta, 0.25);
+        galaxyUniforms.uCamVelocity.value.lerp(_camDelta, 1 - Math.exp(-16 * dt));
         galaxyUniforms.uPointerNDC.value.set(cinePtr.x || 0, cinePtr.y || 0);
 
         // 1) حالة الشاشة الصحراوية الليلية
@@ -8221,7 +8229,7 @@ function v4Reset() {
               targetLens = 0.55 + 0.65 * Math.sin(pDet * Math.PI);
               targetVol = 0.85 + 0.65 * pDet;
             }
-            bloomPass.strength += (targetBloom * 0.78 * currentQuality.bloomScale - bloomPass.strength) * 0.12;
+            bloomPass.strength += (targetBloom * 0.78 * currentQuality.bloomScale - bloomPass.strength) * (1 - Math.exp(-7.7 * dt));
             if (window.__fxPasses && window.__fxPasses.afterimagePass) {
               let targetDamp = 0.0;
               if (state === 'ATMO') targetDamp = 0.0; // منع التشويش المستمر أو Motion Blur أثناء الصعود
@@ -8230,7 +8238,7 @@ function v4Reset() {
                 targetDamp = 0.25 + 0.58 * Math.pow(wt, 1.4);
               } else if (state === 'NUCLEAR_DETONATION') targetDamp = 0.72;
               const ap = window.__fxPasses.afterimagePass;
-              ap.uniforms['damp'].value += (targetDamp - ap.uniforms['damp'].value) * 0.12;
+              ap.uniforms['damp'].value += (targetDamp - ap.uniforms['damp'].value) * (1 - Math.exp(-7.7 * dt));
             }
             if (toneReady && toneFilter && toneGain && (now - lastToneRampAt) > 240) {
               lastToneRampAt = now;
@@ -8272,15 +8280,17 @@ function v4Reset() {
               lensPass.uniforms.uCoreScreenPos.value.set(0.5, 0.5);
             }
             lensPass.uniforms.uAspect.value = window.innerWidth / Math.max(window.innerHeight, 1);
-            lensPass.uniforms.uLensingStrength.value += (targetLens - lensPass.uniforms.uLensingStrength.value) * 0.12;
-            lensPass.uniforms.uVolumetricIntensity.value += (targetVol - lensPass.uniforms.uVolumetricIntensity.value) * 0.12;
+            const fxDamp = 1 - Math.exp(-7.7 * dt);
+            lensPass.uniforms.uLensingStrength.value += (targetLens - lensPass.uniforms.uLensingStrength.value) * fxDamp;
+            lensPass.uniforms.uVolumetricIntensity.value += (targetVol - lensPass.uniforms.uVolumetricIntensity.value) * fxDamp;
             lensPass.uniforms.uTime.value = totalElapsedSec;
             const dsrt = state === 'LANDING';
-            lensPass.uniforms.uExp.value += ((dsrt ? 0.95 : 1.04) - lensPass.uniforms.uExp.value) * 0.05;
-            lensPass.uniforms.uCon.value += ((dsrt ? 0.12 : 0.38) - lensPass.uniforms.uCon.value) * 0.05;
+            lensPass.uniforms.uExp.value += ((dsrt ? 0.95 : 1.04) - lensPass.uniforms.uExp.value) * (1 - Math.exp(-3.1 * dt));
+            lensPass.uniforms.uCon.value += ((dsrt ? 0.12 : 0.38) - lensPass.uniforms.uCon.value) * (1 - Math.exp(-3.1 * dt));
             lensPass.uniforms.uTexel.value.set(1 / (window.innerWidth * currentDPR), 1 / (window.innerHeight * currentDPR));
-            lensPass.uniforms.uAberration.value += (targetAb - lensPass.uniforms.uAberration.value) * 0.14;
-            lensPass.uniforms.uWarp.value += (targetWarp - lensPass.uniforms.uWarp.value) * 0.14;
+            const opticalDamp = 1 - Math.exp(-9.0 * dt);
+            lensPass.uniforms.uAberration.value += (targetAb - lensPass.uniforms.uAberration.value) * opticalDamp;
+            lensPass.uniforms.uWarp.value += (targetWarp - lensPass.uniforms.uWarp.value) * opticalDamp;
             try { if (window.__AX && window.__AX.applyLens) window.__AX.applyLens(lensPass.uniforms, totalElapsedSec); } catch (e) { }
             composer.render();
           } else {
