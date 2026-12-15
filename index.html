@@ -4178,7 +4178,7 @@ function cruiseFrame(dt) {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-full-detail-horizon-v13'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-seamless-preloaded-horizon-v14'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -4266,8 +4266,11 @@ function cruiseFrame(dt) {
         tileMesh.userData.skirtGeometries = [null, null, null];
         tileMesh.userData.skirtGeometries[startLvl] = buildDesertTileSkirtGeometry(tileMesh.geometry, startLod.segmentsX, startLod.segmentsZ, 16);
         const skirtMesh = new THREE.Mesh(tileMesh.userData.skirtGeometries[startLvl], desertSkirtMaterial);
-        skirtMesh.name = tileMesh.name + '_EdgeSkirt';
+        skirtMesh.name = tileMesh.name + '_EdgeSkirt_Disabled';
         skirtMesh.frustumCulled = true;
+        // الارتفاعات والـ Normals متصلة عالمياً؛ لا حاجة لجدران حواف مصطنعة،
+        // إذ كانت هذه الجدران تظهر كخطوط أفقية عند التقاء صفوف التضاريس البعيدة.
+        skirtMesh.visible = false;
         tileMesh.add(skirtMesh);
         tileMesh.userData.skirtMesh = skirtMesh;
         tileMesh.userData.lodLevel = startLvl;
@@ -4288,9 +4291,14 @@ function cruiseFrame(dt) {
         desertTileMap.delete(tile.userData.tileX + ':' + tile.userData.tileZ);
       }
 
-      // البداية تحتفظ بتغطية العالم السابقة 3×2، ثم يتولى مدير الوحدات توسيعها حول الكاميرا.
-      for (let tz = 0; tz < 2; tz++) {
-        for (let tx = 0; tx < 3; tx++) { try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); } }
+      // تجهيز كامل مجال الرؤية قبل إظهار مرحلة الصحراء: 5 أعمدة × 7 صفوف.
+      // يمنع ظهور الأفق على دفعات أو بقاء شريط بعيد منخفض التغطية عند بداية الدخول.
+      const INITIAL_CENTER_TILE_X = 1;
+      const INITIAL_CENTER_TILE_Z = 1;
+      for (let tz = INITIAL_CENTER_TILE_Z - 6; tz <= INITIAL_CENTER_TILE_Z; tz++) {
+        for (let tx = INITIAL_CENTER_TILE_X - 2; tx <= INITIAL_CENTER_TILE_X + 2; tx++) {
+          try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); }
+        }
       }
       desertMesh.userData.tiles = desertTileMeshes;
       desertMesh.userData.lodLevels = desertLODLevels;
