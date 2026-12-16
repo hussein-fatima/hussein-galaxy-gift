@@ -4342,7 +4342,14 @@ function v4Reset() {
         cine.stage = 'cruise'; cine.t = 0; cine.wst = true;
         state = 'WARP'; warpElapsed = 0; lastWarpPct = -1;
         window.__pinch.style.opacity = '0';
-        warpGroup.visible = true; warpHud.classList.add('visible');
+        // إعادة ضبط صريحة تمنع بقاء أي أثر بصري من تشغيل سابق.
+        warpMat.opacity = 0;
+        warpHud.classList.add('visible');
+        warpBarFill.style.width = '0%';
+        warpPct.textContent = '٠٪';
+        warpSpeed.textContent = '٠٫٠٥ × سرعة الضوء';
+        setTx(warpStage, 'تسارع تدريجي في أعماق الفضاء...');
+        warpGroup.visible = true;
         playPing(523.25, 1.2, 0.08); sfxCruise(); startWarpAudio(); playWarpJumpSound(WARP_DURATION);
       }
 
@@ -4394,7 +4401,8 @@ function v4Reset() {
         distantGalaxyPos.copy(AT.G);
         if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, Math.pow(atSmooth(0.70, 1.0, wt), 1.5), 0, wt > 0.85 ? 1 : 0);
 
-        warpMat.opacity = 0.92 * atSmooth(0.22, 0.58, wt);
+        // يبدأ ظهور الخطوط فقط عند بلوغ سرعة الضوء تقريباً (t ≈ 0.38).
+        warpMat.opacity = 0.92 * atSmooth(0.38, 0.60, wt);
         warpGroup.position.copy(camera.position);
         warpGroup.quaternion.copy(camera.quaternion);
       }
@@ -7161,7 +7169,8 @@ function v4Reset() {
       const warpMat = new THREE.LineBasicMaterial({
         color: 0xe9e0ff,
         transparent: true,
-        opacity: 0.92
+        // لا تظهر خطوط الاندفاع قبل بلوغ سرعة الضوء.
+        opacity: 0
       });
       const warpLines = new THREE.LineSegments(warpGeo, warpMat);
       warpGroup.add(warpLines);
@@ -8537,8 +8546,10 @@ function v4Reset() {
             flashOverlay.style.opacity = Math.min((t - 0.92) / 0.08, 1).toFixed(3);
           }
 
-          warpMat.opacity = 0.92 * atSmooth(0.22, 0.58, t);
-          const speedBoost = 0.025 + Math.pow(t, 2.45) * 4.6;
+          // عتبة بصرية/حركية موحدة: لا خطوط مرئية ولا اندفاع خطي قبل الاقتراب من 1c.
+          warpMat.opacity = 0.92 * atSmooth(0.38, 0.60, t);
+          const accelerationPhase = clamp((t - 0.30) / 0.70, 0, 1);
+          const speedBoost = 0.025 + Math.pow(accelerationPhase, 2.45) * 4.6;
           const pos = warpGeo.attributes.position.array;
 
           for (let i = 0; i < WARP_LINE_COUNT; i++) {
