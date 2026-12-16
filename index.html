@@ -4961,7 +4961,39 @@ function v4Reset() {
         try { fn(dt); __stgErr.n = 0; }
         catch (e) {
           __stgErr.n++; if (__stgErr.n <= 2) { try { window.__dg('stage:' + name, e); } catch (_) { } }
-          if (name === 'atmo' && cine.t > AT.T_ASCENT + 0.75) { try { AX.end(); } catch (_) { } cine.exitP = camera.position.clone(); cine.exitQ = camera.quaternion.clone(); cine.exitFov = camera.fov; cine.exitVy = 0; cine.stage = 'orient'; cine.t = 0; __stgErr.n = 0; }
+          if (name === 'cruise') {
+            // مسار احتياطي مستقل: لا تسمح لأخطاء الصوت/السماء/المرور الجوي بتجميد اقتراب الكاميرا.
+            try {
+              const wt = clamp(warpElapsed / WARP_DURATION, 0, 1);
+              const p0 = cine.cruiseP0 || camera.position;
+              const target = cine.cruiseTarget || AT.G;
+              const travel = wt * wt * (3 - 2 * wt);
+              if (cine.cruisePath) cine.cruisePath.getPointAt(travel, camera.position);
+              else {
+                const forward = target.clone().sub(p0).normalize();
+                const endPos = target.clone().addScaledVector(forward, -160);
+                camera.position.copy(p0).lerp(endPos, travel);
+              }
+              camera.up.copy(cine.cruiseUp0 || cruiseWorldUp);
+              camera.lookAt(target);
+              camera.fov = (cine.cruiseFov0 || camera.fov) + 7.5 * atSmooth(0.12, 0.76, wt);
+              camera.updateProjectionMatrix();
+              if (warpGroup) { warpGroup.position.copy(camera.position); warpGroup.quaternion.copy(camera.quaternion); }
+              __stgErr.n = 0;
+            } catch (fallbackError) {
+              try {
+                const wt = clamp(warpElapsed / WARP_DURATION, 0, 1);
+                const target = AT.G;
+                const p0 = cine.cruiseP0 || camera.position;
+                const forward = target.clone().sub(p0).normalize();
+                const endPos = target.clone().addScaledVector(forward, -160);
+                camera.position.copy(p0).lerp(endPos, wt * wt * (3 - 2 * wt));
+                camera.lookAt(target);
+                camera.updateProjectionMatrix();
+              } catch (_) {}
+            }
+          }
+          else if (name === 'atmo' && cine.t > AT.T_ASCENT + 0.75) { try { AX.end(); } catch (_) { } cine.exitP = camera.position.clone(); cine.exitQ = camera.quaternion.clone(); cine.exitFov = camera.fov; cine.exitVy = 0; cine.stage = 'orient'; cine.t = 0; __stgErr.n = 0; }
           else if (name === 'orient' && cine.t > AT.T_ORIENT + 0.75) { cine.stage = 'space'; cine.t = 0; __stgErr.n = 0; }
         }
       }
@@ -4994,7 +5026,7 @@ function v4Reset() {
         else if (cine.stage === 'atmo') stageGuard('atmo', atmoFrame, dt);
         else if (cine.stage === 'orient') stageGuard('orient', orientFrame, dt);
         else if (cine.stage === 'space') stageGuard('space', spaceFrame3, dt);
-        else if (cine.stage === 'cruise') cruiseFrame(dt);
+        else if (cine.stage === 'cruise') { /* تُدار الرحلة داخل حالة WARP بعد تحديث زمنها لضمان تزامن التقدم والكاميرا. */ }
         else if (cine.stage === 'hole') holeFrame(dt);
         else if (cine.stage === 'arrive-wait') {
           if (state === 'GALAXY' && glideT > 2.6) { cine.stage = 'arrive'; showBubble(MSG4, 'ولكككك يلا تحمست', false); }
@@ -8545,9 +8577,10 @@ function v4Reset() {
 
         // 2) حالة السفر بسرعة الضوء
         else if (state === 'WARP') {
-          warpElapsed += dt;
+          warpElapsed = Math.min(WARP_DURATION, warpElapsed + dt);
           const t = Math.min(warpElapsed / WARP_DURATION, 1);
-          updateWarpAudio(t, dt);
+          // تحديث مسار الكاميرا في حلقة السفر نفسها؛ لا يعتمد على مؤثرات أو أحداث جانبية.
+          if (cine.stage === 'cruise') stageGuard('cruise', cruiseFrame, dt);
           warpBarFill.style.width = (t * 100).toFixed(1) + '%';
           const pct = Math.round(t * 100);
           if (pct !== lastWarpPct) {
@@ -8556,6 +8589,7 @@ function v4Reset() {
             warpSpeed.textContent = fa.format(0.05 + Math.pow(t, 2.6) * 9.95) + ' × سرعة الضوء';
             setTx(warpStage, t < 0.28 ? 'تسارع تدريجي في أعماق الفضاء...' : t < 0.60 ? 'تجاوز حاجز الضوء...' : t < 0.92 ? 'العبور الفائق نحو المجرة...' : 'الاقتراب من المجرة...');
           }
+          try { updateWarpAudio(t, dt); } catch (audioError) { if (!window.__warpAudioErr) { window.__warpAudioErr = 1; try { window.__dg('warpAudio', audioError); } catch (_) {} } }
           if (t > 0.92) {
             flashOverlay.style.transition = 'none';
             flashOverlay.style.opacity = Math.min((t - 0.92) / 0.08, 1).toFixed(3);
