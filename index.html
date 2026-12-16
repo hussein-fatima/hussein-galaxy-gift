@@ -5074,7 +5074,7 @@ function v4Reset() {
       const isCoarsePointer = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
       const hwThreads = navigator.hardwareConcurrency || 4;
       const hwMem = navigator.deviceMemory || 4;
-      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.70 : 1.85);
+      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.90 : 2.00);
       let currentDPR = MAX_DPR_TARGET;
       let avgFrameMs = 16.67; let _fs = [], _fb = 0, _fc = 0, _lastDrop = 0, _goodFrames = 0;
 
@@ -5094,7 +5094,7 @@ function v4Reset() {
 
       // مسار WebGL 2 صريح مع تراجع آمن إلى WebGL 1 عند الحاجة
       const renderCanvas = document.createElement('canvas');
-      const ctxAttrs = { alpha: false, antialias: false, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false };
+      const ctxAttrs = { alpha: false, antialias: true, depth: true, stencil: false, powerPreference: 'high-performance', preserveDrawingBuffer: false };
       let glContext = null;
       let activeGraphicsAPI = 'WebGL1';
       try {
@@ -5107,7 +5107,7 @@ function v4Reset() {
         renderer = new THREE.WebGLRenderer({
           canvas: renderCanvas,
           context: glContext || undefined,
-          antialias: false,
+          antialias: true,
           powerPreference: 'high-performance',
           stencil: false,
           depth: true
@@ -5940,7 +5940,7 @@ function v4Reset() {
         }
 
         // ظلال الكثبان (القمر) + حجب ضوء النجمة: تتبّع إشعاعي على شبكة خشنة بإحداثيات عالمية ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
-        const gxN = Math.min(segX, 48), gzN = Math.min(segZ, 64);
+        const gxN = Math.min(segX, 72), gzN = Math.min(segZ, 96);
         const baked = bakeDuneShadowGrids(centerX, centerZ, width, depth, gxN, gzN, evalDuneHeight);
         const shGrid = baked.moon, starGrid = baked.star;
 
@@ -5960,7 +5960,7 @@ function v4Reset() {
           else tmpSandCol.lerpColors(cSandMid, cSandCrest, (localRelief - 0.45) / 0.55);
           const fgx = ix / segX * gxN, fgz = iz / segZ * gzN;
           const gx0 = Math.min(gxN - 1, Math.floor(fgx)), gz0 = Math.min(gzN - 1, Math.floor(fgz));
-          const tx = fgx - gx0, tz = fgz - gz0, gw = gxN + 1;
+          const tx0 = fgx - gx0, tz0 = fgz - gz0, tx = tx0 * tx0 * (3.0 - 2.0 * tx0), tz = tz0 * tz0 * (3.0 - 2.0 * tz0), gw = gxN + 1;
           const sh = (shGrid[gz0 * gw + gx0] * (1 - tx) + shGrid[gz0 * gw + gx0 + 1] * tx) * (1 - tz)
                    + (shGrid[(gz0 + 1) * gw + gx0] * (1 - tx) + shGrid[(gz0 + 1) * gw + gx0 + 1] * tx) * tz;
           colors[i * 3] = tmpSandCol.r * (0.34 + 0.66 * sh);
@@ -6234,9 +6234,9 @@ function v4Reset() {
       const tileSegmentsX = 160;
       const tileSegmentsZ = 200;
       const desertLODLevels = [
-        { name: 'HIGH', segmentsX: 160, segmentsZ: 200 },
-        { name: 'MEDIUM', segmentsX: 96, segmentsZ: 120 },
-        { name: 'LOW', segmentsX: 56, segmentsZ: 72 }
+        { name: 'HIGH', segmentsX: 176, segmentsZ: 220 },
+        { name: 'MEDIUM', segmentsX: 112, segmentsZ: 140 },
+        { name: 'LOW', segmentsX: 64, segmentsZ: 84 }
       ]; // دقة متدرجة مكانياً؛ التفاصيل القريبة محفوظة وتخف تكلفة الأفق البعيد
       const desertSkirtMaterial = desertMat.clone();
       desertSkirtMaterial.onBeforeCompile = desertMat.onBeforeCompile;
