@@ -3195,7 +3195,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
         /* =====================  حجاب العاصفة (ضباب شعاعي + ومضات)  ===================== */
         const VEIL_FRAG = [
-          'varying vec2 vUv;uniform float uT,uOp,uFlow,uFlash,uAsp,uHeat,uStorm,uQ,uDust;uniform vec2 uWind;',
+          'varying vec2 vUv;uniform float uT,uOp,uFlow,uFlash,uAsp,uHeat,uStorm,uQ,uDust,uSpeed;uniform vec2 uWind;',
           'float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
           'float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}',
           'float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}',
@@ -3206,30 +3206,29 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' float n0=fb(adv*3.2+vec2(uT*.10,-uFlow*1.8));',
           ' float n1=fb(adv*7.4+vec2(-uT*.17,uFlow*2.6)+n0*1.7);',
           ' float n2=fb(adv*15.0+vec2(uT*.23,-uFlow*3.8)+n1*1.4);',
-          ' float edge=smoothstep(.04,.78,length(q));',
-          ' float curtain=pow(max(0.,sin((uv.y*15.0+n0*3.5+uFlow*2.2)*3.14159)),7.0);',
-          ' float shear=pow(max(0.,1.0-abs(sin((uv.x*5.0+n1*2.0+uWind.x*.04)*3.14159))),5.0);',
-          ' float flowLines=clamp(curtain*.62+shear*.38,0.,1.)*edge;',
-          ' float shearFront=exp(-abs(fract((uv.x*1.35+uv.y*.62+uFlow*.11+n1*.12)*2.15)-.5)*30.0);',
-          ' float shearFront2=exp(-abs(fract((uv.x*-.72+uv.y*1.18-uFlow*.085+n2*.10)*1.65)-.5)*24.0);',
-          ' float pressure=(shearFront*.42+shearFront2*.28)*(.12+uStorm*.72+uFlash*.18);', 
-
-          ' float vortex=fb(vec2(q.x*4.2+q.y*1.4-uFlow*1.3+n1*1.8,q.y*3.1-q.x*.7+uFlow*.8+n2*1.2));',
-          ' float cloudBody=smoothstep(.34,.78,n0*.52+n1*.34+n2*.24)*edge;',
-          ' float dens=clamp(cloudBody*(uStorm*.92+uDust*.82)+flowLines*(.10+uStorm*.38)+pressure*.42,0.,1.);',
-          ' vec3 cool=mix(vec3(.018,.025,.085),vec3(.13,.19,.38),n1);',
-          ' vec3 violet=vec3(.24,.18,.48)*(vortex*.42+flowLines*.32);',
-          ' vec3 fog=cool+violet;',
-          ' fog+=vec3(.38,.62,1.0)*(pressure*.65+flowLines*.22);',
-          ' fog=mix(fog,vec3(.26,.31,.42)*(.45+n2),clamp(uDust,0.,1.)*.52);',
-          ' fog+=vec3(.50,.68,1.)*uHeat*pow(edge,1.35)*n2*.55;',
-          ' float thermal=(n1-.5)*(.008+uHeat*.028+uStorm*.012);',
-          ' float shimmer=pow(max(0.,sin((uv.y*38.0+n2*7.0-uT*1.7)*3.14159)),10.0)*uHeat;',
-          ' float fl=uFlash*(.25+.75*n2)*(.25+.75*edge);',
-          ' vec3 col=fog+vec3(.72,.82,1.)*(fl*1.35+shimmer*.55);',
-          ' col+=vec3(.34,.48,.85)*pressure*.85;',
-          ' float alpha=clamp(dens*.58+pressure*.34+fl*.48+shimmer*.10,0.,.86)*uOp;',
-          ' gl_FragColor=vec4(col*(1.0+thermal),alpha);',
+          ' float edge=smoothstep(.02,.92,length(q));',
+          ' // Flat screen-space air streams: full-frame, elongated and speed-driven.',
+          ' float sp=clamp(uSpeed,0.,1.25);',
+          ' vec2 flowUv=uv;',
+          ' flowUv.x+=(n1-.5)*(.002+sp*.010)*(.25+.75*uStorm);',
+          ' flowUv.y-=uFlow*(.018+sp*.24);',
+          ' float laneA=abs(fract(flowUv.x*18.0+n0*.20)-.5);',
+          ' float laneB=abs(fract(flowUv.x*34.0+n1*.12+.17)-.5);',
+          ' float laneC=abs(fract(flowUv.x*9.0+n2*.16+.43)-.5);',
+          ' float thinA=1.0-smoothstep(.006,.022+sp*.010,laneA);',
+          ' float thinB=1.0-smoothstep(.004,.014+sp*.006,laneB);',
+          ' float thinC=1.0-smoothstep(.008,.030+sp*.012,laneC);',
+          ' float lengthMask=smoothstep(-.12,.12,flowUv.y)*(1.0-smoothstep(.88,1.08,flowUv.y));',
+          ' float streaks=(thinA*.42+thinB*.26+thinC*.22)*lengthMask*(.08+.92*smoothstep(.12,.72,sp));',
+          ' float cloudBody=smoothstep(.48,.82,n0*.45+n1*.35+n2*.20)*edge;',
+          ' float haze=cloudBody*(uStorm*.12+uDust*.10);',
+          ' float shimmer=pow(max(0.,sin((flowUv.y*42.0+n2*5.0-uT*2.0)*3.14159)),12.0)*uHeat;',
+          ' float fl=uFlash*(.18+.42*n2);',
+          ' vec3 col=vec3(.48,.64,.92)*(streaks*(.22+.58*sp));',
+          ' col+=vec3(.68,.78,1.0)*(shimmer*.34+fl*.42);',
+          ' col+=vec3(.10,.14,.25)*haze;',
+          ' float alpha=clamp(streaks*(.10+.36*sp)+haze*.12+shimmer*.06+fl*.12,0.,.48)*uOp;',
+          ' gl_FragColor=vec4(col,alpha);',
           '}'
         ].join('\n');
 
@@ -3280,11 +3279,13 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           sysRib = makeSys('rib', 190, 10, Krib);
           sysDust = makeSys('dust', 2200, 1, Kdust);
           [sysDust, sysAir, sysRib, sysFire, sysNear].forEach(function (s) { g.add(s.mesh); });
+          // إلغاء الشرائط المجسمة القريبة؛ سيحل محلها تدفق مسطح يغطي الشاشة كلها.
+          [sysAir, sysNear, sysRib, sysFire].forEach(function (s) { s.mesh.visible = false; });
           pjPts = mkPts(PJ_N * TRAIL); spPts = mkPts(SP_N); g.add(pjPts.mesh); g.add(spPts.mesh);
 
           const vm = new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, depthTest: false,
-            uniforms: { uT: { value: 0 }, uOp: { value: 0 }, uFlow: { value: 0 }, uFlash: { value: 0 }, uAsp: { value: 1.6 }, uHeat: { value: 0 }, uStorm: { value: 0 }, uQ: { value: 1 }, uWind: { value: new THREE.Vector2() }, uDust: { value: 0 } },
+            uniforms: { uT: { value: 0 }, uOp: { value: 0 }, uFlow: { value: 0 }, uFlash: { value: 0 }, uAsp: { value: 1.6 }, uHeat: { value: 0 }, uStorm: { value: 0 }, uQ: { value: 1 }, uWind: { value: new THREE.Vector2() }, uDust: { value: 0 }, uSpeed: { value: 0 } },
             vertexShader: 'varying vec2 vUv;void main(){vUv=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}',
             fragmentShader: VEIL_FRAG
           });
@@ -3987,10 +3988,16 @@ function v4Reset() {
           /* ---- الحجاب (ضباب العاصفة) ---- */
           const vu = veil.material.uniforms;
           veil.visible = Q.veil > 0 && u >= 0.18 && (S.storm > 0.02 || S.dust > 0.02);
+          // طبقة تدفق مسطحة على كامل الشاشة؛ طول الخطوط وحركتها يتبعان سرعة الصعود.
+          veil.visible = u >= 0.18 && (spd > 0.025 || S.storm > 0.02 || S.dust > 0.02);
           if (veil.visible) {
-            vu.uT.value = t; vu.uFlow.value += (0.25 + 1.6 * spd) * dt * 0.6; vu.uAsp.value = window.innerWidth / Math.max(1, window.innerHeight);
-            vu.uHeat.value = S.heat; vu.uStorm.value = S.storm; vu.uDust.value = S.dust; vu.uFlash.value = S.flash; vu.uOp.value = 0.95 * fade * pitchGate; vu.uWind.value.set(S.windX * 0.5, S.windZ);
+            vu.uT.value = t; vu.uFlow.value += (0.25 + 2.8 * spd) * dt * 0.6; vu.uAsp.value = window.innerWidth / Math.max(1, window.innerHeight);
+            vu.uHeat.value = S.heat; vu.uStorm.value = S.storm; vu.uDust.value = S.dust; vu.uFlash.value = S.flash; vu.uOp.value = 0.92 * fade * pitchGate; vu.uWind.value.set(S.windX * 0.5, S.windZ); vu.uSpeed.value = spd;
           }
+          // منع ظهور شرائط/كتل هواء موضعية أمام العدسة.
+          [sysAir, sysNear, sysRib, sysFire].forEach(function (layer) { if (layer) layer.mesh.visible = false; });
+          if (pjPts) pjPts.mesh.visible = false;
+          if (spPts) spPts.mesh.visible = false;
 
           /* ---- وهج الاحتكاك (حواف الشاشة فقط) ---- */
           if (glowEl) {
