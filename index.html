@@ -998,7 +998,6 @@
       animation: pulseDot 1.6s infinite ease-in-out;
     }
 
-
     #landing-card h1 {
       font-size: clamp(1.45rem, 4.5vw, 1.85rem);
       font-weight: 900;
@@ -1252,7 +1251,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 @keyframes wordGlow{from{opacity:0;transform:translateY(10px) scale(.94);text-shadow:0 0 26px #fff,0 0 44px rgba(246,193,119,.9),0 0 60px rgba(124,77,255,.7)}55%{opacity:1}to{opacity:1;transform:none;text-shadow:0 0 10px rgba(255,214,140,.7),0 0 24px rgba(160,110,255,.45)}}
   </style>
   <!-- V23: consolidated WebGL lifecycle and idempotent render-loop recovery. -->
-</head>
+<!-- Galaxy V31: full startup preload + GPU warmup | V30 cinematic universe rebuild | collision-tested flyby | V25 streaming core -->\n</head>
 <body>
 
   <!-- حاوية المشهد ثلاثي الأبعاد -->
@@ -1997,7 +1996,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const MK = REDUCED ? 0.15 : 1;
       let kickTimes = [], kickIdx = 0, blastFired = false;
-
       function buzz(p) {
         if (REDUCED) return;
         try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) { /* غير مدعوم */ }
@@ -2021,6 +2019,18 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
       /* ================= الرحلة السينمائية: الخط البكسلي ومدير المراحل ================= */
       let cineArmed = false;
+      let galaxyPrebuildQueued = false;
+      function scheduleGalaxyPrebuild() {
+        if (galaxyBuilt || galaxyPrebuildQueued) return;
+        galaxyPrebuildQueued = true;
+        const build = function () {
+          if (galaxyBuilt) return;
+          try { buildPurpleSpiralGalaxyLazy(); }
+          catch (e) { galaxyPrebuildQueued = false; try { window.__dg('galaxyPrebuild', e); } catch (_) {} }
+        };
+        if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(build, { timeout: 1800 });
+        else window.setTimeout(build, 900);
+      }
       const cine = { stage: 'intro', gate: true, t: 0, ready: false, lightK: 0, dive: 0, follow: false, hole: false, layer: -2 };
       const SC = document.getElementById('strata'), sx = SC.getContext('2d');
       const elTitle = document.getElementById('px-title');
@@ -2177,11 +2187,30 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       }
       window.addEventListener('load', cineInit);
 
-      function cineBtn() {
-        unlockAndInitAudio();
-        if (cine.stage === 'prompt') startAscent();
-        else if (cine.stage === 'space') startWarpNow();
-        else if (cine.stage === 'arrive') armGalaxy();
+      let cineBtnBusy = false;
+      function cineBtn(event) {
+        if (event) { event.preventDefault(); event.stopPropagation(); }
+        if (cineBtnBusy) return;
+        const stage = cine.stage;
+        const valid = (stage === 'prompt' && state === 'LANDING') ||
+                      (stage === 'space' && state === 'ATMO') ||
+                      (stage === 'arrive' && state === 'GALAXY');
+        if (!valid) return;
+        cineBtnBusy = true;
+        elBtn.setAttribute('aria-busy', 'true');
+        try {
+          unlockAndInitAudio();
+          if (stage === 'prompt') startAscent();
+          else if (stage === 'space') startWarpNow();
+          else if (stage === 'arrive') armGalaxy();
+        } catch (buttonError) {
+          try { window.__dg('cinematicButton:' + stage, buttonError); } catch (_) {}
+        } finally {
+          window.setTimeout(function () {
+            cineBtnBusy = false;
+            elBtn.removeAttribute('aria-busy');
+          }, 650);
+        }
       }
 
       /* المرحلة 1: إظهار العنوان والسنة بالخط البكسلي المتوهج */
@@ -2286,9 +2315,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         LOOK_SPACE: new THREE.Vector3(0, 0.055, -1.0).normalize(),
         EARTH_POS: new THREE.Vector3(0, 1420, -3250),
         EARTH_R: 2500,
-        SUN_POS: new THREE.Vector3(880, 4460, -1820),
-        MOON_POS: new THREE.Vector3(-820, 4560, -2520),
-        G: new THREE.Vector3(0, 4640, -3550),
+        SUN_POS: new THREE.Vector3(1480, 4680, -1600),
+        MOON_POS: new THREE.Vector3(-1550, 4820, -3000),
+        G: new THREE.Vector3(0, 4980, -4300),
         DIR: new THREE.Vector3(0, 1, 0).normalize()
       };
 
@@ -2649,7 +2678,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             '}'
           ].join('\n')
         });
-        A.moon = new THREE.Mesh(new THREE.SphereGeometry(430, 112, 84), A.moonMat);
+        A.moon = new THREE.Mesh(new THREE.SphereGeometry(380, 112, 84), A.moonMat);
         A.moon.position.copy(AT.MOON_POS);
         g.add(A.moon);
 
@@ -2682,7 +2711,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             '}'
           ].join('\n')
         });
-        A.sunBody = new THREE.Mesh(new THREE.SphereGeometry(400, 84, 56), A.sunBodyMat);
+        A.sunBody = new THREE.Mesh(new THREE.SphereGeometry(350, 84, 56), A.sunBodyMat);
         A.sunBody.position.copy(AT.SUN_POS); g.add(A.sunBody);
 
         A.sunCoronaMat = new THREE.ShaderMaterial({
@@ -2701,7 +2730,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             '}'
           ].join('\n')
         });
-        A.sunCoronaMesh = new THREE.Mesh(new THREE.SphereGeometry(438, 64, 48), A.sunCoronaMat);
+        A.sunCoronaMesh = new THREE.Mesh(new THREE.SphereGeometry(385, 64, 48), A.sunCoronaMat);
         A.sunCoronaMesh.position.copy(AT.SUN_POS); g.add(A.sunCoronaMesh);
 
         const coronaTex = atGlow(function (x) {
@@ -2713,7 +2742,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           x.fillStyle = r; x.fillRect(0, 0, 256, 256);
         });
         A.sun = new THREE.Sprite(new THREE.SpriteMaterial({ map: coronaTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }));
-        A.sun.position.copy(AT.SUN_POS); A.sun.scale.set(1320, 1320, 1); g.add(A.sun);
+        A.sun.position.copy(AT.SUN_POS); A.sun.scale.set(1160, 1160, 1); g.add(A.sun);
 
         /* 9. نجوم الفضاء العميق والسدم (دون منافسة النجمة الرئيسية أو الشمس أو القمر) */
         window.__atS = [
@@ -2795,8 +2824,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       function atPrebuildStart() { if (atAsync.started || atmo) return; atAsync.started = true; buildAtmo(); }
       function atPump() {
         const S = atAsync; if (!S.started || S.done) return;
-        if (atJobs.length) atPumpJobs(4);
-        atCompileSome(3);
+        // V25: prebuild remains incremental, and yields more aggressively on slower devices.
+        const tier = window.__perfBudgetTier || 0;
+        if (atJobs.length) atPumpJobs(tier >= 2 ? 1 : (tier === 1 ? 2 : 4));
+        atCompileSome(tier >= 2 ? 1 : (tier === 1 ? 2 : 3));
         if (!atJobs.length && S.list && !S.late.length && S.i >= S.list.length) atFinishPrebuild();
       }
       /* V21: إنهاء آمن وغير حاجب. لا نفرّغ طابور البناء ولا نُجبر GPU على تجميع كل
@@ -2811,6 +2842,96 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         }
         S.done = true;
         return true;
+      }
+
+      /* V31 — FULL STARTUP PRELOAD
+         Build all expensive scene systems behind an opaque boot screen, finish deferred
+         CPU generation, compile shaders, and force one small GPU upload/render before
+         allowing the cinematic timeline to begin. Visual story reveals remain intentional;
+         they no longer trigger asset construction or first-use shader compilation. */
+      let __fullPreloadStarted = false, __fullPreloadDone = false, __fullPreloadRAF = 0;
+      function __makePreloadScreen() {
+        let el = document.getElementById('galaxy-preload-screen');
+        if (el) return el;
+        el = document.createElement('div'); el.id = 'galaxy-preload-screen';
+        el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite');
+        el.style.cssText = 'position:fixed;inset:0;z-index:2147483646;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 42%,#21143c 0%,#090817 48%,#02030b 100%);color:#fff;font-family:Cairo,Arial,sans-serif;direction:rtl;opacity:1;transition:opacity .75s ease;';
+        el.innerHTML = '<div style="width:min(440px,86vw);text-align:center;padding:28px 24px;border:1px solid rgba(221,190,255,.22);border-radius:22px;background:rgba(8,7,22,.66);box-shadow:0 18px 80px rgba(0,0,0,.5),0 0 55px rgba(145,80,255,.12)"><div style="font-size:12px;letter-spacing:4px;color:#c7a8ff;margin-bottom:12px">GALAXY EXPERIENCE</div><div style="font-size:27px;font-weight:800;margin-bottom:10px">تهيئة الكون بالكامل</div><div id="galaxy-preload-label" style="font-size:13px;color:#d8d0e8;line-height:1.9">تجهيز العالم والنجوم والغلاف الجوي...</div><div style="height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:20px"><div id="galaxy-preload-bar" style="height:100%;width:4%;border-radius:9px;background:linear-gradient(90deg,#8b5cf6,#f4c879);transition:width .25s ease"></div></div><div id="galaxy-preload-pct" style="font-size:11px;color:#a99bbd;margin-top:10px">0%</div></div>';
+        document.body.appendChild(el); return el;
+      }
+      function __preloadProgress(pct, label) {
+        const bar = document.getElementById('galaxy-preload-bar'), txt = document.getElementById('galaxy-preload-label'), num = document.getElementById('galaxy-preload-pct');
+        if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+        if (txt && label) txt.textContent = label;
+        if (num) num.textContent = Math.round(pct) + '%';
+      }
+      function __gpuWarmAllScene() {
+        const oldTarget = renderer.getRenderTarget ? renderer.getRenderTarget() : null;
+        const vis = [];
+        scene.traverse(function (o) { vis.push([o, o.visible]); o.visible = true; });
+        try {
+          if (renderer.compile) renderer.compile(scene, camera);
+          const rt = new THREE.WebGLRenderTarget(24, 24, { depthBuffer: true, stencilBuffer: false });
+          renderer.setRenderTarget(rt);
+          renderer.clear(true, true, true);
+          renderer.render(scene, camera);
+          renderer.setRenderTarget(oldTarget || null);
+          rt.dispose();
+        } finally {
+          renderer.setRenderTarget(oldTarget || null);
+          for (let i = vis.length - 1; i >= 0; i--) vis[i][0].visible = vis[i][1];
+        }
+      }
+      function __finishFullPreload() {
+        if (__fullPreloadDone) return;
+        __preloadProgress(100, 'اكتمل تجهيز المشاهد والخامات والـ GPU. تبدأ الرحلة الآن...');
+        __fullPreloadDone = true;
+        const el = document.getElementById('galaxy-preload-screen');
+        window.setTimeout(function () {
+          if (el) { el.style.opacity = '0'; window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 850); }
+          cine.t = 0; cine.gate = false;
+        }, 450);
+      }
+      function __fullPreloadStep() {
+        if (__fullPreloadDone) return;
+        try {
+          /* Complete all deferred CPU-side generators without exposing their objects. */
+          atPumpJobs(9);
+          atPump();
+          const totalJobs = atJobs.length;
+          const atmoRatio = atAsync.list && atAsync.list.length ? atAsync.i / atAsync.list.length : (atAsync.done ? 1 : 0);
+          const jobsRatio = totalJobs === 0 ? 1 : Math.max(0, 1 - Math.min(1, totalJobs / 150));
+          const ratio = Math.min(92, 12 + atmoRatio * 48 + jobsRatio * 32);
+          __preloadProgress(ratio, totalJobs ? 'تجهيز النجوم والغازات والجسيمات مسبقاً...' : 'تجميع المظللات ورفع الموارد إلى بطاقة الرسوميات...');
+          if (atAsync.done && atJobs.length === 0) {
+            __preloadProgress(94, 'تسخين جميع الخامات والمجسمات على بطاقة الرسوميات...');
+            __gpuWarmAllScene();
+            __finishFullPreload();
+            return;
+          }
+        } catch (e) {
+          try { window.__dg && window.__dg('fullPreload', e); } catch (_) {}
+          __preloadProgress(96, 'تعذر تجهيز أحد المؤثرات بالكامل؛ يجري تشغيل مسار استعادة آمن...');
+          /* Avoid a permanent startup lock if a single optional shader fails. */
+          if (!__fullPreloadRAF) __finishFullPreload();
+          return;
+        }
+        __fullPreloadRAF = requestAnimationFrame(function () { __fullPreloadRAF = 0; __fullPreloadStep(); });
+      }
+      function startFullPreload() {
+        if (__fullPreloadStarted) return;
+        __fullPreloadStarted = true; cine.gate = true;
+        __makePreloadScreen();
+        __preloadProgress(5, 'بناء الغلاف الجوي والمجرة والنجمة قبل بدء التجربة...');
+        try {
+          atPrebuildStart();
+          buildPurpleSpiralGalaxyLazy();
+          if (galaxyGroup) galaxyGroup.visible = false;
+          if (atmo && atmo.g) atmo.g.visible = false;
+        } catch (e) {
+          try { window.__dg && window.__dg('fullPreloadBuild', e); } catch (_) {}
+        }
+        __fullPreloadStep();
       }
 
       function atPar() {
@@ -2874,8 +2995,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         a.ng.gain.setTargetAtTime(airGain, T, 0.18);
         a.lp.frequency.setTargetAtTime(airFreq, T, 0.18);
         a.og.gain.setTargetAtTime(0.015 + 0.055 * speedNorm * (0.3 + 0.7 * airDensity), T, 0.22);
-        a.o.frequency.setTargetAtTime(42 + 64 * speedNorm, T, 0.22);
-      }
+        a.o.frequency.setTargetAtTime(42 + 64 * speedNorm, T, 0.22);      }
 
       function startAtmo(...a) { const e = __span('startAtmo'); try { return startAtmo__raw.apply(this, a); } finally { e(); } }
       function startAtmo__raw() {
@@ -3874,8 +3994,7 @@ function impactTick(dt, t, spd, fade, cf) {
     pjAcc -= 1;
     const r = Math.random(), pV = 0.10 + clamp(S.storm * 0.40, 0, 0.40) + 0.30 * S.vortex, pM = 0.28 + 0.30 * S.storm + 0.15 * S.pressure;
     let cls = r < pV ? 2 : r < pV + pM ? 1 : 0;
-    if (cls === 2 && S.vCool > 0) cls = 1;
-    if (cls === 2) S.vCool = 0.45 + Math.random() * 0.7;
+    if (cls === 2 && S.vCool > 0) cls = 1;    if (cls === 2) S.vCool = 0.45 + Math.random() * 0.7;
     spawnPJ(cls, spd);
   }
   const P = pjPts;
@@ -4453,34 +4572,47 @@ function v4Reset() {
         cine.cruiseTarget = AT.G.clone();
         cine.cruiseRefDist = Math.max(100, cine.cruiseP0.distanceTo(AT.G));
 
-        // مسار أمامي مباشر نحو النجمة المضيئة: تعبر الكاميرا بين الشمس (يميناً) والقمر (يساراً) في ممر أمامي واحد دون دوران أو التواء
+        // V30: مسار تحليق مرتفع وخارجي محسوب هندسياً؛ يتجاوز الأجرام من خارج أحجامها المرئية ولا يخترقها.
+        // نختبر ممرات جانبية متعددة على طول المنحنى ونختار المسار ذي أكبر خلوص عن الأسطح.
         const p0 = cine.cruiseP0.clone();
-        const forwardMid1 = new THREE.Vector3(p0.x + 75, p0.y + 110, -1650);
-        const forwardMid2 = new THREE.Vector3(p0.x - 65, p0.y + 240, -2480);
-        const starApproach = AT.G.clone().add(new THREE.Vector3(0, -30, 760));
-        const finalPos = AT.G.clone().add(new THREE.Vector3(0, 8, 220));
-        cine.cruisePath = new THREE.CatmullRomCurve3(
-          [p0, forwardMid1, forwardMid2, starApproach, finalPos],
-          false, 'centripetal', 0.20
-        );
-        cine.cruisePath.curveType = 'centripetal';
-        cine.cruisePath.arcLengthDivisions = 520;
+        const finalPos = AT.G.clone().add(new THREE.Vector3(0, 8, 250));
+        const pathCandidates = [];
+        const pathPt = new THREE.Vector3();
+        const keepOut = { earth: AT.EARTH_R + 520, sun: 350 + 980, moon: 380 + 900 };
+        [-1, 1].forEach(function (side) {
+          [400, 600, 800].forEach(function (lane) {
+            const points = [
+              p0.clone(),
+              p0.clone().add(new THREE.Vector3(side * 450, 1450, -850)),
+              p0.clone().add(new THREE.Vector3(side * lane, 2200, -2100)),
+              AT.G.clone().add(new THREE.Vector3(side * lane * 0.85, 1700, 1150)),
+              AT.G.clone().add(new THREE.Vector3(side * lane * 0.40, 650, 520)),
+              finalPos.clone()
+            ];
+            const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal', 0.18);
+            curve.arcLengthDivisions = 760;
+            const clear = { earth: 1e9, sun: 1e9, moon: 1e9 };
+            for (let i = 0; i <= 900; i++) {
+              curve.getPointAt(i / 900, pathPt);
+              clear.earth = Math.min(clear.earth, pathPt.distanceTo(AT.EARTH_POS) - keepOut.earth);
+              clear.sun = Math.min(clear.sun, pathPt.distanceTo(AT.SUN_POS) - keepOut.sun);
+              clear.moon = Math.min(clear.moon, pathPt.distanceTo(AT.MOON_POS) - keepOut.moon);
+            }
+            const score = Math.min(clear.earth, clear.sun, clear.moon);
+            pathCandidates.push({ curve: curve, clear: clear, score: score, side: side, lane: lane });
+          });
+        });
+        pathCandidates.sort(function (a, b) { return b.score - a.score; });
+        const selectedPath = pathCandidates[0];
+        cine.cruisePath = selectedPath.curve;
         cine.cruisePathLen = cine.cruisePath.getLength();
-        // تحقق هندسي مسبق (مرة واحدة): أقل مسافة من المسار إلى سطح/مركز كل جرم. لا إزاحة أثناء الرحلة.
-        (function () {
-          const pt = new THREE.Vector3(), m = { earth: 1e9, sun: 1e9, moon: 1e9 };
-          for (let i = 0; i <= 600; i++) {
-            cine.cruisePath.getPointAt(i / 600, pt);
-            m.earth = Math.min(m.earth, pt.distanceTo(AT.EARTH_POS) - AT.EARTH_R);
-            m.sun = Math.min(m.sun, pt.distanceTo(AT.SUN_POS));
-            m.moon = Math.min(m.moon, pt.distanceTo(AT.MOON_POS));
-          }
-          cine.cruiseMinDist = m;
-          window.__cruiseMinDist = m;
-          if (m.earth < 300 || m.sun < 350 || m.moon < 350) {
-            try { window.__dg && window.__dg('cruiseClearance', 'مسافة أمان ضعيفة: ' + JSON.stringify(m)); } catch (e) {}
-          }
-        })();
+        cine.cruiseMinDist = selectedPath.clear;
+        cine.cruiseLane = { side: selectedPath.side, offset: selectedPath.lane, clearance: selectedPath.clear };
+        window.__cruiseMinDist = selectedPath.clear;
+        window.__cruiseLane = cine.cruiseLane;
+        if (selectedPath.score < 0) {
+          try { window.__dg && window.__dg('cruiseClearance', 'تعذر اعتماد مسار آمن بالكامل: ' + JSON.stringify(selectedPath.clear)); } catch (e) {}
+        }
         cine.cruiseTargetDirection = AT.G.clone().sub(cine.cruiseP0).normalize();
         cine.cruiseFlyby = { earth: false, sun: false, moon: false, dimShift: false };
         cine.hole = false; cine.done = false; cine.spaceLocked = true;
@@ -4861,8 +4993,7 @@ function v4Reset() {
         galaxyInteract.surge *= Math.exp(-2.4 * dt);
 
         const k = cine.lightK; const dvE = cine.stage === 'dive' ? cine.dive * cine.dive * (3 - 2 * cine.dive) : 0;
-        if (cine.stage !== 'intro' && k > 0.025 && starFxStartTime === null) starFxStartTime = t;
-        if (cine.stage === 'intro') starFxStartTime = null;
+        if (cine.stage !== 'intro' && k > 0.025 && starFxStartTime === null) starFxStartTime = t;        if (cine.stage === 'intro') starFxStartTime = null;
         const starFxAge = starFxStartTime === null ? 0 : Math.max(0, t - starFxStartTime);
         const starFxGate = starFxStartTime === null ? 0 : (function(x){x=Math.max(0,Math.min(1,(x-0.38)/1.85));return x*x*(3-2*x);})(starFxAge);
         const interactiveBoost = 1.0 + galaxyInteract.hover * 0.36 + galaxyInteract.surge * 0.65;
@@ -5218,7 +5349,7 @@ function v4Reset() {
               if (ci === 2 || ci === 4) playPing(cueFreqs[ci] * 0.5, 1.05, 0.018, (ci - 2) * 0.08);
             }
           }
-          if (!cine.pb && t > 3.0) { cine.pb = 1; atPrebuildStart(); }
+          /* V31: atmosphere and galaxy are already fully built and GPU-warmed before the cinematic clock starts. */
           if (!cine.m1 && t > 11.2) { cine.m1 = 1; showBubble(MSG1, '', true); }
           if (!cine.m2 && t > 16.4) { cine.m2 = 1; showBubble(MSG2, 'اي حسيني خل أروح أشوفه', true); cine.stage = 'prompt'; setTimeout(atPrebuildStart, 0); try { AX.showComfort(); } catch (e) { } }
         } else if (cine.stage === 'strata') strataFrame(dt);
@@ -5551,13 +5682,13 @@ function v4Reset() {
         composer.setSize(window.innerWidth, window.innerHeight);
         composer.addPass(new THREE.RenderPass(scene, camera));
         // V20: retain HDR-capable composer target and full-resolution AA chain; DPR adapts only under sustained load.
-        bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.56, 0.54, 0.72);
+        bloomPass = new THREE.UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.48, 0.42, 0.88);
         composer.addPass(bloomPass);
         const CinematicLensShader = {
           uniforms: {
             tDiffuse: { value: null },
             uTime: { value: 0 },
-            uAberration: { value: 0.0008 },
+            uAberration: { value: 0.00025 },
             uWarp: { value: 0.0 },
             uGrain: { value: 0.016 },
             uTexel: { value: new THREE.Vector2(1 / 1280, 1 / 720) },
@@ -5588,7 +5719,7 @@ function v4Reset() {
               float br=0.5+0.5*sin(tm*0.42);
               float sh=1.0-smoothstep(0.0,0.45,l);
               c=c*vec3(0.94,0.93,1.0);
-              c=mix(c,c*vec3(0.88,0.90,1.16),sh*0.48);
+              c=mix(c,c*vec3(0.97,0.94,1.03),sh*0.26);
               float hi=smoothstep(0.52,1.0,l);
               c=mix(c,c*vec3(1.07,1.015,0.91),hi*0.5*(1.0-wp));
               c=pow(c,vec3(1.04));c=mix(c,c*c*(3.0-2.0*c),cn);
@@ -5683,7 +5814,7 @@ function v4Reset() {
               col+=grain+dither;
               float vig=1.0-smoothstep(0.45,0.98,dist)*(0.24+uWarp*0.28);
               col*=vig;
-              col=mix(col,col*vec3(0.78,0.74,1.0),smoothstep(0.38,1.0,dist)*0.55);
+              col=mix(col,col*vec3(0.92,0.89,0.99),smoothstep(0.46,1.0,dist)*0.24);
               gl_FragColor=vec4(max(col,0.0),1.0);
             }`
         };
@@ -5861,8 +5992,7 @@ function v4Reset() {
 
             // ألوان ليلية رملية دافئة لكن منخفضة التشبع، لتبقى متوافقة مع الإضاءة القمرية.
             const tone = (h - 0.5) * 25.0 + macro * 17.0 + mid * 10.0 + grain * 2.0;
-            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(178 + tone * 0.72)));
-            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(164 + tone * 0.68)));
+            cImg.data[idx] = Math.max(0, Math.min(255, Math.round(178 + tone * 0.72)));            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(164 + tone * 0.68)));
             cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(140 + tone * 0.62)));
             cImg.data[idx + 3] = 255;
 
@@ -6175,7 +6305,7 @@ function v4Reset() {
         }
 
         // ظلال الكثبان (القمر) + حجب ضوء النجمة: تتبّع إشعاعي على شبكة خشنة بإحداثيات عالمية ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
-        const gxN = Math.min(segX, 72), gzN = Math.min(segZ, 96);
+        const gxN = Math.min(segX, 72), gzN = Math.min(segZ, 96); // شبكة ظلال موحدة لكل مستويات LOD لمنع اختلاف التظليل عند حدود الوحدات
         const baked = bakeDuneShadowGrids(centerX, centerZ, width, depth, gxN, gzN, evalDuneHeight);
         const shGrid = baked.moon, starGrid = baked.star;
 
@@ -6445,7 +6575,7 @@ function v4Reset() {
               lit += mix(vec3(0.90, 0.68, 0.36), starViolet, 0.38) * smoothstep(0.56, 0.92, windSweep) * starAtt * uStarPower * vis * 0.18;
 
               // ارتداد غير مباشر يحافظ على عتمة المناطق البعيدة ووضوح الظلال
-              lit += mix(vec3(0.14, 0.09, 0.05), vec3(0.12, 0.07, 0.20), 0.36 * pk) * starAtt * uStarPower * mix(0.38, 1.0, starVisibility) * 0.28;
+              lit += mix(vec3(0.19, 0.12, 0.06), vec3(0.18, 0.11, 0.22), 0.36 * pk) * starAtt * uStarPower * mix(0.38, 1.0, starVisibility) * 0.28;
 
               // لمعان حبيبات الرمل الدقيقة المستمرة مكانياً
               vec2 grainCoord = vDesertWorldPos.xz * 0.18;
@@ -6520,9 +6650,9 @@ function v4Reset() {
       const tileSegmentsZ = 200;
       const desertLODLevels = [
         { name: 'HIGH', segmentsX: 176, segmentsZ: 220 },
-        { name: 'MEDIUM', segmentsX: 112, segmentsZ: 140 },
-        { name: 'LOW', segmentsX: 64, segmentsZ: 84 }
-      ]; // دقة متدرجة مكانياً؛ التفاصيل القريبة محفوظة وتخف تكلفة الأفق البعيد
+        { name: 'MEDIUM', segmentsX: 88, segmentsZ: 110 },
+        { name: 'LOW', segmentsX: 44, segmentsZ: 55 }
+      ]; // مستويات متداخلة 2:1؛ رؤوس الحواف تتطابق تماماً بين الوحدات وتمنع شقوق الـT-junction السوداء
       const desertSkirtMaterial = desertMat.clone();
       desertSkirtMaterial.onBeforeCompile = desertMat.onBeforeCompile;
       desertSkirtMaterial.customProgramCacheKey = desertMat.customProgramCacheKey;
@@ -6617,15 +6747,20 @@ function v4Reset() {
         desertTileMap.delete(tile.userData.tileX + ':' + tile.userData.tileZ);
       }
 
-      // تجهيز كامل مجال الرؤية قبل إظهار مرحلة الصحراء: 5 أعمدة × 7 صفوف.
-      // يمنع ظهور الأفق على دفعات أو بقاء شريط بعيد منخفض التغطية عند بداية الدخول.
+      // V25: لا نبني 35 وحدة تضاريس تزامنياً عند فتح الصفحة؛ هذا كان
+      // يجمّد الخيط الرئيسي قبل أن يستطيع المتصفح إظهار الواجهة.
+      // نحتفظ بنفس نافذة العالم 5×7 ونبنيها من الأقرب إلى الكاميرا تدريجياً.
       const INITIAL_CENTER_TILE_X = 1;
       const INITIAL_CENTER_TILE_Z = 1;
+      const desertInitialTileQueue = [];
       for (let tz = INITIAL_CENTER_TILE_Z - 6; tz <= INITIAL_CENTER_TILE_Z; tz++) {
         for (let tx = INITIAL_CENTER_TILE_X - 2; tx <= INITIAL_CENTER_TILE_X + 2; tx++) {
-          try { createDesertTile(tx, tz); } catch (e) { window.__dg('initTile', e); }
+          const cx = tx * tileWidth - 360 + tileWidth * 0.5;
+          const cz = tz * tileDepth - 320 + tileDepth * 0.5;
+          desertInitialTileQueue.push({ x: tx, z: tz, d: (cx * cx) + ((cz - 169) * (cz - 169)) });
         }
       }
+      desertInitialTileQueue.sort((a, b) => a.d - b.d);
       desertMesh.userData.tiles = desertTileMeshes;
       desertMesh.userData.lodLevels = desertLODLevels;
       desertMesh.userData.activeLOD = 0;
@@ -6649,6 +6784,32 @@ function v4Reset() {
       let desertPendingTileIndex = 0;
       let desertPendingKeep = new Set();
       let desertStreamBuildFrame = 0;
+      let desertInitialBuildScheduled = false;
+      function scheduleDesertInitialBuild() {
+        if (desertInitialBuildScheduled || !desertInitialTileQueue.length) return;
+        desertInitialBuildScheduled = true;
+        const runOne = function () {
+          desertInitialBuildScheduled = false;
+          if (document.hidden) { setTimeout(scheduleDesertInitialBuild, 180); return; }
+          const item = desertInitialTileQueue.shift();
+          if (item) {
+            const key = item.x + ':' + item.z;
+            const stillWanted = state !== 'LANDING' || !desertPendingKeep.size || desertPendingKeep.has(key);
+            if (!desertTileMap.has(key) && stillWanted) {
+              try { createDesertTile(item.x, item.z, 0, 169); desertChunksCreated++; }
+              catch (e) { window.__dg('initialStreamTile', e); }
+            }
+          }
+          if (desertInitialTileQueue.length) scheduleDesertInitialBuild();
+        };
+        if (typeof window.requestIdleCallback === 'function') {
+          window.requestIdleCallback(runOne, { timeout: 260 });
+        } else {
+          setTimeout(runOne, 48);
+        }
+      }
+      // ابدأ التهيئة بعد اكتمال بناء المشهد، لا داخل مسار التحميل الأولي.
+      setTimeout(scheduleDesertInitialBuild, 0);
       function updateDesertStreaming(dt) {
         if (state !== 'LANDING' || !desertMesh.visible) return;
         desertStreamingClock += dt;
@@ -6687,13 +6848,17 @@ function v4Reset() {
 
         // إنشاء وحدة واحدة فقط في الإطار الواحد يمنع قفزة CPU عند تحرك الكاميرا.
         if (desertPendingTileIndex < desertPendingTiles.length) {
+          // تخفيف معدل البناء أثناء الحركة: لا ننشئ Tile في كل إطار.
+          // هذا يترك وقتاً كافياً لتحديث الكاميرا والرسم والمؤثرات السينمائية.
+          desertStreamBuildFrame++;
+          const streamStride = (window.__perfBudgetTier >= 2) ? 7 : (window.__perfBudgetTier === 1 ? 5 : 3);
+          if (desertStreamBuildFrame % streamStride !== 0) return;
           const next = desertPendingTiles[desertPendingTileIndex++];
           const key = next.x + ':' + next.z;
           if (!desertTileMap.has(key)) {
             createDesertTile(next.x, next.z, desertCameraLocal.x, desertCameraLocal.z);
             desertChunksCreated++;
           }
-          desertStreamBuildFrame++;
         } else if (desertPendingKeep.size) {
           // لا تُفرّغ الوحدات القديمة إلا بعد اكتمال تغطية النافذة الجديدة.
           for (let i = desertTileMeshes.length - 1; i >= 0; i--) {
@@ -6713,7 +6878,8 @@ function v4Reset() {
       let desertLODClock = 0;
       function updateDesertLOD(dt) {
         desertLODClock += dt;
-        if (desertLODClock < 0.12) return;
+        const lodInterval = window.__perfBudgetTier >= 2 ? 0.85 : (window.__perfBudgetTier === 1 ? 0.62 : 0.38);
+        if (desertLODClock < lodInterval) return;
         desertLODClock = 0;
         camera.updateMatrixWorld(true);
         landingGroup.updateMatrixWorld(true);
@@ -6790,11 +6956,13 @@ function v4Reset() {
         },
         get tileCount() { return desertTileMeshes.length; },
         get chunksCreated() { return desertChunksCreated; },
-        get chunksDisposed() { return desertChunksDisposed; }
+        get chunksDisposed() { return desertChunksDisposed; },
+        get initialQueueRemaining() { return desertInitialTileQueue.length; },
+        get performanceTier() { return window.__perfBudgetTier || 0; }
       };
 
       // إضاءة القمر الساطعة والمتوازنة لإبراز قمم الكثبان الرملية وتموجاتها في القرب والبعد دون تبييض
-      const moonLight = new THREE.DirectionalLight(0xd8dcee, 1.12);
+      const moonLight = new THREE.DirectionalLight(0xd8dcee, 0.96);
       moonLight.position.set(-70, 24, -25);
       landingGroup.add(moonLight);
 
@@ -6819,10 +6987,10 @@ function v4Reset() {
       horizonGlow.position.set(0, 14, -360);
       horizonGlow.scale.set(580, 72, 1);
       landingGroup.add(horizonGlow);
-      const rimLight = new THREE.DirectionalLight(0xaab4d8, 0.28); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
+      const rimLight = new THREE.DirectionalLight(0xaab4d8, 0.22); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
+      const sandBounceLight = new THREE.DirectionalLight(0xffc58a, 0.16); sandBounceLight.position.set(75, 28, -95); landingGroup.add(sandBounceLight);
       const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x3a4590, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false }));
       horizonHaze.position.set(0, 24, -364); horizonHaze.scale.set(760, 130, 1); landingGroup.add(horizonHaze);
-
       // النجوم في سماء الصحراء الصافية
       const skyStarCount = 2600;
       const skyStarGeo = new THREE.BufferGeometry();
@@ -6990,7 +7158,7 @@ function v4Reset() {
         const bodyMat = new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
           uniforms: { uT: U.uT, uOp: { value: 0 }, uHeat: { value: 0 }, uOct: { value: 5 }, uHover: { value: 0 }, uFlare: { value: 0 },
-            cA: { value: new THREE.Color(0x4322a8) }, cB: { value: new THREE.Color(0x9b6dff) }, cC: { value: new THREE.Color(0xf5f3ff) } },
+            cA: { value: new THREE.Color(0x5936b4) }, cB: { value: new THREE.Color(0xc19aff) }, cC: { value: new THREE.Color(0xffefcf) } },
           vertexShader: 'uniform float uT,uHeat,uFlare;varying vec3 vP;varying vec3 vNv;varying float vDisplace;void main(){vec3 p=position;float a=sin(p.x*8.1+p.y*3.7+p.z*5.3+uT*.72);float b=sin(p.y*11.3-p.z*6.2+p.x*4.1-uT*.51);float c=sin(atan(p.z,p.x)*7.0+p.y*5.0+uT*.34);float d=(a*.42+b*.28+c*.30)*(.012+.035*uHeat+.018*uFlare);p+=normalize(position)*d;vDisplace=d;vP=normalize(p);vNv=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}',
           fragmentShader: GLSL_NOISE + '\n' + [
             'uniform float uT,uOp,uHeat,uOct,uHover,uFlare;uniform vec3 cA,cB,cC;varying vec3 vP;varying vec3 vNv;varying float vDisplace;',
@@ -7109,8 +7277,8 @@ function v4Reset() {
         const magneticProminences = [];
         for (let mi = 0; mi < 7; mi++) {
           const angle = mi * Math.PI * 2 / 7 + 0.23 * Math.sin(mi * 1.9);
-          const radius = 0.88 + 0.06 * (mi % 3);
-          const height = 0.46 + 0.13 * (mi % 4);
+          const radius = 0.86 + 0.07 * (mi % 3);
+          const height = 0.54 + 0.16 * (mi % 4);
           const points = [];
           for (let j = 0; j <= 28; j++) {
             const u = j / 28;
@@ -7126,7 +7294,7 @@ function v4Reset() {
           const tube = new THREE.TubeGeometry(path, 96, 0.008 + (mi % 3) * 0.003, 6, false);
           const mat = new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-            uniforms: { uT: U.uT, uOp: { value: 0 }, uHeat: { value: 0 }, uSeed: { value: mi * 2.17 }, uCol: { value: new THREE.Color(mi % 3 === 0 ? 0x9c7cff : (mi % 3 === 1 ? 0x8bd8ff : 0xe0caff)) } },
+            uniforms: { uT: U.uT, uOp: { value: 0 }, uHeat: { value: 0 }, uSeed: { value: mi * 2.17 }, uCol: { value: new THREE.Color(mi % 3 === 0 ? 0xffc979 : (mi % 3 === 1 ? 0x9bdcff : 0xffe8c8)) } },
             vertexShader: 'uniform float uT,uSeed;varying float vU;void main(){vU=uv.x;vec3 p=position;float w=sin(uv.x*18.0+uT*1.35+uSeed)*0.006+sin(uv.x*39.0-uT*0.82+uSeed)*0.0025;p+=normal*w;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}',
             fragmentShader: 'uniform float uT,uOp,uHeat,uSeed;uniform vec3 uCol;varying float vU;void main(){float ends=pow(max(0.0,sin(vU*3.1415926)),0.72);float pulse=0.52+0.48*sin(vU*24.0-uT*2.6+uSeed);float sparks=pow(max(0.0,sin(vU*83.0-uT*4.2+uSeed)),12.0);float a=uOp*ends*(0.30+0.55*pulse+0.65*sparks);vec3 c=mix(uCol,vec3(0.92,0.96,1.0),clamp(uHeat*0.62+sparks*0.42,0.0,1.0));gl_FragColor=vec4(c*a,a);}'
           });
@@ -7147,8 +7315,8 @@ function v4Reset() {
           const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 72, 48), mat);
           mesh.renderOrder = 3; mesh.frustumCulled = false; bodyG.add(mesh); return mesh;
         }
-        const scatterShellA = makeScatteringShell(1.48, 0x6746d8, 0.52, 2.4);
-        const scatterShellB = makeScatteringShell(1.82, 0x8b9dff, 0.30, 8.1);
+        const scatterShellA = makeScatteringShell(1.52, 0x7954d9, 0.56, 2.4);
+        const scatterShellB = makeScatteringShell(1.92, 0xc5a4ff, 0.34, 8.1);
 
         /* ---------- حلقات خيوط طاقة مدارية ناعمة حول النجمة ---------- */
         function mkFilamentRing(tiltX, tiltZ, colHex) {
@@ -7822,8 +7990,7 @@ function v4Reset() {
         const randoms = new Float32Array(STAR_POINTS * 3);
 
         const BRANCHES = 4;
-        const GALAXY_RADIUS = 102;
-        const SPIN = 3.15;
+        const GALAXY_RADIUS = 102;        const SPIN = 3.15;
         const colorCore = new THREE.Color(0xffffff);
         const colorInnerPurple = new THREE.Color(0xe879f9);
         const colorMidViolet = new THREE.Color(0x9333ea);
@@ -8526,7 +8693,7 @@ function v4Reset() {
          ===================================================================== */
       let state = 'LANDING';
       let warpElapsed = 0;
-      const WARP_DURATION = 44;
+      const WARP_DURATION = 31;
 
       let detonationElapsed = 0;
 
@@ -8822,8 +8989,7 @@ function v4Reset() {
           isPinching = false;
           isDragging = false;
           lastPinchDist = pinchStartDistance = 0;
-        }
-      }
+        }      }
       domEl.addEventListener('pointerup', finishPointer, { passive: true });
       domEl.addEventListener('pointercancel', function (e) {
         activePointers.delete(e.pointerId);
@@ -9184,6 +9350,9 @@ function v4Reset() {
         // V20: adaptive pixel workload with hysteresis. No objects or visual systems are removed.
         const frameMs = Math.min(rawDt * 1000, 100);
         avgFrameMs += (frameMs - avgFrameMs) * (1 - Math.exp(-5.0 * Math.min(Math.max(rawDt, 0), 0.1)));
+        // V25: tiered workload controller. It throttles world maintenance before
+        // touching scene content; no meshes, particles, or cinematic layers are deleted.
+        window.__perfBudgetTier = avgFrameMs > 34 ? 2 : (avgFrameMs > 23 ? 1 : 0);
         _adaptiveDprClock += dt;
         if (_adaptiveDprClock >= 1.35) {
           _adaptiveDprClock = 0;
@@ -9815,11 +9984,11 @@ function v4Reset() {
         }
       }, { passive: true });
       document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) { scheduleDesertInitialBuild(); }
         if (document.hidden) {
           mainLoopActive = false;
           if (mainFrameHandle) cancelAnimationFrame(mainFrameHandle);
-          mainFrameHandle = 0;
-          if (finalFrameHandle) cancelAnimationFrame(finalFrameHandle);
+          mainFrameHandle = 0;          if (finalFrameHandle) cancelAnimationFrame(finalFrameHandle);
           finalFrameHandle = 0;
           fLoop = false;
           if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(function () {});
@@ -9851,9 +10020,10 @@ function v4Reset() {
       syncViewport();
       ensureMainLoop();
 
-      /* دخول مباشر + تفعيل الصوت تلقائياً عند أول تفاعل مسموح */
-      cine.gate = false; cine.t = 0;
-      try { unlockAndInitAudio(); } catch (e) {}
+      /* V31: لا تبدأ الساعة السينمائية ولا تكشف المشهد قبل اكتمال التحميل المسبق. */
+      cine.gate = true; cine.t = 0;
+      startFullPreload();
+      /* تفعيل الصوت يبقى خاضعاً لأول تفاعل من المستخدم بسبب قيود المتصفح. */
       ['pointerdown','touchstart','keydown','click','wheel'].forEach(function (ev) {
         window.addEventListener(ev, function h() { try { unlockAndInitAudio(); if (audioCtx && audioCtx.state === 'running') ['pointerdown','touchstart','keydown','click','wheel'].forEach(function (x) { window.removeEventListener(x, h, true); }); } catch (e) {} }, true);
       });
