@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Galaxy Project | Group 1 + Desert Revision 3 | Rub al-Khali NIGHT rebuild | Ascent Cinema v3 (نسخة جديدة مستقلة — لا تكتب فوق السابقة) | v3: انكسار عدسة + تموّج حراري | v4: نظام ارتطام اتجاهي | v5: عنف مضاعف + كل جسيم يُسمع ويُزيح + عواصف جبارة + بلا أزرار راحة -->
+<!-- Galaxy Project | v10 cinematic fixes | Group 1 + Desert Revision 3 | Rub al-Khali NIGHT rebuild | Ascent Cinema v10 (نسخة جديدة مستقلة — تحسين دقة الصحراء وتدفق الهواء ومسار المجرة) | v3: انكسار عدسة + تموّج حراري | v4: نظام ارتطام اتجاهي | v5: عنف مضاعف + كل جسيم يُسمع ويُزيح + عواصف جبارة + بلا أزرار راحة | v6: حجب كثبان مخبوز لإضاءة النجمة | v7: بناء الغلاف الجوي على دفعات + مراقب تجمّد | v8: مراقب طوارئ زمني للجودة + رفع نجوم قبل الصعود + تشخيص بالضغط الخماسي -->
 <html lang="ar" dir="rtl">
 <head>
 <script>
@@ -56,12 +56,31 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/SMAAShader.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/SMAAPass.js" crossorigin="anonymous"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" crossorigin="anonymous"></script>
-  <script>window.gsap||document.write('<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"><\/script>')</script>
+  <script>window.gsap||document.write('<script src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js" crossorigin="anonymous"><\/script>')</script>
   <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js" crossorigin="anonymous"></script>
   <script>
-    window.Tone||document.write('<script src="https://unpkg.com/tone@14.8.49/build/Tone.js"><\/script>');
+  /* v8: مراقب التجمّد والأخطاء — يجمع دائماً بصمت؛ يظهر مع ?debug أو بالضغط 5 مرات متتالية على الزاوية العلوية اليسرى (90×90px) */
+  (function () {
+    var dbg = /[?&]debug/.test(location.search), log = [], lines = [], el = null, visible = dbg;
+    window.__span = function (n) { var t0 = performance.now(); return function () { log.push({ n: n, t0: t0, t1: performance.now() }); if (log.length > 500) log.splice(0, 250); }; };
+    function draw() { if (!visible) { if (el) el.style.display = 'none'; return; } if (!el) { el = document.createElement('div'); el.id = '__lt'; el.style.cssText = 'position:fixed;left:0;top:0;z-index:2147483646;pointer-events:none;font:11px/1.35 monospace;color:#ffe9a8;background:rgba(0,0,0,.78);padding:4px 6px;white-space:pre-wrap;max-width:96vw;overflow:hidden;direction:ltr;text-align:left'; (document.body || document.documentElement).appendChild(el); } el.style.display = 'block'; el.textContent = lines.slice(-12).join('\n') || '(لا توقفات مسجَّلة)'; }
+    function push(t) { lines.push(t); if (lines.length > 60) lines.shift(); draw(); }
+    function report(kind, a, b) {
+      var names = log.filter(function (x) { return x.t0 < b && x.t1 > a; }).map(function (x) { return x.n + ' ' + Math.round(x.t1 - x.t0) + 'ms'; });
+      var eng = window.__galaxyEngine; push(kind + ' ' + Math.round(b - a) + 'ms @' + (a / 1000).toFixed(1) + 's ' + (eng ? 'fps~' + eng.fps + ' lv' + eng.emergencyLevel + ' ' : '') + (names.join(' | ') || '(بلا علامة)'));
+    }
+    try { if (window.PerformanceObserver) new PerformanceObserver(function (l) { l.getEntries().forEach(function (e) { report('longtask', e.startTime, e.startTime + e.duration); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) { }
+    var last = performance.now(); (function tick() { var n = performance.now(); if (n - last > 120) report('frame-gap', last, n); last = n; requestAnimationFrame(tick); })();
+    window.addEventListener('error', function (e) { push('ERROR ' + (e.message || '') + ' ' + ((e.filename || '').split('/').pop() || '') + ':' + (e.lineno || '') + ':' + (e.colno || '') + (e.error && e.error.stack ? '\n' + String(e.error.stack).slice(0, 260) : '')); });
+    window.addEventListener('unhandledrejection', function (e) { push('REJECTION ' + String(e.reason && (e.reason.stack || e.reason.message) || e.reason).slice(0, 300)); });
+    var taps = []; window.addEventListener('pointerdown', function (e) { if (e.clientX < 90 && e.clientY < 90) { var n = performance.now(); taps = taps.filter(function (t) { return n - t < 2000; }); taps.push(n); if (taps.length >= 5) { taps = []; visible = !visible; draw(); } } }, true);
+    window.__ltLines = lines;
+  })();
+  </script>
+  <script>
+    window.Tone||document.write('<script src="https://unpkg.com/tone@14.8.49/build/Tone.js" crossorigin="anonymous"><\/script>');
     if(window.THREE&&!(THREE.EffectComposer&&THREE.UnrealBloomPass&&THREE.ShaderPass&&THREE.RenderPass)){
-      ['shaders/CopyShader','shaders/LuminosityHighPassShader','postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/ShaderPass','postprocessing/UnrealBloomPass','shaders/AfterimageShader','postprocessing/AfterimagePass','shaders/FXAAShader'].forEach(function(f){document.write('<script src="https://unpkg.com/three@0.128.0/examples/js/'+f+'.js"><\/script>');});
+      ['shaders/CopyShader','shaders/LuminosityHighPassShader','postprocessing/EffectComposer','postprocessing/RenderPass','postprocessing/ShaderPass','postprocessing/UnrealBloomPass','shaders/AfterimageShader','postprocessing/AfterimagePass','shaders/FXAAShader'].forEach(function(f){document.write('<script src="https://unpkg.com/three@0.128.0/examples/js/'+f+'.js" crossorigin="anonymous"><\/script>');});
     }
   </script>
 
@@ -997,7 +1016,8 @@
     }
 
 
-    .btn-row {      display: flex;
+    .btn-row {
+      display: flex;
       gap: 14px;
       justify-content: center;
       position: relative;
@@ -1133,7 +1153,7 @@ body.gate-off #landing-card-wrapper{display:none!important}
 #cine-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);animation:shn 3.2s ease-in-out 1.6s infinite}
 @keyframes shn{to{transform:translateX(120%)}}
 @keyframes bIn{from{opacity:0;transform:translateY(18px) scaleX(.7);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-#pinch{position:fixed;inset:-10%;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-radial-gradient(circle at 50% 50%,rgba(180,160,255,.0) 0 22px,rgba(190,170,255,.35) 26px,rgba(120,200,255,.0) 34px),conic-gradient(from 0deg at 50% 50%,rgba(255,255,255,.0),rgba(200,170,255,.28),rgba(255,255,255,0),rgba(120,210,255,.25),rgba(255,255,255,0));-webkit-mask:radial-gradient(circle,transparent 8%,#000 70%);mask:radial-gradient(circle,transparent 8%,#000 70%)}
+#pinch{position:fixed;inset:-10%;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;background:repeating-linear-gradient(108deg,transparent 0 34px,rgba(220,235,255,.13) 35px,rgba(220,235,255,.13) 36px,transparent 38px 76px),linear-gradient(180deg,rgba(160,190,255,.04),transparent 55%,rgba(210,225,255,.08));-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 84%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 84%,transparent 100%)}
 body:has(#cine-bubble.in) #galaxy-hint-box{opacity:0!important;pointer-events:none}
 #xf{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.55),rgba(150,190,255,.25) 35%,transparent 70%);mix-blend-mode:screen}
 #xf.go{animation:xfa .9s ease-out}
@@ -1190,7 +1210,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 #flash-overlay{background:radial-gradient(circle,#fff 0%,#fff8e8 55%,#f1e8ff 100%)}
 .shock-ring{border-color:rgba(255,232,180,.95);box-shadow:0 0 60px rgba(246,190,100,.8),inset 0 0 60px rgba(139,92,246,.55)}
 .shock-ring.r2{border-color:rgba(196,148,255,.9)}
-.tap-ring{border-color:rgba(255,226,160,.95);box-shadow:0 0 14px rgba(246,193,119,.65),0 0 30px rgba(139,92,246,.4)}
+.tap-ring{border-color:rgba(255,226,160,.95);box-shadow:0 0 14px rgba(246,193,119,.65),0 0 26px rgba(214,150,64,.38)}
 #xf{background:radial-gradient(circle at 50% 55%,rgba(255,244,226,.55),rgba(170,150,255,.25) 35%,transparent 70%)}
 #cine-top{--g1:255,200,120;--g2:150,100,255}
 #galaxy-hint-box{--g1:254,232,160;--g2:160,110,255}
@@ -1428,7 +1448,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       }
 
       let reverbNode = null;
-      function getReverb() {
+      function getReverb(...a) { const e = __span('getReverb'); try { return getReverb__raw.apply(this, a); } finally { e(); } }
+      function getReverb__raw() {
         if (reverbNode) return reverbNode;
         const len = Math.floor(audioCtx.sampleRate * 3.2);
         const ir = audioCtx.createBuffer(2, len, audioCtx.sampleRate);
@@ -1996,6 +2017,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           });
         });
       }
+
       /* ================= الرحلة السينمائية: الخط البكسلي ومدير المراحل ================= */
       let cineArmed = false;
       const cine = { stage: 'intro', gate: true, t: 0, ready: false, lightK: 0, dive: 0, follow: false, hole: false, layer: -2 };
@@ -2086,7 +2108,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         if (document.fonts && document.fonts.check && !document.fonts.check('800 12px Cairo') && n < 25) return setTimeout(function () { pxFinalWhenReady(n + 1); }, 300);        pxFinal();
       }
 
-      function showBubble(msg, btn, follow) {
+      function showBubble(...a) { const e = __span('showBubble'); try { return showBubble__raw.apply(this, a); } finally { e(); } }
+      function showBubble__raw(msg, btn, follow) {
         elBubble.classList.remove('in');
         if (typeof gsap !== 'undefined') {
           gsap.fromTo(elBubble, { y: 18, scale: 0.94 }, { y: 0, scale: 1, duration: 0.78, delay: 0.14, ease: 'power3.out', overwrite: 'auto' });
@@ -2254,7 +2277,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       let atmo = null;
       const AT = {
         T_ASCENT: 52.0,
-        T_ORIENT: 2.0,
+        T_ORIENT: 5.5,
         Y0: 8.2,
         Y_SPACE: 4200,
         LOOK_LAUNCH: new THREE.Vector3(0, 752, -1454).normalize(),
@@ -2291,7 +2314,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         return AX.alt(u);
       }
 
-      function buildAtmo() {
+      function buildAtmo(...a) { const e = __span('buildAtmo'); try { return buildAtmo__raw.apply(this, a); } finally { e(); } }
+      function buildAtmo__raw() {
         if (atmo) return atmo;
         const g = new THREE.Group(); g.visible = false; scene.add(g);
         const A = {
@@ -2558,7 +2582,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float h0=moonHeight(vL);',
             ' float hT=moonHeight(normalize(vL+T*.012));',
             ' float hB=moonHeight(normalize(vL+B*.012));',
-            ' vec3 nPert=normalize(N+(T*(h0-hT)+B*(h0-hB))*3.2);',
+            ' vec3 nPert=normalize(N+(T*(h0-hT)+B*(h0-hB))*4.4);',
             ' float maria=smoothstep(.38,.64,fbm3(vL*2.4+vec3(.3,.7,-.2)));',
             ' float regolith=fbm3(vL*28.);',
             ' float rays=smoothstep(.66,.90,fbm3(vL*5.2+h0*.45))*.14;',
@@ -2569,7 +2593,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float softTerm=smoothstep(-.06,.22,dot(N,L));',
             ' float lommel=pow(ndl,.78)*softTerm;',
             ' float earthGlow=max(dot(N,E),0.)*0.08*(1.-softTerm);',
-            ' vec3 col=albedo*(lommel*1.25+earthGlow*vec3(.36,.58,1.));',
+            ' vec3 col=albedo*(lommel*1.62+earthGlow*vec3(.36,.58,1.)+.045);',
             ' float rim=pow(1.-max(dot(N,V),0.),4.2)*softTerm*.22;',
             ' gl_FragColor=vec4(col+vec3(rim),uOp);',
             '}'
@@ -2600,7 +2624,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float faculae=smoothstep(.56,.85,fbm3(vL*15.+flow*1.6))*pow(1.-mu,1.1)*.52;',
             ' float limb=pow(mu,.38);',
             ' float temp=clamp((gran*.72+cells*.34)+.18-spots*.52+faculae,0.,1.15)*limb;',
-            ' vec3 cCool=vec3(.78,.18,.02);vec3 cMid=vec3(1.02,.52,.10);vec3 cHot=vec3(1.18,.88,.42);',
+            ' vec3 cCool=vec3(.78,.18,.02);vec3 cMid=vec3(1.02,.52,.10);vec3 cHot=vec3(1.30,.98,.50);',
             ' vec3 col=mix(cCool,cMid,smoothstep(.08,.52,temp));',
             ' col=mix(col,cHot,smoothstep(.50,.96,temp));',
             ' col+=vec3(1.1,.48,.10)*pow(1.-mu,2.1)*.78;',
@@ -2643,13 +2667,14 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
         /* 9. نجوم الفضاء العميق والسدم (دون منافسة النجمة الرئيسية) */
         window.__atS = [
-          window.__mkStars(3600, 6800, 1.0, 2.2, [0.6, 0.08, 0.95], 1),
-          window.__mkStars(1100, 3800, 1.4, 3.6, [0.58, 0.12], 1),
-          window.__mkStars(200, 2200, 2.2, 5.2, [0.12, 0.62], 1),
-          window.__mkStars(650, 4600, 1.2, 3.0, [0.07, 0.72, 0.60], 1)
+          window.__mkStars(3600, 6800, 0.8, 1.7, [0.6, 0.08, 0.95], 1),
+          window.__mkStars(1100, 3800, 1.0, 2.4, [0.58, 0.12], 1),
+          window.__mkStars(200, 2200, 1.4, 3.2, [0.12, 0.62], 1),
+          window.__mkStars(650, 4600, 1.0, 2.2, [0.07, 0.72, 0.60], 1)
         ];
         window.__atS.forEach(function (L) { g.add(L); });
-        A.mega = atMega(500000, 5000, 12000); g.add(A.mega);
+        A.mega = atMega(500000, 5000, 12000, true); g.add(A.mega);
+        A.mega.material.uniforms.uBr.value = 0.20; A.mega.material.uniforms.uSz.value = 0.42;   /* نجوم بعيدة نقطية لا كتل مضيئة */
 
         const nebTex = function (cols) {
           const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256);
@@ -2679,6 +2704,57 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         try { renderer.setRenderTarget(rt); renderer.render(tmp, camera); } catch (e) { }
         renderer.setRenderTarget(null); rt.dispose();
         A.g.visible = false; tmp.remove(A.g); scene.add(A.g); fc.forEach(function (x) { x[0].frustumCulled = x[1]; });
+      }
+
+      /* ===== v7: بناء الغلاف الجوي على دفعات صغيرة أثناء المقدمة (قبل ظهور زر التصاعد) ===== */
+      const atJobs = [];
+      const atAsync = { started: false, done: false, list: null, late: [], tmp: null, rt: null, i: 0 };
+      function atPumpJobs(budget) {
+        const t0 = performance.now();
+        while (atJobs.length) {
+          const left = budget - (performance.now() - t0); if (left <= 0) break;
+          if (atJobs[0].run(left)) atJobs.shift();
+        }
+      }
+      /* تجميع الـ shaders: عنصر واحد في كل رسم مؤقت، ضمن ميزانية زمنية، بدل رسم كل شيء دفعة واحدة */
+      function atCompileSome(budget) {
+        const A = atmo, S = atAsync; if (!A) return;
+        if (!S.list) {
+          S.list = []; A.g.traverse(function (o) { if (o !== A.g && (o.isMesh || o.isPoints || o.isSprite || o.isLine)) S.list.push(o); });
+          /* v8: النجوم المؤجَّلة تُرسم أول مرة بعد اكتمال توليدها فقط، فيحدث الرفع إلى GPU مرة واحدة (قبل زر التصاعد لا عنده) */
+          S.late = S.list.filter(function (o) { return o.userData && o.userData.deferred; });
+          S.list = S.list.filter(function (o) { return !(o.userData && o.userData.deferred); });
+          S.i = 0; S.tmp = new THREE.Scene(); S.tmp.fog = scene.fog; S.rt = new THREE.WebGLRenderTarget(8, 8);
+        }
+        if (S.late.length && !atJobs.length) { S.list = S.list.concat(S.late); S.late = []; }
+        if (S.i >= S.list.length) return;
+        const vis = [], fc = [];
+        A.g.traverse(function (o) { fc.push([o, o.frustumCulled]); o.frustumCulled = false; });
+        S.list.forEach(function (o) { vis.push(o.visible); o.visible = false; });
+        scene.remove(A.g); S.tmp.add(A.g); A.g.visible = true;
+        const t0 = performance.now();
+        try {
+          renderer.setRenderTarget(S.rt);
+          while (S.i < S.list.length && performance.now() - t0 < budget) { const o = S.list[S.i]; o.visible = true; renderer.render(S.tmp, camera); o.visible = false; S.i++; }
+        } catch (e) { S.i = S.list.length; }
+        renderer.setRenderTarget(null);
+        A.g.visible = false; S.tmp.remove(A.g); scene.add(A.g);
+        S.list.forEach(function (o, k) { o.visible = vis[k]; });
+        fc.forEach(function (x) { x[0].frustumCulled = x[1]; });
+      }
+      function atPrebuildStart() { if (atAsync.started || atmo) return; atAsync.started = true; buildAtmo(); }
+      function atPump() {
+        const S = atAsync; if (!S.started || S.done) return;
+        if (atJobs.length) atPumpJobs(4);
+        atCompileSome(3);
+        if (!atJobs.length && S.list && !S.late.length && S.i >= S.list.length) atFinishPrebuild();
+      }
+      /* يُستدعى عند الضغط على زر التصاعد: ينهي أي بقية بشكل متزامن (قصير إن كانت الدفعات قد اكتملت أثناء المقدمة) */
+      function atFinishPrebuild() {
+        const S = atAsync; if (S.done) return;
+        atPumpJobs(1e9);
+        if (S.started) { atCompileSome(1e9); try { if (S.rt) S.rt.dispose(); } catch (e) { } S.rt = null; S.tmp = null; }
+        S.done = true;
       }
 
       function atPar() {
@@ -2725,12 +2801,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         a.o.frequency.setTargetAtTime(42 + 64 * speedNorm, T, 0.22);
       }
 
-      function startAtmo() {
-        const A = buildAtmo(); hideBubble();
-        sandUniforms.uStarPower.value = 0;
-        starTerrainLight.intensity = 0;
-        starBeamMaterial.uniforms.uPower.value = 0;
-        starTerrainBeam.visible = false;
+      function startAtmo(...a) { const e = __span('startAtmo'); try { return startAtmo__raw.apply(this, a); } finally { e(); } }
+      function startAtmo__raw() {
+        const A = buildAtmo(); atFinishPrebuild(); hideBubble();
+        /* لا تصفير لإضاءة الصحراء عند بدء التصاعد: تُدار في atmoFrame من الحالة المحفوظة */
         cine.stage = 'atmo'; cine.t = 0; state = 'ATMO';
         A.g.visible = true; A.ly = -1; A.sp3 = false; A.prevY = camera.position.y; A.prevV = 0;
         A.p0 = camera.position.clone();
@@ -2746,7 +2820,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         );
         /* النجمة الأرضية الأصلية تبقى في موقعها الثابت (0, 60, -160) ولا ترافق الكاميرا */
         A.originStarPos = new THREE.Vector3(0, 760, -1450);
-        distantGalaxyPos.copy(A.originStarPos);
+        A.starFrom = distantGalaxyPos.clone();
 
         /* منارة المجرة البعيدة في الفضاء العميق (AT.G) للرحلة التالية بعد الخروج */
         if (!A.farBeacon) {
@@ -2848,6 +2922,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           });
           A.waveRing = new THREE.Mesh(new THREE.PlaneGeometry(520, 520), A.waveMat);
           A.waveRing.rotation.x = -Math.PI / 2;
+          A.waveRing.visible = false; // تعطيل الحلقة الدائرية؛ خطوط الهواء أصبحت اتجاهية.
           A.g.add(A.waveRing);
         }
         A.waveAge = 0; A.waveTriggerY = 0;
@@ -2861,10 +2936,11 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
       /* نصف مليون نجمة: نقطة رسم واحدة */
       window.__mega = [];
-      function atMega(n, r0, r1) {
+      function atMega(n, r0, r1, defer) {
         const P = new Float32Array(n * 3), S = new Float32Array(n), Ph = new Float32Array(n), F = new Float32Array(n), B = new Float32Array(n), C = new Uint8Array(n * 3);
         const pal = [[205, 224, 255], [255, 255, 255], [255, 240, 205], [255, 205, 160], [255, 190, 215], [170, 200, 255]];
-        for (let i = 0; i < n; i++) {
+        const fill = function (i0, i1) {
+        for (let i = i0; i < i1; i++) {
           let x = Math.random() * 2 - 1, y = Math.random() * 2 - 1, z = Math.random() * 2 - 1, l = x * x + y * y + z * z;
           while (l > 1 || l < 0.01) { x = Math.random() * 2 - 1; y = Math.random() * 2 - 1; z = Math.random() * 2 - 1; l = x * x + y * y + z * z; }
           if (i % 3 === 0) y *= 0.14; l = Math.sqrt(x * x + y * y + z * z); const r = r0 + (r1 - r0) * Math.random();
@@ -2872,18 +2948,36 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           S[i] = 1 + Math.pow(Math.random(), 14) * 3.6; B[i] = 0.1 + 0.9 * Math.pow(Math.random(), 5); Ph[i] = Math.random() * 6.283; F[i] = 0.6 + Math.random() * 2.6;
           const c = pal[Math.random() < 0.55 ? (Math.random() < 0.5 ? 0 : 1) : (Math.random() * 6 | 0)]; C[i * 3] = c[0]; C[i * 3 + 1] = c[1]; C[i * 3 + 2] = c[2];
         }
+        };
+        if (!defer) fill(0, n);
         const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aS', new THREE.BufferAttribute(S, 1)); g.setAttribute('aP', new THREE.BufferAttribute(Ph, 1)); g.setAttribute('aF', new THREE.BufferAttribute(F, 1)); g.setAttribute('aB', new THREE.BufferAttribute(B, 1)); g.setAttribute('aC', new THREE.BufferAttribute(C, 3, true));
         const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, uniforms: { uBr: { value: 0.36 }, uSz: { value: 0.55 }, uDK: { value: 0 }, uDC: { value: new THREE.Vector3(0, 0, -1) }, uTap: { value: new THREE.Vector3(0, 1, 0) }, uTapT: { value: -999 }, uM: { value: new THREE.Vector3(0, 1, 0) }, uK: { value: 0 }, uCut: { value: -1e9 }, uT: { value: 0 }, uO: { value: 1 }, uPx: { value: Math.min(window.devicePixelRatio || 1, 2) } },
           vertexShader: 'attribute float aS,aP,aF,aB;attribute vec3 aC;uniform vec3 uM,uTap,uDC;uniform float uT,uO,uPx,uK,uCut,uTapT,uSz,uDK;varying vec3 vC;varying float vA,vSp;void main(){vec4 w=modelMatrix*vec4(position,1.);vec3 n=normalize(position);float h=pow(max(dot(n,uM),0.),70.)*uK;float age=uT-uTapT;float th=acos(clamp(dot(n,uTap),-1.,1.));float wv=age<7.?exp(-pow((th-age*.5)/.06,2.))*exp(-age*.55):0.;float d=(1.-aB)*.55+aP*.0398;float ap=smoothstep(d,d+.2,uO);float fl=ap*(1.-ap)*4.;float tw=.7+.2*sin(uT*aF+aP)+.1*sin(uT*aF*2.7+aP*1.9);vC=aC;vA=(aB*tw*ap+fl*aB*.9+h*1.2+wv*1.6)*step(uCut,w.y)*(1.-uDK*.8*exp(-pow(acos(clamp(dot(normalize(w.xyz-cameraPosition),uDC),-1.,1.)),2.)/.06));vSp=smoothstep(.5,.95,aB)*smoothstep(1.3,3.,aS)*(.6+.4*ap)+h*.6+wv;gl_PointSize=(aS*1.9+1.6+fl*3.+h*6.+wv*6.+vSp*aS*3.)*uPx*uSz;gl_Position=projectionMatrix*viewMatrix*w;}',
           fragmentShader: 'varying vec3 vC;varying float vA,vSp;uniform float uBr;void main(){vec2 p=(gl_PointCoord-.5)*2.;float r=length(p);float core=exp(-r*r*16.);float halo=exp(-r*r*3.)*.28;float sp=(exp(-abs(p.x)*9.)*exp(-abs(p.y)*70.)+exp(-abs(p.y)*9.)*exp(-abs(p.x)*70.))*vSp*1.3;float I=core+halo+sp;gl_FragColor=vec4(mix(vC,vec3(1.),core*.5),I*vA*uBr);}' });
-        const p = new THREE.Points(g, m); p.frustumCulled = false; p.rotation.z = 0.5; p.renderOrder = -5; p.userData.n = n;
+        const p = new THREE.Points(g, m); p.frustumCulled = false; p.rotation.z = 0.5; p.renderOrder = -5; p.userData.n = n; p.userData.deferred = !!defer;
         const initialRatio = window.__qualityRatios ? window.__qualityRatios.mega : 1;
-        g.setDrawRange(0, Math.max(1, Math.floor(n * initialRatio)));
+        g.setDrawRange(0, defer ? 1 : Math.max(1, Math.floor(n * initialRatio)));
+        if (defer) {
+          /* v7: التوليد على دفعات (≈4096 نجمة لكل شريحة) بدل حلقة واحدة تجمّد الخيط الرئيسي ~0.7 ثانية؛ تظهر النجوم عند اكتمالها */
+          atJobs.push({
+            i: 0, run: function (budget) {
+              const t0 = performance.now();
+              while (this.i < n && performance.now() - t0 < budget) { const e = Math.min(n, this.i + 4096); fill(this.i, e); this.i = e; }
+              if (this.i < n) return false;
+              for (const k in g.attributes) g.attributes[k].needsUpdate = true;
+              const rr = window.__qualityRatios ? window.__qualityRatios.mega : 1;
+              g.setDrawRange(0, Math.max(1, Math.floor(n * rr)));
+              return true;
+            }
+          });
+        }
         p.onBeforeRender = function () { m.uniforms.uT.value = totalElapsedSec; };
         window.__mega.push(p); return p;
       }
-      function atMegaAim(p, dir, k) { p.updateMatrixWorld(); const q = p.getWorldQuaternion(new THREE.Quaternion()).invert(); p.material.uniforms.uM.value.copy(dir).applyQuaternion(q); p.material.uniforms.uK.value = k; }
-      function atPtrDir() { return new THREE.Vector3(cinePtr.x, -cinePtr.y, 0.5).unproject(camera).sub(camera.position).normalize(); }
+      const __amQ = new THREE.Quaternion();
+      function atMegaAim(p, dir, k) { p.updateMatrixWorld(); p.getWorldQuaternion(__amQ).invert(); p.material.uniforms.uM.value.copy(dir).applyQuaternion(__amQ); p.material.uniforms.uK.value = k; }
+      const __apDir = new THREE.Vector3();
+      function atPtrDir() { return __apDir.set(cinePtr.x, -cinePtr.y, 0.5).unproject(camera).sub(camera.position).normalize(); }
       window.__sp = 0; window.addEventListener('pointerdown', function (e) {
         window.__sp = 1; const d = new THREE.Vector3(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight * 2 - 1), 0.5).unproject(camera).sub(camera.position).normalize();
         window.__mega.forEach(function (p) { p.updateMatrixWorld(); const q = p.getWorldQuaternion(new THREE.Quaternion()).invert(); p.material.uniforms.uTap.value.copy(d).applyQuaternion(q); p.material.uniforms.uTapT.value = totalElapsedSec; });
@@ -2928,7 +3022,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         const LN = 512, cum = new Float32Array(LN + 1);
         function vProf(u) {
           const rise = Math.pow(sm(0.0, 0.55, u), 1.15);
-          const fall = 1 - 0.80 * sm(0.64, 1.0, u);
+          const fall = 1 - 0.93 * sm(0.60, 1.0, u);
           return (0.05 + 0.95 * rise) * fall * sm(0.0, 0.05, u);
         }
         let vPeakU = 0;
@@ -2995,7 +3089,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         };
         const aeroSample = new THREE.Vector3();
 
-        /* =====================  أنظمة التدفق (Instanced Streak Ribbons)  ===================== */        const sharedU = {
+        /* =====================  أنظمة التدفق (Instanced Streak Ribbons)  ===================== */
+        const sharedU = {
           uCam: { value: new THREE.Vector3() }, uDir: { value: new THREE.Vector3(0, 1, 0) },
           uT1: { value: T1 }, uT2: { value: T2 }, uLat: { value: latV },
           uWind: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2(0.002, 0.002) },
@@ -3047,7 +3142,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' float a=exp(-sd*sd*5.0)*pow(1.-al,1.25)*smoothstep(0.,.05,al+.02);',
           ' vec3 col=mix(uCA,uCB,smoothstep(0.,.7,al));col=mix(col,uCC,al*al);',
           ' float core=exp(-sd*sd*14.)*(1.-al*.8);',
-          ' col+=vec3(1.,.95,.85)*core*.55*vHot;',
+          ' col+=vec3(.92,.96,1.)*core*.55*vHot;',
           ' gl_FragColor=vec4(col*uGain,a*vFade*uOp);',
           '}'
         ].join('\n');
@@ -3064,8 +3159,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           g.setIndex(idx);
           const A = new Float32Array(N * 4), B = new Float32Array(N * 4);
           for (let i = 0; i < N; i++) {
-            const r = cfg.rMin + (1 - cfg.rMin) * Math.sqrt(Math.random()), a = Math.random() * TAU;
-            A[i * 4] = Math.cos(a) * r; A[i * 4 + 1] = Math.sin(a) * r; A[i * 4 + 2] = Math.random();
+            // توزيع مستطيلي يغطي مجال الرؤية كله؛ لا تجمع دائري حول مركز الكاميرا.
+            A[i * 4] = Math.random() * 2 - 1;
+            A[i * 4 + 1] = Math.random() * 2 - 1;
+            A[i * 4 + 2] = Math.random();
             A[i * 4 + 3] = cfg.spMin + Math.random() * (cfg.spMax - cfg.spMin);
             const spark = Math.random() < cfg.sparkP;
             B[i * 4] = cfg.sMin + (cfg.sMax - cfg.sMin) * Math.pow(Math.random(), cfg.sPow);
@@ -3113,19 +3210,19 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' float curtain=pow(max(0.,sin((uv.y*15.0+n0*3.5+uFlow*2.2)*3.14159)),7.0);',
           ' float shear=pow(max(0.,1.0-abs(sin((uv.x*5.0+n1*2.0+uWind.x*.04)*3.14159))),5.0);',
           ' float flowLines=clamp(curtain*.62+shear*.38,0.,1.)*edge;',
-          ' float radius=length(q-vec2(.5*sin(uT*.19),.06*cos(uT*.13)));',
-          ' float waveA=exp(-abs(fract(radius*2.8-uFlow*.72)-.5)*34.0);',
-          ' float waveB=exp(-abs(fract(radius*5.1-uFlow*1.08)-.5)*48.0);',
-          ' float pressure=(waveA*.55+waveB*.32)*(.18+uStorm*.82+uFlash*.25);',
-          ' float vortex=fb(vec2(atan(q.y,q.x)*1.7,length(q)*8.0-uFlow*2.0)+n1*2.0);',
+          ' float shearFront=exp(-abs(fract((uv.x*1.35+uv.y*.62+uFlow*.11+n1*.12)*2.15)-.5)*30.0);',
+          ' float shearFront2=exp(-abs(fract((uv.x*-.72+uv.y*1.18-uFlow*.085+n2*.10)*1.65)-.5)*24.0);',
+          ' float pressure=(shearFront*.42+shearFront2*.28)*(.12+uStorm*.72+uFlash*.18);', 
+
+          ' float vortex=fb(vec2(q.x*4.2+q.y*1.4-uFlow*1.3+n1*1.8,q.y*3.1-q.x*.7+uFlow*.8+n2*1.2));',
           ' float cloudBody=smoothstep(.34,.78,n0*.52+n1*.34+n2*.24)*edge;',
           ' float dens=clamp(cloudBody*(uStorm*.92+uDust*.82)+flowLines*(.10+uStorm*.38)+pressure*.42,0.,1.);',
           ' vec3 cool=mix(vec3(.018,.025,.085),vec3(.13,.19,.38),n1);',
           ' vec3 violet=vec3(.24,.18,.48)*(vortex*.42+flowLines*.32);',
           ' vec3 fog=cool+violet;',
           ' fog+=vec3(.38,.62,1.0)*(pressure*.65+flowLines*.22);',
-          ' fog=mix(fog,vec3(.42,.23,.12)*(.45+n2),clamp(uDust,0.,1.)*.52);',
-          ' fog+=vec3(1.,.46,.19)*uHeat*pow(edge,1.35)*n2*.92;',
+          ' fog=mix(fog,vec3(.26,.31,.42)*(.45+n2),clamp(uDust,0.,1.)*.52);',
+          ' fog+=vec3(.50,.68,1.)*uHeat*pow(edge,1.35)*n2*.55;',
           ' float thermal=(n1-.5)*(.008+uHeat*.028+uStorm*.012);',
           ' float shimmer=pow(max(0.,sin((uv.y*38.0+n2*7.0-uT*1.7)*3.14159)),10.0)*uHeat;',
           ' float fl=uFlash*(.25+.75*n2)*(.25+.75*edge);',
@@ -3172,11 +3269,11 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         function build(g) {
           if (built) return;
           built = true; group = g;
-          const Kair = { rMin: 0.05, spMin: 0.75, spMax: 1.35, sMin: 0.7, sMax: 2.4, sPow: 2.0, lMin: 0.5, lMax: 2.5, sparkP: 0.35, hotP: 0.25, span: 420, back: 140, R: 190, latK: 95, len: 26, sizeK: 1.0, curve: 0.25, gain: 0.95, cA: 0xe9f1ff, cB: 0x9fb8ff, cC: 0x4f5fc8, order: 41 };
-          const Knear = { rMin: 0.03, spMin: 1.0, spMax: 1.6, sMin: 1.6, sMax: 5.0, sPow: 2.4, lMin: 0.4, lMax: 2.0, sparkP: 0.4, hotP: 0.5, span: 70, back: 5, R: 24, latK: 26, len: 9, sizeK: 1.0, curve: 0.2, gain: 1.15, cA: 0xffffff, cB: 0xd9e4ff, cC: 0x8da2ff, order: 44 };
-          const Kfire = { rMin: 0.18, spMin: 0.9, spMax: 1.5, sMin: 1.1, sMax: 3.4, sPow: 1.6, lMin: 0.9, lMax: 3.2, sparkP: 0.40, hotP: 1.0, span: 380, back: 100, R: 150, latK: 80, len: 85, sizeK: 1.0, curve: 0.9, gain: 1.25, cA: 0xfff0c8, cB: 0xff8a2a, cC: 0xc2230a, order: 43 };
-          const Krib = { rMin: 0.25, spMin: 0.8, spMax: 1.2, sMin: 0.9, sMax: 1.7, sPow: 1.2, lMin: 1.2, lMax: 3.6, sparkP: 0.0, hotP: 0.0, span: 520, back: 120, R: 170, latK: 85, len: 70, sizeK: 1.0, curve: 1.6, gain: 0.70, cA: 0xdfe7ff, cB: 0x9a8cff, cC: 0x4a3ea8, order: 42 };
-          const Kdust = { rMin: 0.04, spMin: 0.35, spMax: 1.0, sMin: 0.8, sMax: 2.3, sPow: 2.2, lMin: 0.3, lMax: 1.4, sparkP: 0.2, hotP: 0.1, span: 700, back: 200, R: 260, latK: 120, len: 6, sizeK: 1.0, curve: 0.1, gain: 0.85, cA: 0xf3eaff, cB: 0xb59cff, cC: 0xffd9a0, order: 39 };
+          const Kair = { rMin: 0.05, spMin: 0.75, spMax: 1.35, sMin: 0.7, sMax: 2.4, sPow: 2.0, lMin: 0.5, lMax: 2.5, sparkP: 0.35, hotP: 0.25, span: 420, back: 140, R: 190, latK: 95, len: 26, sizeK: 1.0, curve: 0.12, gain: 0.95, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 41 };
+          const Knear = { rMin: 0.03, spMin: 1.0, spMax: 1.6, sMin: 1.6, sMax: 5.0, sPow: 2.4, lMin: 0.4, lMax: 2.0, sparkP: 0.4, hotP: 0.5, span: 70, back: 5, R: 24, latK: 26, len: 9, sizeK: 1.0, curve: 0.12, gain: 1.05, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 44 };
+          const Kfire = { rMin: 0.18, spMin: 0.9, spMax: 1.5, sMin: 1.1, sMax: 3.4, sPow: 1.6, lMin: 0.9, lMax: 3.2, sparkP: 0.40, hotP: 0.30, span: 380, back: 100, R: 150, latK: 80, len: 85, sizeK: 1.0, curve: 0.12, gain: 0.95, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 43 };
+          const Krib = { rMin: 0.25, spMin: 0.8, spMax: 1.2, sMin: 0.9, sMax: 1.7, sPow: 1.2, lMin: 1.2, lMax: 3.6, sparkP: 0.0, hotP: 0.20, span: 520, back: 120, R: 170, latK: 85, len: 70, sizeK: 1.0, curve: 0.12, gain: 0.85, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 42 };
+          const Kdust = { rMin: 0.04, spMin: 0.35, spMax: 1.0, sMin: 0.8, sMax: 2.3, sPow: 2.2, lMin: 0.3, lMax: 1.4, sparkP: 0.2, hotP: 0.1, span: 700, back: 200, R: 260, latK: 120, len: 6, sizeK: 1.0, curve: 0.12, gain: 0.85, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 39 };
           sysAir = makeSys('air', 4600, 1, Kair);
           sysNear = makeSys('near', 520, 1, Knear);
           sysFire = makeSys('fire', 760, 6, Kfire);
@@ -3253,8 +3350,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const st = document.createElement('style');
           st.textContent = [
             '#fric-glow{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:opacity;',
-            'background:radial-gradient(ellipse 125% 98% at 50% 50%,transparent 52%,rgba(255,150,50,.09) 70%,rgba(255,92,26,.20) 88%,rgba(170,26,10,.28) 100%),',
-            'radial-gradient(ellipse 95% 46% at 50% 120%,rgba(255,206,120,.30),rgba(255,120,40,.12) 46%,transparent 72%)}',
+            'background:radial-gradient(ellipse 125% 98% at 50% 50%,transparent 52%,rgba(170,205,255,.07) 70%,rgba(150,190,255,.14) 88%,rgba(90,120,200,.20) 100%),',
+            'radial-gradient(ellipse 95% 46% at 50% 120%,rgba(220,235,255,.26),rgba(140,180,255,.10) 46%,transparent 72%)}',
             '#lens-fx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s ease}',
             '#fx-comfort{position:fixed;z-index:46;top:calc(max(14px,env(safe-area-inset-top)) + 50px);left:14px;width:42px;height:42px;border-radius:6px;cursor:pointer;display:none;place-items:center;',
             'background:rgba(16,11,28,.78);border:2px solid rgba(214,180,255,.32);color:#e9d5ff;font:700 10px/1 Cairo,system-ui,sans-serif;padding:0;transition:transform .2s steps(2)}',
@@ -3277,9 +3374,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           });
           lens.sprSpark = mkSprite(function (x) {
             const r = x.createRadialGradient(32, 32, 0, 32, 32, 30);
-            r.addColorStop(0, 'rgba(255,250,235,1)'); r.addColorStop(0.2, 'rgba(255,214,150,.7)'); r.addColorStop(1, 'rgba(255,170,90,0)');
+            r.addColorStop(0, 'rgba(248,251,255,1)'); r.addColorStop(0.2, 'rgba(205,225,255,.7)'); r.addColorStop(1, 'rgba(150,185,255,0)');
             x.fillStyle = r; x.fillRect(0, 0, 64, 64);
-            x.strokeStyle = 'rgba(255,240,210,.9)'; x.lineWidth = 1.5;
+            x.strokeStyle = 'rgba(235,244,255,.9)'; x.lineWidth = 1.5;
             x.beginPath(); x.moveTo(2, 32); x.lineTo(62, 32); x.moveTo(32, 2); x.lineTo(32, 62); x.stroke();
           });
           resizeLens(); window.addEventListener('resize', resizeLens, { passive: true });
@@ -3335,10 +3432,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
               c.beginPath(); c.arc(it.x, it.y, r, 0, TAU); c.stroke();
             } else if (it.k === 'streak') {
               const x2 = it.x + Math.cos(it.a) * it.sz * (0.4 + k), y2 = it.y + Math.sin(it.a) * it.sz * (0.4 + k);
-              c.globalAlpha = 0.65 * (1 - k); c.strokeStyle = 'rgba(255,228,190,1)'; c.lineWidth = 1.4;
+              c.globalAlpha = 0.65 * (1 - k); c.strokeStyle = 'rgba(225,236,255,1)'; c.lineWidth = 1.4;
               c.beginPath(); c.moveTo(it.x, it.y); c.lineTo(x2, y2); c.stroke();
             } else if (it.k === 'band') {
-              c.globalAlpha = 0.07 * (1 - k); c.fillStyle = 'rgba(255,235,215,1)'; c.fillRect(0, it.y, W, it.sz);
+              c.globalAlpha = 0.07 * (1 - k); c.fillStyle = 'rgba(235,242,255,1)'; c.fillRect(0, it.y, W, it.sz);
             }
           }
           c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
@@ -3527,7 +3624,7 @@ const SPK = {
 };
 let pjPts = null, spPts = null, pjAcc = 0;
 const bR = new THREE.Vector3(), bU = new THREE.Vector3(), bF = new THREE.Vector3();
-const IMP_COL = [[0.78, 0.66, 0.46], [1.0, 0.74, 0.38], [1.0, 0.52, 0.22]];
+const IMP_COL = [[0.80, 0.88, 1.0], [0.88, 0.93, 1.0], [0.96, 0.98, 1.0]];
 const PT_VERT = 'attribute vec3 aC;attribute float aS;attribute float aA;uniform float uScale;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aS*uScale/max(-mv.z,0.5),0.,96.);vC=aC;vA=aA;}';
 const PT_FRAG = 'varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,r);a*=a;gl_FragColor=vec4(vC*(1.+a*.8),a*vA);}';
 
@@ -3634,7 +3731,7 @@ function emitSparks(n, m, hx, hy, cls) {
     const cx = Math.cos(ang) * sp, cy = Math.sin(ang) * sp, fz = -10 + 25 * Math.random(), ox = hx * HZ, oy = hy * HZ, oz = 2.4;
     SPK.px[i] = basePos.x + bR.x * ox + bU.x * oy + bF.x * oz; SPK.py[i] = basePos.y + bR.y * ox + bU.y * oy + bF.y * oz; SPK.pz[i] = basePos.z + bR.z * ox + bU.z * oy + bF.z * oz;
     SPK.vx[i] = bR.x * cx + bU.x * cy + bF.x * fz + flowDir.x * fs; SPK.vy[i] = bR.y * cx + bU.y * cy + bF.y * fz + flowDir.y * fs; SPK.vz[i] = bR.z * cx + bU.z * cy + bF.z * fz + flowDir.z * fs;
-    if (dust) { SPK.sz[i] = 2.2 + 2.5 * Math.random() * (0.6 + m); SPK.al[i] = 0.30; SPK.max[i] = SPK.life[i] = 0.7 + 0.7 * Math.random(); SPK.cr[i] = 0.50; SPK.cg[i] = 0.42; SPK.cb[i] = 0.32; }
+    if (dust) { SPK.sz[i] = 2.2 + 2.5 * Math.random() * (0.6 + m); SPK.al[i] = 0.30; SPK.max[i] = SPK.life[i] = 0.7 + 0.7 * Math.random(); SPK.cr[i] = 0.52; SPK.cg[i] = 0.58; SPK.cb[i] = 0.70; }
     else {
       const c = IMP_COL[cls], w = Math.random() * 0.5;
       SPK.sz[i] = 0.18 + 0.35 * Math.random() * (0.5 + m); SPK.al[i] = 1; SPK.max[i] = SPK.life[i] = 0.25 + 0.5 * Math.random() * (0.5 + m);
@@ -3671,10 +3768,16 @@ function spawnPJ(cls, spd) {
   let s = null; for (let i = 0; i < PJ_N; i++) if (!PJ[i].on) { s = PJ[i]; break; }
   if (!s) return;
   const r = Math.random, miss = false;
-  const lane = (r() - 0.5) * HZ * 1.35;
-  s.tx = lane; s.ty = -HZ * (0.78 + r() * 0.16);
-  const drift = (r() - 0.5) * HZ * 0.20;
-  s.x0 = lane + drift; s.y0 = HZ * (1.05 + r() * 0.22);
+  /* توزيع مناطق الارتطام على كامل مجال الرؤية: جوانب 28% · أعلى 15% · أسفل 15% · زوايا/أطراف 18% · وسط 24% */
+  const zr = r(); let hx, hy;
+  if (zr < 0.28) { hx = (r() < 0.5 ? -1 : 1) * (0.55 + 0.45 * r()); hy = (r() - 0.5) * 1.7; }
+  else if (zr < 0.43) { hy = 0.55 + 0.45 * r(); hx = (r() - 0.5) * 1.7; }
+  else if (zr < 0.58) { hy = -(0.55 + 0.45 * r()); hx = (r() - 0.5) * 1.7; }
+  else if (zr < 0.76) { hx = (r() < 0.5 ? -1 : 1) * (0.6 + 0.4 * r()); hy = (r() < 0.5 ? -1 : 1) * (0.55 + 0.45 * r()); }
+  else { hx = (r() - 0.5) * 0.7; hy = (r() - 0.5) * 0.7; }
+  s.tx = hx * HZ; s.ty = hy * HZ;
+  /* تنشأ من الأمام (قرب محور الحركة) وتتباعد نحو موضع المرور بفعل المنظور: لا سقوط من السماء */
+  s.x0 = s.tx * 0.35 + (r() - 0.5) * HZ * 0.10; s.y0 = s.ty * 0.35 + (r() - 0.5) * HZ * 0.10;
   s.d0 = 155 + r() * 95; s.d = s.d0; s.vc = 70 + 300 * clamp(spd, 0, 1) * (0.6 + 0.4 * r()); s.cls = cls; s.miss = miss; s.on = true;
   const lo = cls === 0 ? 0.40 : cls === 1 ? 0.65 : 1.0, hi = cls === 0 ? 0.55 : cls === 1 ? 0.88 : 1.35;
   s.mag = (lo + (hi - lo) * r()) * (0.85 + 0.15 * clamp(spd, 0, 1));
@@ -3696,7 +3799,7 @@ function impactTick(dt, t, spd, fade, cf) {
   S.hitShake *= Math.exp(-dt * 2.2);
   S.vCool = Math.max(0, (S.vCool || 0) - dt);
   const rate = (1.6 + 9.5 * S.storm + 4.0 * S.pressure * (1 - S.storm) + 4.5 * S.vortex + 5.0 * S.dust + 3.0 * S.shear) * fade * Q.near * (0.45 + 0.55 * Math.min(1, spd / 0.30));
-  const live = fade > 0.4;   /* عند الخروج من الغلاف تتوقف الارتطامات ويستقر المشهد */
+  const live = fade > 0.4 && S.u >= 0.18;   /* لا تبدأ الارتطامات إلا بعد بدء توجيه الكاميرا للأعلى */
   pjAcc += live ? dt * rate : 0; if (!live) pjAcc = 0;
   while (pjAcc >= 1) {
     pjAcc -= 1;
@@ -3778,7 +3881,7 @@ function v4Reset() {
           /* ---- رياح متقطعة ودفعات ---- */
           S.nextGust -= dt; S.fCool = Math.max(0, (S.fCool || 0) - dt);
           let gustNow = 0;
-          if (S.nextGust <= 0 && (S.dynPress > 0.012 || (S.pressure > 0.28 && spd > 0.08)) && u < 0.88) {
+          if (S.nextGust <= 0 && u >= 0.18 && (S.dynPress > 0.012 || (S.pressure > 0.28 && spd > 0.08)) && u < 0.88) {
             // حقل اضطراب حتمي مرتبط بالارتفاع والزمن؛ الاتجاه والقوة يتغيران مع بنية التدفق لا برمية عشوائية.
             AERO.sample(basePos.x, y, basePos.z, tt, S.dynPress, S.storm, S.shear, S.vortex, aeroSample);
             const gustField = fbm1(tt * 0.21 + y * 0.0017 + 4.6) + aeroSample.x * 0.22;
@@ -3803,7 +3906,7 @@ function v4Reset() {
           S.flash *= Math.exp(-dt * 7.5); S.burst *= Math.exp(-dt * 2.6);
 
           /* ---- قوى مستمرة (تموّج + اضطراب) ---- */
-          const S1 = 2.85 * cf.cam * fade * Math.max(S.I * (0.30 + 1.05 * S.storm), 0.36 * ig2);
+          const S1 = 3.3 * cf.cam * fade * Math.max(S.I * (0.30 + 1.05 * S.storm), 0.36 * ig2);
           const windSlow = n1(tt * 0.11 + 5.3);
           const shK = Math.tanh(n1(tt * 0.13 + 11.7) * 3);
           AERO.sample(basePos.x, y, basePos.z, tt, S.dynPress, S.storm, S.shear, S.vortex, aeroSample);
@@ -3842,15 +3945,15 @@ function v4Reset() {
           const lim = function (v, L) { return L * Math.tanh(v / L); };
           const recoveryScale = 1 - S.settle * 0.94;
           const ox = lim((spX.x + trX) * recoveryScale, 12.5), oy = lim((spY.x + trY) * recoveryScale, 6.2);
-          const roll = lim((spR.x + trR) * recoveryScale, 0.30), yaw = lim(spW.x * recoveryScale, 0.055), pit = lim(spP.x * recoveryScale, 0.045);
+          const roll = lim((spR.x + trR) * recoveryScale, 0.30), yaw = lim(spW.x * recoveryScale, 0.10), pit = lim(spP.x * recoveryScale, 0.085);
           S.shakeMag = clamp(S.hitShake * 0.8 + (Math.abs(roll) / 0.06 + Math.abs(ox) / 1.4 + Math.abs(spR.v) * 2.0) * 0.5 * (cf.cam > 0 ? 1 : 0.2), 0, 1);
 
           /* ---- لقطات سينمائية: اندفاع الإقلاع، انجراف بطيء، ميلان مع الرياح ---- */
           const settleLock = 1 - S.settle;
           const slowYaw = 0.040 * Math.sin(u * TAU * 1.15 + 0.6) * sm(0.10, 0.30, u) * fade * (0.4 + 0.6 * cf.cam) * settleLock;
-          const bank = -windSlow * 0.045 * S.storm * fade * cf.cam * settleLock;
+          const bank = -windSlow * 0.085 * S.storm * fade * cf.cam * settleLock;
           const igPitch = 0.017 * ig2 * (0.4 + 0.6 * cf.cam) * settleLock;
-          _e.set(pit * 0.22 + igPitch * 0.18, yaw * 0.22 + slowYaw * 0.12, roll + bank, 'YXZ'); _q.setFromEuler(_e);
+          _e.set(pit * 0.62 + igPitch * 0.30, yaw * 0.62 + slowYaw * 0.35, roll + bank, 'YXZ'); _q.setFromEuler(_e);
           _v.set(ox, oy, 0).applyQuaternion(baseQ);
           camera.position.add(_v);
           camera.quaternion.multiply(_q);
@@ -3870,23 +3973,23 @@ function v4Reset() {
           const iw = 2 / Math.max(1, window.innerWidth), ih = 2 / Math.max(1, window.innerHeight);
           su.uPx.value.set(iw, ih);
 
-          const ex = { dt: dt }, airK = sm(0.0, 0.12, u) * (1 - sm(0.80, 0.96, u));
+          const ex = { dt: dt }, pitchGate = sm(0.18, 0.38, u), airK = pitchGate * (1 - sm(0.80, 0.96, u));
           setSys(sysAir, clamp(airK * (0.30 + 0.70 * Math.max(spd, S.pressure * 0.6)), 0, 1), (0.5 + 0.4 * S.pressure) * airK, 1.5, ex);
           setSys(sysNear, clamp(0.12 + 0.88 * S.I, 0, 1) * airK, 0.85 * airK, 2.6, ex);
-          sysFire.u.uSwirl.value = 0.35 * S.storm;
-          setSys(sysFire, Math.pow(S.heat, 0.8), Math.min(1, S.heat * 1.4) * fade, 1.3, ex);
-          sysRib.u.uSwirl.value = 1.2 * S.storm + 1.6 * S.vortex;
-          setSys(sysRib, clamp(S.storm * 0.9 + 0.1 * S.pressure, 0, 1), clamp(S.storm * 1.1, 0, 1) * 0.9 * fade, 1.1, ex);
+          sysFire.u.uSwirl.value = 0;
+          setSys(sysFire, Math.pow(S.heat, 0.8) * pitchGate, Math.min(1, S.heat * 1.4) * fade * pitchGate, 1.3, ex);
+          sysRib.u.uSwirl.value = 0;
+          setSys(sysRib, clamp(S.storm * 0.9 + 0.1 * S.pressure, 0, 1) * pitchGate, clamp(S.storm * 1.1, 0, 1) * 0.9 * fade * pitchGate, 1.1, ex);
           S.reveal = sm(0.62, 0.97, u);
           const dustOp = sm(0.42, 0.78, u) * 0.75;
-          sysDust.u.uSwirl.value = 0.1; setSys(sysDust, dustOp > 0.01 ? 1 : 0, dustOp, 0.55, ex);
+          sysDust.u.uSwirl.value = 0; setSys(sysDust, dustOp > 0.01 ? 1 : 0, dustOp, 0.55, ex);
 
           /* ---- الحجاب (ضباب العاصفة) ---- */
           const vu = veil.material.uniforms;
-          veil.visible = Q.veil > 0 && (S.storm > 0.02 || S.dust > 0.02);
+          veil.visible = Q.veil > 0 && u >= 0.18 && (S.storm > 0.02 || S.dust > 0.02);
           if (veil.visible) {
             vu.uT.value = t; vu.uFlow.value += (0.25 + 1.6 * spd) * dt * 0.6; vu.uAsp.value = window.innerWidth / Math.max(1, window.innerHeight);
-            vu.uHeat.value = S.heat; vu.uStorm.value = S.storm; vu.uDust.value = S.dust; vu.uFlash.value = S.flash; vu.uOp.value = 0.95 * fade; vu.uWind.value.set(S.windX * 0.5, S.windZ);
+            vu.uHeat.value = S.heat; vu.uStorm.value = S.storm; vu.uDust.value = S.dust; vu.uFlash.value = S.flash; vu.uOp.value = 0.95 * fade * pitchGate; vu.uWind.value.set(S.windX * 0.5, S.windZ);
           }
 
           /* ---- وهج الاحتكاك (حواف الشاشة فقط) ---- */
@@ -3912,7 +4015,7 @@ function v4Reset() {
           audioUpdate(dt, spd);
           spaceTick(u, t, camera.position);
         }
-        const FIRE_A = new THREE.Color(0x5a1a14), FIRE_B = new THREE.Color(0xff9a46);
+        const FIRE_A = new THREE.Color(0x1a2438), FIRE_B = new THREE.Color(0x9fbfff);
 
         /* ---------- كشف الفضاء: درب التبانة + العناقيد + الغبار الكوني ---------- */
         function spaceTick(u, t, pos) {
@@ -3951,9 +4054,7 @@ function v4Reset() {
       function atmoFrame(dt) {
         const A = atmo, t = totalElapsedSec, u = Math.min(cine.t / AT.T_ASCENT, 1);
         const y = evalAscentAlt(u);
-        const groundLightFade = 1 - atSmooth(0.01, 0.13, u);
-        sandUniforms.uStarPower.value *= groundLightFade;
-        starTerrainLight.intensity *= groundLightFade;
+        /* إضاءة الصحراء لا تُصفَّر هنا: تُحفَظ حالتها النهائية وتتغير بالمسافة فقط (انظر كتلة الإضاءة أدناه) */
         const rawV = (y - A.prevY) / Math.max(dt, 0.001);
         const speedNorm = Math.min(1.25, Math.max(0, rawV / AX.vMax()));
         A.accNorm = Math.min(1, Math.max(-1, (rawV - A.prevV) / Math.max(dt, 0.001) / 140));
@@ -3970,21 +4071,31 @@ function v4Reset() {
         if (camera.far < 24000) { camera.far = 25000; camera.updateProjectionMatrix(); }
         const kLaunch = atSmooth(0.0, 0.14, u);
         const kUp = atSmooth(0.10, 0.42, u);
-        const kPreSpace = atSmooth(0.91, 0.995, u);
-        camera.position.set(0, y, 4 * (1 - kLaunch) - 280 * kPreSpace);
+        camera.position.set(0, y, 4 * (1 - kLaunch));   /* الموضع فقط يتبع الارتفاع؛ اتجاه النظر يبقى للأعلى حتى الخروج الكامل */
         A.qTmp.copy(A.q0).slerp(A.qLaunch, kLaunch);
         camera.quaternion.copy(A.qTmp).slerp(A.qUp, kUp);
-        if (kPreSpace > 0.001) camera.quaternion.slerp(A.qSpace, 0.92 * kPreSpace);
 
         /* الاهتزاز والانحرافات: تُطبَّق لاحقاً عبر AX.frame (نوابض متعددة المصادر + دفعات رياح + حدود أمان) */
 
         /* 2) النجمة الأرضية تبقى في موقعها الأصلي حتى تغادر أسفل الكاميرا تماماً، ثم تكون نجمة الفضاء جاهزة في منتصف المشهد */
         if (u < 0.56) {
-          distantGalaxyPos.copy(A.originStarPos);
+          /* انتقال ناعم من موضع الغوص إلى موضع النجمة العالمي الأصلي بدل القفزة اللحظية */
+          distantGalaxyPos.lerpVectors(A.starFrom || A.originStarPos, A.originStarPos, atSmooth(0.0, 0.07, u));
           if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, 0, galaxyInteract.hover, Math.max(0.25, galaxyInteract.surge));
         } else {
           distantGalaxyPos.copy(AT.G);
           if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, 0, galaxyInteract.hover, 0.25);
+        }
+        /* استمرار توهج الصحراء بعد بدء التصاعد: القيمة النهائية محفوظة (window.__desertGlow) وتخبو مع بعد الأرض فقط */
+        {
+          const gl = (window.__desertGlow == null) ? 1 : window.__desertGlow, pulse = 0.94 + 0.06 * Math.sin(t * 1.7), on = u < 0.56 ? 1 : 0;
+          sandUniforms.uStarPos.value.copy(distantGalaxyPos);
+          sandUniforms.uStarPower.value = gl * pulse * on;
+          starTerrainLight.position.copy(distantGalaxyPos);
+          starTerrainLight.intensity = Math.pow(gl, 1.35) * 30 * pulse * (1 - atSmooth(520, 840, y)) * on;
+          starBeamMaterial.uniforms.uPower.value = gl * pulse * (1 - atSmooth(40, 420, y)) * on;
+          starTerrainBeam.visible = starBeamMaterial.uniforms.uPower.value > 0.02;
+          moteUniforms.uTime.value = t; moteUniforms.uGlow.value = Math.pow(gl, 1.6) * (1 - atSmooth(60, 300, y));
         }
 
         /* 3) تلاشي الصحراء والسماء الأرضية تدريجياً */
@@ -3994,9 +4105,10 @@ function v4Reset() {
         if (y > 820 && landingGroup.visible) landingGroup.visible = false;
 
         /* 4) قبة الغلاف الجوي والنجوم العليا */
-        A.skyDome.position.copy(camera.position);        A.skyDome.material.uniforms.uAlt.value = u;
+        A.skyDome.position.copy(camera.position);
+        A.skyDome.material.uniforms.uAlt.value = u;
         A.skyDome.material.uniforms.uT.value = t;
-        window.__starO.value = 0.22 * atSmooth(150, 700, y) + 0.78 * atSmooth(900, 3200, y);
+        window.__starO.value = 0.14 * atSmooth(150, 700, y) + 0.46 * atSmooth(900, 3200, y);
         atPar();
 
         /* 5) غبار الانطلاق القريب من سطح الأرض */
@@ -4021,14 +4133,8 @@ function v4Reset() {
 
         /* 8) موجات ضوئية خفيفة تنتشر عند نقاط الانتقال بين الطبقات */
         if (A.waveRing) {
-          A.waveAge += dt;
-          const wp = Math.min(1, A.waveAge / 2.4);
-          A.waveRing.visible = wp < 1;
-          if (A.waveRing.visible) {
-            A.waveRing.position.set(camera.position.x, camera.position.y - 35, camera.position.z - 25);
-            A.waveMat.uniforms.uP.value = wp;
-            A.waveMat.uniforms.uOp.value = 0.28 * (1 - wp) * Math.sin(wp * Math.PI);
-          }
+          A.waveRing.visible = false; // لا حلقات أو دوائر تمر أمام العدسة أثناء الصعود.
+          A.waveMat.uniforms.uOp.value = 0;
         }
 
         /* تفعيل الإضاءة المحيطية الفضائية تدريجياً بعد مغادرة الصحراء فقط */
@@ -4080,6 +4186,8 @@ function v4Reset() {
         }
 
         if (u >= 1) {
+          /* التقاط وضع الخروج الفعلي (موضع/اتجاه/FOV/سرعة) ليبدأ منه مدير الاتجاه دون أي قفزة */
+          cine.exitP = camera.position.clone(); cine.exitQ = camera.quaternion.clone(); cine.exitFov = camera.fov; cine.exitVy = Math.max(0, A.prevV || 0);
           cine.stage = 'orient'; cine.t = 0;
           AX.end();
           A.airLines.visible = false;
@@ -4091,16 +4199,21 @@ function v4Reset() {
       }
 
       /* دوران سينمائي ناعم للكاميرا بعد الخروج الكامل من الغلاف الجوي فقط */
-      function orientFrame(dt) {
-        const A = atmo, t = totalElapsedSec, k = Math.min(cine.t / AT.T_ORIENT, 1);
+      function orientFrame(...a) { const e = __span('orientFrame'); try { return orientFrame__raw.apply(this, a); } finally { e(); } }
+      function orientFrame__raw(dt) {
+        const A = atmo, t = totalElapsedSec, T = AT.T_ORIENT, k = Math.min(cine.t / T, 1);
         if (camera.far < 24000) { camera.far = 25000; camera.updateProjectionMatrix(); }
-        const q = 1 - Math.pow(1 - k, 2.0);
-        const qAng = 0.86 + 0.14 * q;
-        camera.position.set(0, AT.Y_SPACE + q * 60, -280 - q * 240);
-        camera.quaternion.copy(A.qUp).slerp(A.qSpace, qAng);
-        camera.fov = 62.5 + 3.5 * q; camera.updateProjectionMatrix();
+        /* مدير الخروج الموحّد: قناتان منفصلتان (الموضع Position / الاتجاه Quaternion) تقودهما ساعة واحدة.
+           - الموضع: Hermite أحادي الاتجاه يبدأ بسرعة الخروج الفعلية وينتهي بسرعة صفر => لا توقف ولا ارتفاع ثانٍ.
+           - الاتجاه: يبقى للأعلى أول 10% ثم يدور تدريجياً (smootherstep) إلى الأمام مرة واحدة ويثبت. */
+        if (!cine.exitP) { cine.exitP = new THREE.Vector3(0, AT.Y_SPACE, 0); cine.exitQ = A.qUp.clone(); cine.exitFov = 62.5; cine.exitVy = 0; }
+        const P0 = cine.exitP, Q0 = cine.exitQ, p1y = AT.Y_SPACE + 60, p1z = -520;
+        const k2 = k * k, k3 = k2 * k, h00 = 2 * k3 - 3 * k2 + 1, h10 = k3 - 2 * k2 + k, h01 = -2 * k3 + 3 * k2;
+        const m0 = Math.max(0, Math.min(cine.exitVy || 0, 0.9 * 3 * Math.max(1, p1y - P0.y) / T)) * T;
+        camera.position.set(P0.x * h00, P0.y * h00 + m0 * h10 + p1y * h01, P0.z * h00 + p1z * h01);
+        camera.quaternion.copy(Q0).slerp(A.qSpace, atQuint((k - 0.10) / 0.90));
+        camera.fov = cine.exitFov + (66.0 - cine.exitFov) * atQuint(k); camera.updateProjectionMatrix();
 
-        /* انتقال النجمة إلى موقعها السماوي الثابت في منتصف الفضاء مع استمرار توهجها الحي */
         distantGalaxyPos.copy(AT.G);
         if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, 0, galaxyInteract.hover, 0.25);
         if (A.farBeacon) { A.farBeacon.visible = false; A.farBeacon.material.opacity = 0; }
@@ -4120,7 +4233,8 @@ function v4Reset() {
         }
       }
 
-      function spaceFrame3(dt) {
+      function spaceFrame3(...a) { const e = __span('spaceFrame3'); try { return spaceFrame3__raw.apply(this, a); } finally { e(); } }
+      function spaceFrame3__raw(dt) {
         const A = atmo, t = totalElapsedSec, st = cine.t;
         // لقطة تأسيسية ثابتة: تُلتقط مرة واحدة بعد التوجيه وتبقى بلا انجراف حتى بدء الرحلة.
         if (!cine.spaceLocked) {
@@ -4195,9 +4309,13 @@ function v4Reset() {
           low.start(t); low.stop(t + 0.86);
         } catch (e) {}
       }
-      function startCruise() {
+      function startCruise(...a) { const e = __span('startCruise'); try { return startCruise__raw.apply(this, a); } finally { e(); } }
+      function startCruise__raw() {
+        if (cine.stage !== 'space' || state !== 'ATMO') return;
         hideBubble();
-        // لقطة مرجعية كاملة: لا يعاد توجيه الكاميرا أو تغيير العدسة عند ضغط الزر.
+        // تثبيت محور العالم قبل التقاط اللقطة المرجعية يمنع انقلاب up أو الدوران غير المقصود.
+        camera.up.set(0, 1, 0);
+        // لقطة مرجعية كاملة: يبدأ التوجيه نحو المجرة مباشرة بعد ضغط الزر.
         cine.cruiseP0 = camera.position.clone();
         cine.cruiseQ0 = camera.quaternion.clone();
         cine.cruiseFov0 = camera.fov;
@@ -4210,24 +4328,21 @@ function v4Reset() {
         cine.cruiseTarget = AT.G.clone();
         const forward = cine.cruiseTarget.clone().sub(cine.cruiseP0).normalize();
         const finalPos = cine.cruiseTarget.clone().addScaledVector(forward, -160);
-        // مسار Catmull-Rom يمر قرب الشمس من اليمين والقمر من اليسار، ويبتعد عن حجم الأرض الآمن.
-        const earthOutward = cine.cruiseP0.clone().sub(AT.EARTH_POS).normalize();
-        const earthFlyby = AT.EARTH_POS.clone().addScaledVector(earthOutward, AT.EARTH_R + 700);
-        const waypoints = [
-          cine.cruiseP0.clone(),
-          earthFlyby,
-          new THREE.Vector3(1120, 4410, -1680),
-          new THREE.Vector3(1900, 4740, -3650),
-          new THREE.Vector3(0, 5010, -5050),
-          new THREE.Vector3(-1810, 4740, -3670),
-          finalPos
-        ];
-        cine.cruisePath = new THREE.CatmullRomCurve3(waypoints, false, 'centripetal', 0.35);
+        // مسار اقتراب مباشر بانحناء جانبي محدود؛ لا دوران حول الأرض أو الشمس أو القمر.
+        const side = new THREE.Vector3(1, 0, 0);
+        const routeDistance = cine.cruiseP0.distanceTo(finalPos);
+        const p1 = cine.cruiseP0.clone().addScaledVector(forward, routeDistance * 0.32).addScaledVector(side, 115).add(new THREE.Vector3(0, 38, 0));
+        const p2 = cine.cruiseP0.clone().addScaledVector(forward, routeDistance * 0.70).addScaledVector(side, -72).add(new THREE.Vector3(0, 54, 0));
+        cine.cruisePath = new THREE.CatmullRomCurve3([cine.cruiseP0.clone(), p1, p2, finalPos], false, 'centripetal', 0.22);
         cine.cruisePath.curveType = 'centripetal';
-        cine.cruisePath.arcLengthDivisions = 320;
+        cine.cruisePath.arcLengthDivisions = 420;
+        cine.cruiseTargetDirection = forward.clone();
         cine.cruiseFlyby = { earth: false, sun: false, moon: false };
+        cine.hole = false; cine.done = false; cine.spaceLocked = true;
         cine.stage = 'cruise'; cine.t = 0; cine.wst = true;
-        state = 'WARP'; warpElapsed = 0; warpGroup.visible = true; warpHud.classList.add('visible');
+        state = 'WARP'; warpElapsed = 0; lastWarpPct = -1;
+        window.__pinch.style.opacity = '0';
+        warpGroup.visible = true; warpHud.classList.add('visible');
         playPing(523.25, 1.2, 0.08); sfxCruise(); startWarpAudio(); playWarpJumpSound(WARP_DURATION);
       }
 
@@ -4239,12 +4354,13 @@ function v4Reset() {
         const travel = wt * wt * (3 - 2 * wt);
         if (cine.cruisePath) cine.cruisePath.getPointAt(travel, camera.position);
         else camera.position.copy(p0).lerp(AT.G, travel);
-        // يبدأ اتجاه العدسة مطابقاً تماماً للّقطة السابقة ثم يلتف تدريجياً نحو المجرة.
+        // توجيه أحادي الاتجاه نحو المجرة: انتقال قصير من اللقطة السابقة ثم قفل بصري على الهدف.
         cruiseAim.position.copy(camera.position);
-        cruiseAim.up.copy(cine.cruiseUp0 || cruiseWorldUp);
+        cruiseAim.up.copy(cruiseWorldUp);
         cruiseAim.lookAt(AT.G);
-        const orientBlend = atSmooth(0.085, 0.52, wt);
+        const orientBlend = atSmooth(0.015, 0.19, wt);
         camera.quaternion.copy(q0).slerp(cruiseAim.quaternion, orientBlend);
+        if (wt >= 0.19) camera.quaternion.copy(cruiseAim.quaternion);
         camera.fov = fov0 + 7.5 * atSmooth(0.12, 0.76, wt);
         camera.near = cine.cruiseNear0 || camera.near;
         camera.far = cine.cruiseFar0 || camera.far;
@@ -4302,7 +4418,8 @@ function v4Reset() {
         og.gain.setValueAtTime(0.22, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.connect(og); og.connect(masterGain); o.start(t); o.stop(t + 0.9);
         playPing(523.25 * Math.pow(1.2599, i), 1.2, 0.045);
       }
-      function sfxSpace() {
+      function sfxSpace(...a) { const e = __span('sfxSpace'); try { return sfxSpace__raw.apply(this, a); } finally { e(); } }
+      function sfxSpace__raw() {
         if (!audioCtx || !masterGain || muted) return;
         const t = audioCtx.currentTime, rv = getReverb();
         [110, 220, 330, 440, 554.4].forEach(function (f, i) {
@@ -4311,7 +4428,8 @@ function v4Reset() {
           o.connect(g); g.connect(masterGain); g.connect(rv); o.start(t); o.stop(t + 10.6);
         });
       }
-      function sfxCruise() {
+      function sfxCruise(...a) { const e = __span('sfxCruise'); try { return sfxCruise__raw.apply(this, a); } finally { e(); } }
+      function sfxCruise__raw() {
         if (!audioCtx || !masterGain || muted) return;
         const t = audioCtx.currentTime, rv = getReverb();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass';
@@ -4322,7 +4440,8 @@ function v4Reset() {
 
       /* محرك صوت الرحلة المستمر: طبقات هواء/اندفاع/تحتية تُقاد بنسبة التسارع والسرعة. */
       let warpAudio = null;
-      function startWarpAudio() {
+      function startWarpAudio(...a) { const e = __span('startWarpAudio'); try { return startWarpAudio__raw.apply(this, a); } finally { e(); } }
+      function startWarpAudio__raw() {
         if (!audioCtx || !masterGain || muted || warpAudio) return;
         try {
           const ctx = audioCtx, now = ctx.currentTime;
@@ -4481,7 +4600,7 @@ function v4Reset() {
       let lastSandTrailAt = 0;
       const desertLocalHit = new THREE.Vector3();
       function interactWithDesert(clientX, clientY, isTap) {
-        if (state !== 'LANDING' || cine.stage === 'dive' || !desertMesh) return;
+        if (state !== 'LANDING' || !desertMesh) return;
         desertMouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
         desertMouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
         desertRaycaster.setFromCamera(desertMouseNDC, camera);
@@ -4491,11 +4610,12 @@ function v4Reset() {
           desertLocalHit.copy(desertHitPoint);
           desertMesh.worldToLocal(desertLocalHit);
           sandUniforms.uSandHit.value.copy(desertLocalHit);
-          sandUniforms.uSandPush.value = Math.min(1.6, Math.max(sandUniforms.uSandPush.value, isTap ? 1.45 : 0.85));
+          const far = Math.min(1, hits[0].distance / 160);   // اختلاف الحجم والشدة بحسب موضع الضغط
+          sandUniforms.uSandPush.value = Math.min(1.7, Math.max(sandUniforms.uSandPush.value, (isTap ? 1.45 : 0.85) * (0.82 + 0.5 * far)));
           if (isTap) {
             sandUniforms.uSandWavePos.value.copy(desertLocalHit);
             sandUniforms.uSandWaveAge.value = 0.0;
-            spawnDesertSandSparkle(desertHitPoint, 28);
+            spawnDesertSandSparkle(desertHitPoint, Math.round(22 + 14 * far));
           } else {
             const nowMs = performance.now();
             if (nowMs - lastSandTrailAt > 48) {
@@ -4533,10 +4653,10 @@ function v4Reset() {
       window.addEventListener('pointerdown', function (e) {
         cinePtr.x = e.clientX / window.innerWidth * 2 - 1;
         cinePtr.y = e.clientY / window.innerHeight * 2 - 1;
-        if (state !== 'LANDING' || !(cine.stage === 'intro' || cine.stage === 'light' || cine.stage === 'prompt')) return;
+        if (state !== 'LANDING' || !(cine.stage === 'intro' || cine.stage === 'light' || cine.stage === 'prompt' || cine.stage === 'dive')) return;
         if (e.target.closest && e.target.closest('button')) return;
         spawnRipple(e.clientX, e.clientY);
-        spawnShoot(e.clientX, e.clientY);
+        if (cine.stage !== 'dive') spawnShoot(e.clientX, e.clientY);
         interactWithDesert(e.clientX, e.clientY, true);
         checkGalaxyBeaconTouch(e.clientX, e.clientY, true);
         playTouchChime();
@@ -4554,6 +4674,13 @@ function v4Reset() {
       /* =====================================================================
          تحديث مشهد الصحراء الليلية والظهور التدريجي المتوهج للمجرة في المنتصف
          ===================================================================== */
+      /* منحنى إضاءة الصحراء: خمس مراحل متصلة لا قفزات فيها — 1) همس خافت 2) انعكاسات محدودة 3) اتساع ناعم 4) اقتراب الذروة 5) اكتمال ذهبي.
+         مجموع حدود smootherstep أحادية الاتجاه => دالة متزايدة قطعاً، قيمتها 0 عند k=0 و1 عند k=1 */
+      function desertGlowCurve(k) {
+        const s5 = function (a, b, x) { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); };
+        return 0.03 * s5(0.22, 0.46, k) + 0.13 * s5(0.40, 0.68, k) + 0.34 * s5(0.62, 0.86, k) + 0.50 * s5(0.80, 1.0, k);
+      }
+      window.__desertGlowCurve = desertGlowCurve;
       function cineLandingUpdate(dt) {
         skyUpdate(dt);
         const t = totalElapsedSec;
@@ -4583,11 +4710,12 @@ function v4Reset() {
         distantGalaxyHalo.position.copy(distantGalaxyPos);
         distantGalaxyStarCross.position.copy(distantGalaxyPos);
         sandUniforms.uStarPos.value.copy(distantGalaxyPos);
-        const terrainLightK = cine.stage === 'intro' ? 0 : Math.pow(Math.max(0, Math.min(1, (k - 0.10) / 0.90)), 1.18);
+        const terrainLightK = cine.stage === 'intro' ? 0 : desertGlowCurve(k);
+        window.__desertGlow = terrainLightK;   /* حالة إضاءة الصحراء محفوظة ومفصولة عن حالة الكاميرا */
         const terrainLightPulse = 0.94 + 0.06 * Math.sin(t * 1.7);
         sandUniforms.uStarPower.value = terrainLightK * terrainLightPulse * (1 + galaxyInteract.hover * 0.12);
         starTerrainLight.position.copy(distantGalaxyPos);
-        starTerrainLight.intensity = terrainLightK * terrainLightPulse * 34;
+        starTerrainLight.intensity = Math.pow(terrainLightK, 1.35) * terrainLightPulse * 30;
         starTerrainLight.distance = 3150;
         starBeamMaterial.uniforms.uPower.value = terrainLightK * terrainLightPulse;
         starBeamMaterial.uniforms.uTime.value = t;
@@ -4732,6 +4860,12 @@ function v4Reset() {
         }
         } catch (e) { if (!window.__e2) { window.__e2 = 1; window.__dg('windUpdate', e); } }
         windSandGeo.attributes.position.needsUpdate = true;
+        {
+          const gl = window.__desertGlow || 0;   // الغبار يلتقط الضوء تدريجياً مع مراحل النجمة
+          windSandMat.opacity = 0.20 + 0.30 * gl; windSandMat.size = 0.55 + 0.30 * gl;
+          windSandMat.color.setRGB(0.62 + 0.38 * gl, 0.69 + 0.20 * gl, 0.85 - 0.18 * gl);
+          moteUniforms.uTime.value = t; moteUniforms.uGlow.value = Math.pow(gl, 1.6);
+        }
 
         // تحديث شرارات الرمال عند النقر على الصحراء
         for (let i = desertBursts.length - 1; i >= 0; i--) {
@@ -4806,8 +4940,19 @@ function v4Reset() {
         if (window.__lumStar) window.__lumStar.update(dt, t, k, dvE, galaxyInteract.hover, galaxyInteract.surge);
       }
 
+      /* حارس المراحل: استثناء داخل مرحلة لا يجمّد الرسم ولا يترك الرحلة معلّقة بانتظار حدث لن يحدث */
+      const __stgErr = { n: 0 };
+      function stageGuard(name, fn, dt) {
+        try { fn(dt); __stgErr.n = 0; }
+        catch (e) {
+          __stgErr.n++; if (__stgErr.n <= 2) { try { window.__dg('stage:' + name, e); } catch (_) { } }
+          if (name === 'atmo' && cine.t > AT.T_ASCENT + 0.75) { try { AX.end(); } catch (_) { } cine.exitP = camera.position.clone(); cine.exitQ = camera.quaternion.clone(); cine.exitFov = camera.fov; cine.exitVy = 0; cine.stage = 'orient'; cine.t = 0; __stgErr.n = 0; }
+          else if (name === 'orient' && cine.t > AT.T_ORIENT + 0.75) { cine.stage = 'space'; cine.t = 0; __stgErr.n = 0; }
+        }
+      }
       function cineTick(dt) {
         if (!cine.ready || cine.gate) return;
+        atPump();
         cine.t += dt;
         const t = cine.t;
         if (cine.stage === 'intro') {
@@ -4827,12 +4972,13 @@ function v4Reset() {
               if (ci === 2 || ci === 4) playPing(cueFreqs[ci] * 0.5, 1.05, 0.018, (ci - 2) * 0.08);
             }
           }
+          if (!cine.pb && t > 3.0) { cine.pb = 1; atPrebuildStart(); }
           if (!cine.m1 && t > 11.2) { cine.m1 = 1; showBubble(MSG1, '', true); }
-          if (!cine.m2 && t > 16.4) { cine.m2 = 1; showBubble(MSG2, 'اي حسيني خل أروح أشوفه', true); cine.stage = 'prompt'; setTimeout(atPrebuild, 1100); try { AX.showComfort(); } catch (e) { } }
+          if (!cine.m2 && t > 16.4) { cine.m2 = 1; showBubble(MSG2, 'اي حسيني خل أروح أشوفه', true); cine.stage = 'prompt'; setTimeout(atPrebuildStart, 0); try { AX.showComfort(); } catch (e) { } }
         } else if (cine.stage === 'strata') strataFrame(dt);
-        else if (cine.stage === 'atmo') atmoFrame(dt);
-        else if (cine.stage === 'orient') orientFrame(dt);
-        else if (cine.stage === 'space') spaceFrame3(dt);
+        else if (cine.stage === 'atmo') stageGuard('atmo', atmoFrame, dt);
+        else if (cine.stage === 'orient') stageGuard('orient', orientFrame, dt);
+        else if (cine.stage === 'space') stageGuard('space', spaceFrame3, dt);
         else if (cine.stage === 'cruise') cruiseFrame(dt);
         else if (cine.stage === 'hole') holeFrame(dt);
         else if (cine.stage === 'arrive-wait') {
@@ -4913,7 +5059,7 @@ function v4Reset() {
       const isCoarsePointer = !!(window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
       const hwThreads = navigator.hardwareConcurrency || 4;
       const hwMem = navigator.deviceMemory || 4;
-      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.35 : 1.5);
+      const MAX_DPR_TARGET = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.70 : 1.85);
       let currentDPR = MAX_DPR_TARGET;
       let avgFrameMs = 16.67; let _fs = [], _fb = 0, _fc = 0, _lastDrop = 0, _goodFrames = 0;
 
@@ -4921,11 +5067,13 @@ function v4Reset() {
       // على النجوم والسدم والجسيمات والعينات الحجمية مع إبقاء التكوين السينمائي.
       const QualityTiers = {
         HIGH:   { name: 'HIGH',   dprCap: MAX_DPR_TARGET,       starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 },
-        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 0.94, megaRatio: 0.94, nebCount: 190, clusterCount: 156, computeCount: 12288, volSamples: 8, bloomOn: true, bloomScale: 0.92 },
-        LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 0.86, megaRatio: 0.86, nebCount: 160, clusterCount: 132, computeCount: 8192, volSamples: 6, bloomOn: true, bloomScale: 0.82 }
+        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.96, starRatio: 0.94, megaRatio: 0.94, nebCount: 190, clusterCount: 156, computeCount: 12288, volSamples: 8, bloomOn: true, bloomScale: 0.92 },
+        LOW:    { name: 'LOW',    dprCap: Math.max(0.72, MAX_DPR_TARGET * 0.82), starRatio: 0.86, megaRatio: 0.86, nebCount: 160, clusterCount: 132, computeCount: 8192, volSamples: 6, bloomOn: true, bloomScale: 0.82 }
       };
       let currentQualityKey = (hwMem <= 2 || hwThreads <= 2) ? 'LOW' : (isCoarsePointer || hwThreads <= 4 ? 'MEDIUM' : 'HIGH');
       let currentQuality = QualityTiers[currentQualityKey];
+      /* v8: مراقب طوارئ — يعتمد الزمن الفعلي لا عدد الإطارات */
+      let emergencyLevel = 0, _slowAcc = 0, _lastEmergency = 0, _calmT = 0, dprFloor = 0.68;
       window.__qualityRatios = { mega: currentQuality.megaRatio };
       currentDPR = Math.min(MAX_DPR_TARGET, currentQuality.dprCap);
 
@@ -4993,7 +5141,8 @@ function v4Reset() {
         webgpuState.initializing = true;
         try {
           const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-          if (!adapter) { webgpuState.initializing = false; return; }          const device = await adapter.requestDevice();
+          if (!adapter) { webgpuState.initializing = false; return; }
+          const device = await adapter.requestDevice();
           if (!device) { webgpuState.initializing = false; return; }
           device.lost.then(function () { webgpuState.active = false; });
 
@@ -5421,7 +5570,7 @@ function v4Reset() {
       // دقيقة، حبيبات متناهية الصغر، وخرائط ارتفاع وخشونة متزامنة.
       // جميع الأنماط دورية عند حدود الصورة لتجنب seams عند تكرار الخامة.
       function createDesertSandTextures() {
-        const size = 512;
+        const size = 1024;
         const colorCanvas = document.createElement('canvas');
         const bumpCanvas = document.createElement('canvas');
         const roughCanvas = document.createElement('canvas');
@@ -5710,6 +5859,42 @@ function v4Reset() {
         return h;
       }
 
+      /* موضع النجمة في إحداثيات desertMesh المحلية: العالمي (0,760,-1450) مع إزاحة المجموعة (0,-5.5,-165).
+         يتحرك موضع النجمة الفعلي أثناء الهبوط بضعة أمتار فقط (±24 أفقياً، ±16 رأسياً) على بُعد ~1600، فالحجب المخبوز دقيق عملياً. */
+      const STAR_LOCAL = { x: 0, y: 765.5, z: -1285 };
+      const SH_STEPS = [4, 9, 16, 26, 40, 60, 88];
+      const STAR_STEPS = [5, 12, 22, 36, 56];   /* النجمة عالية (~30°): الحجب لا يتجاوز ~55 وحدة، فخمس خطوات تكفي وتوفّر ~30% من الكلفة */
+      function bakeDuneShadowGrids(centerX, centerZ, width, depth, gxN, gzN, hFn) {
+        const moon = new Float32Array((gxN + 1) * (gzN + 1)), star = new Float32Array((gxN + 1) * (gzN + 1));
+        for (let gz = 0; gz <= gzN; gz++) {
+          for (let gx = 0; gx <= gxN; gx++) {
+            const sx = centerX - width * 0.5 + (gx / gxN) * width;
+            const sz = centerZ - depth * 0.5 + (gz / gzN) * depth;
+            const h0 = hFn(sx, sz);
+            let lit = 1;
+            for (let q = 0; q < SH_STEPS.length; q++) {
+              const d = SH_STEPS[q];
+              const occ = (hFn(sx + DUNE_LIGHT.x * d, sz + DUNE_LIGHT.z * d) - (h0 + DUNE_LIGHT.tanE * d)) / (0.5 + d * 0.045);
+              const v = 1 - duneSmooth(-0.15, 0.9, occ);
+              if (v < lit) lit = v;
+            }
+            moon[gz * (gxN + 1) + gx] = lit;
+            // النجمة: مصدر نقطي، فالاتجاه والارتفاع الزاوي يُحسبان لكل نقطة
+            const dx = STAR_LOCAL.x - sx, dz = STAR_LOCAL.z - sz, dl = Math.sqrt(dx * dx + dz * dz) || 1;
+            const ux = dx / dl, uz = dz / dl, tanE = (STAR_LOCAL.y - h0) / dl;
+            let sLit = 1;
+            for (let q = 0; q < STAR_STEPS.length; q++) {
+              const d = STAR_STEPS[q];
+              const occ = (hFn(sx + ux * d, sz + uz * d) - (h0 + tanE * d)) / (0.5 + d * 0.045);
+              const v = 1 - duneSmooth(-0.15, 0.9, occ);
+              if (v < sLit) sLit = v;
+            }
+            star[gz * (gxN + 1) + gx] = sLit;
+          }
+        }
+        return { moon: moon, star: star };
+      }
+
       // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
       const cSandShadow = new THREE.Color(0x25231f);
       const cSandMid = new THREE.Color(0x81745e);
@@ -5726,6 +5911,7 @@ function v4Reset() {
         const colors = new Float32Array(pos.count * 3);
         const normals = new Float32Array(pos.count * 3);
         const heights = new Float32Array(pos.count);
+        const starVis = new Float32Array(pos.count);
         const stride = segX + 1;
         const stepX = width / segX;
         const stepZ = depth / segZ;
@@ -5738,25 +5924,10 @@ function v4Reset() {
           heights[i] = evalDuneHeight(x, z);
         }
 
-        // ظلال الكثبان: تتبّع نحو الشمس بإحداثيات عالمية على شبكة خشنة ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
+        // ظلال الكثبان (القمر) + حجب ضوء النجمة: تتبّع إشعاعي على شبكة خشنة بإحداثيات عالمية ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
         const gxN = Math.min(segX, 34), gzN = Math.min(segZ, 44);
-        const shGrid = new Float32Array((gxN + 1) * (gzN + 1));
-        const SH_STEPS = [4, 9, 16, 26, 40, 60, 88];
-        for (let gz = 0; gz <= gzN; gz++) {
-          for (let gx = 0; gx <= gxN; gx++) {
-            const sx = centerX - width * 0.5 + (gx / gxN) * width;
-            const sz = centerZ - depth * 0.5 + (gz / gzN) * depth;
-            const h0 = evalDuneHeight(sx, sz);
-            let lit = 1;
-            for (let q = 0; q < SH_STEPS.length; q++) {
-              const d = SH_STEPS[q];
-              const occ = (evalDuneHeight(sx + DUNE_LIGHT.x * d, sz + DUNE_LIGHT.z * d) - (h0 + DUNE_LIGHT.tanE * d)) / (0.5 + d * 0.045);
-              const v = 1 - duneSmooth(-0.15, 0.9, occ);
-              if (v < lit) lit = v;
-            }
-            shGrid[gz * (gxN + 1) + gx] = lit;
-          }
-        }
+        const baked = bakeDuneShadowGrids(centerX, centerZ, width, depth, gxN, gzN, evalDuneHeight);
+        const shGrid = baked.moon, starGrid = baked.star;
 
         // مرحلة ثانية: إعادة استخدام الارتفاعات المجاورة لاشتقاق Normal متصل
         // عبر حدود الوحدات ذات مستوى LOD نفسه، مع مشتقة أحادية عند الحواف.
@@ -5780,6 +5951,8 @@ function v4Reset() {
           colors[i * 3] = tmpSandCol.r * (0.34 + 0.66 * sh);
           colors[i * 3 + 1] = tmpSandCol.g * (0.33 + 0.67 * sh);
           colors[i * 3 + 2] = tmpSandCol.b * (0.34 + 0.66 * sh);
+          starVis[i] = (starGrid[gz0 * gw + gx0] * (1 - tx) + starGrid[gz0 * gw + gx0 + 1] * tx) * (1 - tz)
+                     + (starGrid[(gz0 + 1) * gw + gx0] * (1 - tx) + starGrid[(gz0 + 1) * gw + gx0 + 1] * tx) * tz;
 
           // مشتقة مركزية بإزاحة عالمية ثابتة؛ تمنع اختلاف الـ Normals عند حدود الـ Tiles وبين مستويات LOD.
           const normalStep = 2.0;
@@ -5798,6 +5971,7 @@ function v4Reset() {
         pos.needsUpdate = true;
         uv.needsUpdate = true;
         geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        geometry.setAttribute('aStarVis', new THREE.BufferAttribute(starVis, 1));
         geometry.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
         geometry.setAttribute('uv2', uv.clone());
         geometry.computeBoundingSphere();
@@ -5821,11 +5995,11 @@ function v4Reset() {
       const desertMat = new THREE.MeshStandardMaterial({
         map: sandTextures.map,
         bumpMap: sandTextures.bumpMap,
-        bumpScale: 0.03,
+        bumpScale: 0.045,
         normalMap: sandTextures.normalMap,
-        normalScale: new THREE.Vector2(0.05, 0.05),
+        normalScale: new THREE.Vector2(0.08, 0.08),
         aoMap: sandTextures.aoMap,
-        aoMapIntensity: 0.22,
+        aoMapIntensity: 0.34,
         roughnessMap: sandTextures.roughnessMap,
         vertexColors: true,
         roughness: 0.96,
@@ -5853,6 +6027,8 @@ function v4Reset() {
             uniform float uSandPush;
             uniform vec3 uSandWavePos;
             uniform float uSandWaveAge;
+            attribute float aStarVis;
+            varying float vStarVis;
             varying float vSandGlow;
             varying vec3 vDesertWorldPos;
             varying vec3 vDesertWorldNormal;
@@ -5861,6 +6037,7 @@ function v4Reset() {
           .replace(
             '#include <begin_vertex>',
             `#include <begin_vertex>
+            vStarVis = aStarVis;
             float windWave = sin(transformed.x * 0.24 - uTime * 1.65 + sin(transformed.z * 0.16) * 1.8) * 0.075
                            + cos(transformed.z * 0.32 + uTime * 0.9) * 0.025;
             float dHit = distance(transformed.xz, uSandHit.xz);
@@ -5885,12 +6062,14 @@ function v4Reset() {
           .replace(
             '#include <common>',
             `#include <common>
+            varying float vStarVis;
             varying float vSandGlow;
             varying vec3 vDesertWorldPos;
             varying vec3 vDesertWorldNormal;
             varying float vDesertSlope;
             uniform vec3 uStarPos;
             uniform float uStarPower;
+            uniform float uTime;
             uniform vec3 uHazeNear;
             uniform vec3 uHazeFar;
             uniform float uHazeK;
@@ -5923,7 +6102,13 @@ function v4Reset() {
             float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
             float fineF = 1.0 - smoothstep(260.0, 1500.0, dView);
             diffuseColor.rgb *= 1.0 + (streak - 0.5) * 0.10 * mix(0.3, 1.0, fineF) + (desertNoise(dXZ * 3.1) - 0.5) * 0.07 * fineF;
-            diffuseColor.rgb *= 1.0 - smoothstep(0.10, 0.62, vDesertSlope) * 0.05;`
+            diffuseColor.rgb *= 1.0 - smoothstep(0.10, 0.62, vDesertSlope) * 0.05;
+            {
+              // إشراق خامة الرمل نفسها ضمن نطاق ذهبي/عنبري (سقف لوني يمنع التحول إلى الأبيض)
+              float sAtt = pow(max(0.0, 1.0 - length(uStarPos - vDesertWorldPos) / 3150.0), 1.6);
+              vec3 lifted = min(diffuseColor.rgb * vec3(1.38, 1.20, 0.90), vec3(0.92, 0.80, 0.58));
+              diffuseColor.rgb = mix(diffuseColor.rgb, lifted, clamp(uStarPower * (0.30 + 0.90 * sAtt), 0.0, 0.85) * 0.55);
+            }`
           )
           .replace(
             '#include <roughnessmap_fragment>',
@@ -5940,16 +6125,40 @@ function v4Reset() {
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
-            totalEmissiveRadiance += vec3(0.50, 0.46, 0.95) * vSandGlow * 0.40;
-            // ضوء النجمة على الرمل: تدرج لامبرتي واتساع مكاني يتناقص مع المسافة.
-            vec3 starDelta = uStarPos - vDesertWorldPos;
-            float starDistance = length(starDelta);
-            vec3 starDirectionView = normalize((viewMatrix * vec4(starDelta, 0.0)).xyz);
-            float starNdotL = max(dot(normalize(normal), starDirectionView), 0.0);
-            float starAttenuation = pow(max(0.0, 1.0 - starDistance / 3150.0), 2.0);
-            float starIllumination = starNdotL * starAttenuation * uStarPower;
-            totalEmissiveRadiance += vec3(0.34, 0.30, 0.66) * starIllumination * 2.20;
-            totalEmissiveRadiance += vec3(0.12, 0.105, 0.20) * starAttenuation * uStarPower * 0.32;`
+            {
+              // ===== استجابة الضغط: لون رملي ذهبي صادر من الخامة نفسها (لا بنفسجي) =====
+              float respTex = 0.55 + 0.9 * desertNoise(vDesertWorldPos.xz * 1.7 + 7.0);
+              totalEmissiveRadiance += vec3(0.95, 0.64, 0.27) * vSandGlow * respTex * 0.30;
+
+              // ===== ضوء النجمة: المراحل مأخوذة من uStarPower (0..1) =====
+              vec3 starDelta = uStarPos - vDesertWorldPos;
+              float starDistance = length(starDelta);
+              vec3 Lw = starDelta / max(starDistance, 0.001);
+              vec3 Lv = normalize((viewMatrix * vec4(starDelta, 0.0)).xyz);
+              float nl = max(dot(normalize(normal), Lv), 0.0);                 // يشمل التفاصيل المجهرية للحبيبات والتموجات
+              float nlGeo = max(dot(normalize(vDesertWorldNormal), Lw), 0.0);  // جوانب الكثبان والمنحدرات
+              float starAtt = pow(max(0.0, 1.0 - starDistance / 3150.0), 1.6);
+              float vis = mix(0.22, 1.0, vStarVis);                            // حجب الكثبان (مخبوز)
+              float pk = smoothstep(0.55, 1.0, uStarPower);
+              vec3 warm = mix(vec3(1.00, 0.66, 0.30), vec3(1.00, 0.82, 0.52), pk);   // عنبري → ذهبي فاتح عند الذروة فقط
+              float direct = (0.62 * pow(nl, 1.25) + 0.38 * nlGeo) * starAtt * uStarPower * vis;
+              vec3 lit = warm * diffuseColor.rgb * direct * 3.3;
+              // ارتداد غير مباشر دافئ يملأ الظلال بالبني
+              lit += vec3(0.20, 0.125, 0.065) * starAtt * uStarPower * (0.35 + 0.65 * vStarVis) * 0.42;
+              // لمعان متفاوت لحبيبات متفرقة (يظهر للحظات ويتلاشى مع المسافة)
+              vec2 gcell = floor(vDesertWorldPos.xz * 17.0);
+              float gid = desertHash(gcell);
+              float gtw = pow(max(0.0, sin(uTime * (1.1 + gid * 2.4) + gid * 40.0)), 6.0);
+              vec3 Vw = normalize(cameraPosition - vDesertWorldPos);
+              vec3 Hw = normalize(Lw + Vw);
+              vec3 gN = normalize(vDesertWorldNormal + (vec3(desertHash(gcell + 3.7), desertHash(gcell + 9.1), desertHash(gcell + 5.3)) - 0.5) * 1.2);
+              float gspec = pow(max(dot(gN, Hw), 0.0), 48.0);
+              float gnear = 1.0 - smoothstep(70.0, 460.0, dView);
+              lit += vec3(1.0, 0.86, 0.60) * step(0.78, gid) * gtw * gspec * gnear * starAtt * uStarPower * uStarPower * vis * 1.35;
+              // ضغط ناعم يمنع احتراق الخامة إلى الأبيض مع الحفاظ على لونها
+              lit = lit / (1.0 + lit * 0.55);
+              totalEmissiveRadiance += lit * 1.18;
+            }`
           )
           .replace(
             '#include <normal_fragment_maps>',
@@ -5984,7 +6193,7 @@ function v4Reset() {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v16-star-light'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v18-gold-star-stages'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -5992,18 +6201,19 @@ function v4Reset() {
       desertMesh.name = 'Desert_Terrain_Tile_Manager';
       desertMesh.position.set(0, -5.5, -165);
       desertMesh.userData.tileCount = 6;
-      desertMesh.userData.tileLayout = 'dynamic rolling chunks';      desertMesh.userData.worldSize = { width: 720, depth: 640 };
+      desertMesh.userData.tileLayout = 'dynamic rolling chunks';
+      desertMesh.userData.worldSize = { width: 720, depth: 640 };
 
       const desertTileMeshes = [];
       const desertTileMap = new Map();
       const tileWidth = 240;
       const tileDepth = 320;
-      const tileSegmentsX = 100;
-      const tileSegmentsZ = 130;
+      const tileSegmentsX = 160;
+      const tileSegmentsZ = 200;
       const desertLODLevels = [
-        { name: 'HIGH', segmentsX: 100, segmentsZ: 130 },
-        { name: 'MEDIUM', segmentsX: 58, segmentsZ: 76 },
-        { name: 'LOW', segmentsX: 34, segmentsZ: 44 }
+        { name: 'HIGH', segmentsX: 160, segmentsZ: 200 },
+        { name: 'MEDIUM', segmentsX: 96, segmentsZ: 120 },
+        { name: 'LOW', segmentsX: 56, segmentsZ: 72 }
       ]; // دقة متدرجة مكانياً؛ التفاصيل القريبة محفوظة وتخف تكلفة الأفق البعيد
       const desertSkirtMaterial = desertMat.clone();
       desertSkirtMaterial.onBeforeCompile = desertMat.onBeforeCompile;
@@ -6014,7 +6224,8 @@ function v4Reset() {
         const sourcePos = sourceGeometry.attributes.position;
         const sourceUV = sourceGeometry.attributes.uv;
         const sourceColor = sourceGeometry.attributes.color;
-        const positions = [], uvs = [], colors = [], indices = [];
+        const positions = [], uvs = [], colors = [], starVisA = [], indices = [];
+        const sourceStarVis = sourceGeometry.attributes.aStarVis;
         const stride = segX + 1;
         function pushVertex(index, lower) {
           positions.push(
@@ -6024,6 +6235,7 @@ function v4Reset() {
           );
           uvs.push(sourceUV.getX(index), sourceUV.getY(index));
           colors.push(sourceColor.getX(index), sourceColor.getY(index), sourceColor.getZ(index));
+          starVisA.push(sourceStarVis ? sourceStarVis.getX(index) : 1);
           return positions.length / 3 - 1;
         }
         function edgeQuad(a, b) {
@@ -6045,6 +6257,7 @@ function v4Reset() {
         g.setAttribute('uv', skirtUV);
         g.setAttribute('uv2', skirtUV.clone());
         g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        g.setAttribute('aStarVis', new THREE.Float32BufferAttribute(starVisA, 1));
         g.setIndex(indices);
         g.computeVertexNormals();
         g.computeBoundingSphere();
@@ -6055,7 +6268,7 @@ function v4Reset() {
         const centerX = tileX * tileWidth - 360 + tileWidth * 0.5;
         const centerZ = tileZ * tileDepth - 320 + tileDepth * 0.5;
         const tileDist = Math.hypot(centerX - (camX || 0), centerZ - (camZ === undefined ? 169 : camZ));
-        const startLvl = tileDist > 1320 ? 2 : tileDist > 560 ? 1 : 0;
+        const startLvl = tileDist > 1900 ? 2 : tileDist > 760 ? 1 : 0;
         const startLod = desertLODLevels[startLvl];
         const tileMesh = new THREE.Mesh(
           buildDesertTileGeometry(centerX, centerZ, tileWidth, tileDepth, startLod.segmentsX, startLod.segmentsZ),
@@ -6113,10 +6326,10 @@ function v4Reset() {
 
       // المرحلة 11: LOD مستقل لكل Tile بحسب المسافة، مع hysteresis لتقليل التبديل المتكرر.
       let desertLODTransitions = 0;
-      const DESERT_LOD_HIGH_TO_MEDIUM = 560;
-      const DESERT_LOD_MEDIUM_TO_HIGH = 470;
-      const DESERT_LOD_MEDIUM_TO_LOW = 1420;
-      const DESERT_LOD_LOW_TO_MEDIUM = 1240;
+      const DESERT_LOD_HIGH_TO_MEDIUM = 820;
+      const DESERT_LOD_MEDIUM_TO_HIGH = 680;
+      const DESERT_LOD_MEDIUM_TO_LOW = 1880;
+      const DESERT_LOD_LOW_TO_MEDIUM = 1640;
       const desertCameraWorld = new THREE.Vector3();
       const desertCameraLocal = new THREE.Vector3();
       const desertTileWorldCenter = new THREE.Vector3();
@@ -6366,7 +6579,7 @@ function v4Reset() {
       // المجرة البعيدة في منتصف السماء تماماً: تبدأ خافتة ثم تتوهج تدريجياً لتظهر كنقطة مضيئة ساطعة وديناميكية
       const distantGalaxyPos = new THREE.Vector3(0, 760, -1450);
       // مصدر ضوء فعلي داخل المشهد، وتدعمه إضاءة shader موجهة لسطح الرمل كي لا يعتمد الأثر على الـBloom.
-      const starTerrainLight = new THREE.PointLight(0xb9a5ff, 0, 3150, 2.0);
+      const starTerrainLight = new THREE.PointLight(0xffc98a, 0, 3150, 2.0);
       starTerrainLight.position.copy(distantGalaxyPos);
       starTerrainLight.castShadow = false;
       scene.add(starTerrainLight);
@@ -6694,7 +6907,7 @@ function v4Reset() {
             m.material.uniforms.uFlare.value = flareE;
             m.material.uniforms.uHole.value = hole || 0;
           };
-          const spaceDim = (state === 'ATMO' && cine.stage === 'atmo') ? (distantGalaxyPos.y > 2000 ? 1.05 : 0.58) : ((state === 'ATMO' || state === 'WARP') ? 1.05 : 0.84);
+          const spaceDim = (state === 'ATMO' && cine.stage === 'atmo') ? (distantGalaxyPos.y > 2000 ? 1.22 : 0.58) : ((state === 'ATMO' || state === 'WARP') ? 1.22 : 0.84);
           set(L.sky,   0.26 + 0.42 * haloExp,                 (0.025 * pre + 0.085 * gather + 0.185 * haloExp) * spaceDim, 0, 0.0);
           set(L.outer, 0.09 + 0.06 * gather + 0.22 * haloExp,   (0.045 * pre + 0.155 * gather + 0.295 * haloExp) * spaceDim, 0, 0.7);
           set(L.shell, 0.045 + 0.10 * gather + 0.07 * haloExp,  (0.095 * gather + 0.360 * ignite + 0.200 * peak) * spaceDim, 0, 1.4);
@@ -6709,8 +6922,9 @@ function v4Reset() {
           const altFade = (state === 'LANDING') ? 1.0 : Math.max(0, 1 - Math.max(0, camera.position.y - 40) / 420);
           if (altFade > 0.005) {
             envLight.position.copy(distantGalaxyPos);
-            envLight.intensity = (0.12 + 0.68 * glowCurve) * lum * altFade;
-            horizon.material.opacity = (0.03 + 0.19 * glowCurve) * lum * altFade;
+            const dgl = (window.__desertGlow == null) ? glowCurve : window.__desertGlow;
+            envLight.intensity = (0.03 + 0.77 * dgl) * lum * altFade;
+            horizon.material.opacity = (0.012 + 0.208 * dgl) * lum * altFade;
             horizon.position.x = distantGalaxyPos.x * 2.2;
           } else {
             envLight.intensity = 0; horizon.material.opacity = 0;
@@ -6826,20 +7040,34 @@ function v4Reset() {
       }
       try { for (let i = 0; i < WIND_SAND_COUNT; i++) windRespawn(i, true); } catch (e) { window.__dg('windInit', e); }
       windSandGeo.setAttribute('position', new THREE.BufferAttribute(windSandArr, 3));
-      landingGroup.add(
-        new THREE.Points(
-          windSandGeo,
-          new THREE.PointsMaterial({
-            map: glowTexWhite,
-            color: 0x9fb0d8,
-            size: 0.6,
-            transparent: true,
-            opacity: 0.26,
-            blending: THREE.AdditiveBlending,
-            depthWrite: false
-          })
-        )
-      );
+      const windSandMat = new THREE.PointsMaterial({
+        map: glowTexWhite,
+        color: 0x9fb0d8,
+        size: 0.6,
+        transparent: true,
+        opacity: 0.26,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      landingGroup.add(new THREE.Points(windSandGeo, windSandMat));
+
+      /* ذرات غبار عالقة تلتقط ضوء النجمة وتظهر للحظات (GPU فقط: لا تحديث على المعالج ولا تخصيص أثناء التشغيل) */
+      const MOTE_N = (isCoarsePointer || hwThreads <= 4) ? 260 : 520;
+      const moteUniforms = { uTime: { value: 0 }, uGlow: { value: 0 }, uPx: { value: Math.min(window.devicePixelRatio || 1, 2) } };
+      (function () {
+        const g = new THREE.BufferGeometry(), P = new Float32Array(MOTE_N * 3), Q = new Float32Array(MOTE_N * 3);
+        for (let i = 0; i < MOTE_N; i++) {
+          P[i * 3] = (Math.random() - 0.5) * 260; P[i * 3 + 1] = -2 + Math.random() * 26; P[i * 3 + 2] = -8 - Math.random() * 240;
+          Q[i * 3] = Math.random() * 6.283; Q[i * 3 + 1] = 0.4 + Math.random() * 1.6; Q[i * 3 + 2] = Math.random();
+        }
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('aP', new THREE.BufferAttribute(Q, 3));
+        const m = new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: moteUniforms,
+          vertexShader: 'attribute vec3 aP;uniform float uTime,uGlow,uPx;varying float vA;void main(){vec3 p=position;p.x=mod(p.x+130.+uTime*.7*aP.y,260.)-130.;p.y+=sin(uTime*.4*aP.y+aP.x*2.)*1.2;p.z+=cos(uTime*.3*aP.y+aP.x)*1.5;float tw=pow(max(0.,sin(uTime*aP.y*1.7+aP.x*5.)),10.);vA=tw*uGlow*(.4+.6*aP.z);vec4 mv=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mv;gl_PointSize=(1.3+2.4*aP.z)*uPx*clamp(60./max(-mv.z,1.),.4,2.4);}',
+          fragmentShader: 'varying float vA;void main(){float r=length(gl_PointCoord-.5)*2.;if(r>1.)discard;float a=exp(-r*r*4.)*vA;gl_FragColor=vec4(vec3(1.,.82,.5)*a,a);}'
+        });
+        const pts = new THREE.Points(g, m); pts.frustumCulled = false; pts.renderOrder = 6; landingGroup.add(pts);
+      })();
 
       // شرارات رملية متلألئة عند لمس الكثبان الصحراوية
       const desertBursts = [];
@@ -6977,7 +7205,8 @@ function v4Reset() {
         uArrivalAlpha: { value: 1.0 }
       };
 
-      function buildPurpleSpiralGalaxyLazy() {
+      function buildPurpleSpiralGalaxyLazy(...a) { const e = __span('buildPurpleSpiralGalaxyLazy'); try { return buildPurpleSpiralGalaxyLazy__raw.apply(this, a); } finally { e(); } }
+      function buildPurpleSpiralGalaxyLazy__raw() {
         if (galaxyBuilt) return;
         galaxyBuilt = true;
 
@@ -6991,7 +7220,8 @@ function v4Reset() {
         const SPIN = 3.15;
         const colorCore = new THREE.Color(0xffffff);
         const colorInnerPurple = new THREE.Color(0xe879f9);
-        const colorMidViolet = new THREE.Color(0x9333ea);        const colorOuterIndigo = new THREE.Color(0x4c1d95);
+        const colorMidViolet = new THREE.Color(0x9333ea);
+        const colorOuterIndigo = new THREE.Color(0x4c1d95);
 
         for (let i = 0; i < STAR_POINTS; i++) {
           const rNorm = Math.pow(Math.random(), 1.32);
@@ -7990,6 +8220,7 @@ function v4Reset() {
         ptr.x += (ptr.tx - ptr.x) * k;
         ptr.y += (ptr.ty - ptr.y) * k;
         pglow.style.transform = 'translate3d(' + ptr.x + 'px,' + ptr.y + 'px,0) translate(-50%,-50%)';
+
         const nx = (ptr.x / fxW - 0.5) * 2, ny = (ptr.y / fxH - 0.5) * 2;
         const tk = dampFactor(6, dt);
         tilt.x += (nx - tilt.x) * tk;
@@ -8122,6 +8353,21 @@ function v4Reset() {
       const _prevCamPos = new THREE.Vector3();
       const _camDelta = new THREE.Vector3();
 
+      /* يفرض مستوى الطوارئ الحالي على أثقل التمريرات (يُخفَّف تدريجياً ويُعاد عند استقرار الإطارات) */
+      function enforceEmergency() {
+        const lv = emergencyLevel, fx = window.__fxPasses || {};
+        if (lensPass && lensPass.uniforms.uVolSamples) lensPass.uniforms.uVolSamples.value = lv >= 1 ? 3 : currentQuality.volSamples;
+        if (fx.fxaaPass) fx.fxaaPass.enabled = lv < 1;
+        if (bloomPass) bloomPass.enabled = currentQuality.bloomOn && lv < 2;
+        if (fx.afterimagePass) fx.afterimagePass.enabled = lv < 3;
+      }
+      function emergencyDownscale() {
+        dprFloor = 0.5;
+        setRenderDPR(Math.max(0.5, currentDPR - 0.16));
+        if (emergencyLevel < 3) emergencyLevel++;
+        if (currentQualityKey === 'HIGH') applyQualityTier('MEDIUM'); else if (currentQualityKey === 'MEDIUM') applyQualityTier('LOW');
+        enforceEmergency();
+      }
       function applyQualityTier(tierKey) {
         if (!QualityTiers[tierKey] || currentQualityKey === tierKey) return;
         currentQualityKey = tierKey;
@@ -8142,11 +8388,13 @@ function v4Reset() {
         if (gpuParticleGeo) gpuParticleGeo.setDrawRange(0, currentQuality.computeCount);
         if (lensPass && lensPass.uniforms.uVolSamples) lensPass.uniforms.uVolSamples.value = currentQuality.volSamples;
         if (bloomPass) bloomPass.enabled = currentQuality.bloomOn;
+        enforceEmergency();
         // خفض دقة التصيير فور تغيير ميزانية الجودة، مع احترام حدّ كل preset.
         if (typeof setRenderDPR === 'function') setRenderDPR(Math.min(currentDPR, currentQuality.dprCap));
       }
 
       window.__galaxyEngine = {
+        get emergencyLevel() { return emergencyLevel; },
         get backend() { return activeGraphicsAPI; },
         get qualityTier() { return currentQualityKey; },
         get avgFrameMs() { return Number(avgFrameMs.toFixed(2)); },
@@ -8160,9 +8408,10 @@ function v4Reset() {
       let resolutionSampleFrames = 0;
       let lastResolutionAdjust = 0;
       const MIN_RENDER_DPR = Math.max(0.68, Math.min(MAX_DPR_TARGET, 0.78));
+      dprFloor = MIN_RENDER_DPR;
       function setRenderDPR(nextDPR) {
         const tierCap = currentQuality ? currentQuality.dprCap : MAX_DPR_TARGET;
-        const clamped = Math.max(MIN_RENDER_DPR, Math.min(tierCap, nextDPR));
+        const clamped = Math.max(dprFloor, Math.min(tierCap, nextDPR));
         if (Math.abs(clamped - currentDPR) < 0.035) return;
         currentDPR = clamped;
         renderer.setPixelRatio(currentDPR);        if (composer) composer.setPixelRatio(currentDPR);
@@ -8170,6 +8419,22 @@ function v4Reset() {
         const w = Math.max(1, window.innerWidth || 1), h = Math.max(1, window.innerHeight || 1);
         if (lensPass && lensPass.uniforms.uTexel) lensPass.uniforms.uTexel.value.set(1 / (w * currentDPR), 1 / (h * currentDPR));
         if (window.__fxPasses && window.__fxPasses.fxaaPass) window.__fxPasses.fxaaPass.material.uniforms.resolution.value.set(1 / (w * currentDPR), 1 / (h * currentDPR));
+      }
+      /* ===== v9: مراقبة زمن الإطار والمراحل + عزل الأخطاء كي لا تتخطى الحلقة رسم الإطار ===== */
+      const __errSeen = {};
+      function __frameErr(l, e) { if (__errSeen[l]) return; __errSeen[l] = 1; try { window.__dg(l, e); } catch (_) { } }
+      const __perf = { frames: 0, slow: 0, max: 0, buf: new Float32Array(300), bi: 0, upd: 0, rnd: 0, stageMax: {}, slowLog: [] };
+      window.__perf = __perf;
+      window.__perfReport = function () {
+        const a = Array.prototype.slice.call(__perf.buf, 0, Math.min(__perf.frames, 300)).sort(function (x, y) { return x - y; });
+        const n = a.length || 1, avg = a.reduce(function (x, y) { return x + y; }, 0) / n;
+        return { frames: __perf.frames, avgMs: +avg.toFixed(2), p95Ms: +(a[Math.floor(n * 0.95)] || 0).toFixed(2), maxMs: +__perf.max.toFixed(1), slowFrames: __perf.slow, updAvgMs: +(__perf.upd / Math.max(1, __perf.frames)).toFixed(2), renderAvgMs: +(__perf.rnd / Math.max(1, __perf.frames)).toFixed(2), stageMaxUpdateMs: __perf.stageMax, slowLog: __perf.slowLog.slice(-20) };
+      };
+      function __perfRec(frameMs, upd, rnd) {
+        __perf.frames++; __perf.buf[__perf.bi] = frameMs; __perf.bi = (__perf.bi + 1) % 300; __perf.upd += upd; __perf.rnd += rnd;
+        if (frameMs > __perf.max) __perf.max = frameMs;
+        const sk = state + ':' + cine.stage; if (!(__perf.stageMax[sk] >= upd)) __perf.stageMax[sk] = +upd.toFixed(2);
+        if (frameMs > 50) { __perf.slow++; if (__perf.slowLog.length < 200) __perf.slowLog.push({ stage: sk, frameMs: +frameMs.toFixed(1), upd: +upd.toFixed(1), rnd: +rnd.toFixed(1) }); }
       }
       let mainLoopActive = true;
       let mainFrameHandle = 0;
@@ -8183,7 +8448,8 @@ function v4Reset() {
         // Clamp long scheduling gaps so background throttling cannot create a cinematic jump.
         const dt = Math.min(Math.max(rawDt, 0.001), 0.033333);
         totalElapsedSec += dt;
-        cineTick(dt);
+        const __pt0 = performance.now();
+        try { cineTick(dt); } catch (e) { __frameErr('cineTick', e); }
         window.__starT.value = totalElapsedSec;
         if ((state === 'LANDING' || state === 'ATMO' || state === 'WARP') && window.__skyL && window.__pnt) {
           for (let i = 0, n = window.__skyL.length; i < n; i++) {
@@ -8222,6 +8488,12 @@ function v4Reset() {
           }
         }
 
+        // v8: مراقب طوارئ بالزمن الفعلي: إطار أبطأ من 45ms يتراكم؛ عند ~0.9 ثانية تراكماً تُخفَّض الدقة فوراً وتُخفَّف أثقل التمريرات
+        if (rawDt > 0.045) _slowAcc = Math.min(3, _slowAcc + rawDt); else _slowAcc = Math.max(0, _slowAcc - rawDt * 0.6);
+        if (_slowAcc > 0.9 && (now - _lastEmergency) > 1100) { _lastEmergency = now; _slowAcc = 0.35; _calmT = 0; emergencyDownscale(); }
+        else if (rawDt < 0.02) { _calmT += rawDt; if (_calmT > 6 && emergencyLevel > 0) { _calmT = 0; emergencyLevel--; if (emergencyLevel === 0) dprFloor = MIN_RENDER_DPR; enforceEmergency(); } }
+        else _calmT = 0;
+
         // ضبط دقة التصيير بهسترة زمنية: نحافظ على كل عناصر المشهد وتفاصيله الهندسية.
         resolutionSampleFrames++;
         if (resolutionSampleFrames >= 36 && (now - lastResolutionAdjust) > 900) {
@@ -8237,6 +8509,7 @@ function v4Reset() {
         galaxyUniforms.uPointerNDC.value.set(cinePtr.x || 0, cinePtr.y || 0);
 
         // 1) حالة الشاشة الصحراوية الليلية
+        try {
         if (state === 'LANDING') {
           cineLandingUpdate(dt);
           try { updateDesertStreaming(dt); updateDesertLOD(dt); } catch (e) { if (!window.__e1) { window.__e1 = 1; window.__dg('streamLOD', e); } }
@@ -8297,7 +8570,7 @@ function v4Reset() {
           if (!cine.hole) {
             window.__pinch.style.opacity = (pw * 0.94).toFixed(3);
             window.__vig.style.opacity = (0.12 + 0.14 * t + pw * 0.74).toFixed(3);
-            window.__pinch.style.transform = 'rotate(' + (totalElapsedSec * (28 + 125 * pw)).toFixed(1) + 'deg) scale(' + (1.75 - pw * 1.05 + Math.sin(totalElapsedSec * (5 + 12 * pw)) * 0.07 * pw).toFixed(3) + ')';
+            window.__pinch.style.transform = 'translate3d(0,0,0) scale(' + (1.18 + pw * 0.42 + Math.sin(totalElapsedSec * (5 + 12 * pw)) * 0.025 * pw).toFixed(3) + ')';
             const wv = Math.pow(Math.max(0, (t - 0.84) / 0.16), 1.25), tt = totalElapsedSec;
             container.style.transform = wv > 0 ? 'rotate(' + (Math.sin(tt * 6.5) * 2.4 * wv).toFixed(3) + 'deg) skew(' + (Math.sin(tt * 10) * 5.2 * wv).toFixed(2) + 'deg,' + (Math.cos(tt * 8.5) * 3.2 * wv).toFixed(2) + 'deg) scale(' + (1 + 0.22 * wv + Math.sin(tt * 5.2) * 0.06 * wv).toFixed(3) + ')' : 'none';
             container.style.filter = wv > 0 ? 'hue-rotate(' + (Math.sin(tt * 3.2) * 52 * wv).toFixed(1) + 'deg) saturate(' + (1 + wv * 1.15).toFixed(2) + ') brightness(' + (1 + wv * 0.28).toFixed(2) + ')' : 'none';
@@ -8315,6 +8588,8 @@ function v4Reset() {
             window.__pinch.style.opacity = '0';
             stopWarpAudio();
             buildPurpleSpiralGalaxyLazy();
+            // إغلاق مرحلة الرحلة نهائياً قبل تفعيل مدير كاميرا المجرة؛ لا تبقى حلقة cruise نشطة.
+            cine.stage = 'arrive-wait'; cine.t = 0; cine.hole = false; cine.done = true;
             state = 'GALAXY';
             isDragging = false;
             isPinching = false;
@@ -8335,6 +8610,7 @@ function v4Reset() {
               targetRotY = 0;
               currentRotY = 0;
               camera.fov = 58;
+              camera.up.set(0, 1, 0);
               camera.rotation.z = 0;
               camera.updateProjectionMatrix();
               camera.position.set(0, 0, currentZoomDist);
@@ -8629,8 +8905,11 @@ function v4Reset() {
           }
         }
 
+        } catch (e) { __frameErr('stateUpdate:' + state + ':' + cine.stage, e); }
+
         // تحديث موضع واتجاه المستمع بعد اكتمال حركة الكاميرا في هذا الإطار.
-        syncAudioListenerFromCamera();
+        try { syncAudioListenerFromCamera(); } catch (e) { __frameErr('audioListener', e); }
+        const __pt1 = performance.now();
 
         if (state !== 'RADIANT_MESSAGE') {
           if (composer && bloomPass && lensPass) {
@@ -8645,9 +8924,9 @@ function v4Reset() {
               const spd = window.__spd || 0;
               const airD = (typeof atmo !== 'undefined' && atmo) ? (atmo.airDensity || 0) : 0;
               const inDeepSpace = (cine.stage === 'orient' || cine.stage === 'space' || (cine.stage === 'atmo' && cine.t / AT.T_ASCENT >= 0.56));
-              targetBloom = inDeepSpace ? 0.88 : (0.28 + 0.16 * spd + 0.12 * (1 - airD));
+              targetBloom = inDeepSpace ? 0.50 : (0.28 + 0.16 * spd + 0.12 * (1 - airD));
               targetAb = inDeepSpace ? 0.0010 : (0.0005 + 0.0012 * spd * airD);
-              targetVol = inDeepSpace ? 0.24 : (0.05 + 0.12 * airD);
+              targetVol = inDeepSpace ? 0.15 : (0.05 + 0.12 * airD);
               if (window.__AXs && window.__AXs.active) { targetBloom += window.__AXs.bloomAdd; targetAb += window.__AXs.abAdd; }
             } else if (state === 'WARP') {
               const wt = Math.min(warpElapsed / WARP_DURATION, 1);
@@ -8674,6 +8953,9 @@ function v4Reset() {
               targetVol = 0.85 + 0.65 * pDet;
             }
             bloomPass.strength += (targetBloom * 0.78 * currentQuality.bloomScale - bloomPass.strength) * (1 - Math.exp(-7.7 * dt));
+            { /* v9: عتبة Bloom أعلى في الفضاء المفتوح فقط: النجوم الخافتة لا تنزف توهجاً على القمر والشمس والنجمة */
+              const deepNow = state === 'ATMO' && (cine.stage === 'orient' || cine.stage === 'space' || (cine.stage === 'atmo' && cine.t / AT.T_ASCENT >= 0.56));
+              bloomPass.threshold += ((deepNow ? 0.86 : 0.72) - bloomPass.threshold) * (1 - Math.exp(-3.0 * dt)); }
             if (window.__fxPasses && window.__fxPasses.afterimagePass) {
               let targetDamp = 0.0;
               if (state === 'ATMO') targetDamp = 0.0; // منع التشويش المستمر أو Motion Blur أثناء الصعود
@@ -8729,24 +9011,25 @@ function v4Reset() {
             lensPass.uniforms.uVolumetricIntensity.value += (targetVol - lensPass.uniforms.uVolumetricIntensity.value) * fxDamp;
             lensPass.uniforms.uTime.value = totalElapsedSec;
             const dsrt = state === 'LANDING';
-            lensPass.uniforms.uExp.value += ((dsrt ? 0.95 : 1.04) - lensPass.uniforms.uExp.value) * (1 - Math.exp(-3.1 * dt));
+            lensPass.uniforms.uExp.value += ((dsrt ? 0.95 : ((state === 'ATMO' && (cine.stage === 'orient' || cine.stage === 'space' || (cine.stage === 'atmo' && cine.t / AT.T_ASCENT >= 0.56))) ? 0.90 : 1.04)) - lensPass.uniforms.uExp.value) * (1 - Math.exp(-3.1 * dt));
             lensPass.uniforms.uCon.value += ((dsrt ? 0.12 : 0.38) - lensPass.uniforms.uCon.value) * (1 - Math.exp(-3.1 * dt));
             lensPass.uniforms.uTexel.value.set(1 / (window.innerWidth * currentDPR), 1 / (window.innerHeight * currentDPR));
             const opticalDamp = 1 - Math.exp(-9.0 * dt);
             lensPass.uniforms.uAberration.value += (targetAb - lensPass.uniforms.uAberration.value) * opticalDamp;
             lensPass.uniforms.uWarp.value += (targetWarp - lensPass.uniforms.uWarp.value) * opticalDamp;
             try { if (window.__AX && window.__AX.applyLens) window.__AX.applyLens(lensPass.uniforms, totalElapsedSec); } catch (e) { }
-            composer.render();
+            try { composer.render(); } catch (e) { __frameErr('composer.render', e); try { renderer.render(scene, camera); } catch (e2) { __frameErr('renderer.render', e2); } }
           } else {
-            renderer.render(scene, camera);
+            try { renderer.render(scene, camera); } catch (e) { __frameErr('renderer.render', e); }
           }
         }
+        __perfRec(rawDt * 1000, __pt1 - __pt0, performance.now() - __pt1);
       }
 
       function syncViewport() {
         const width = Math.max(1, window.innerWidth || 1);
         const height = Math.max(1, window.innerHeight || 1);
-        const deviceDPR = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.35 : 1.5);
+        const deviceDPR = Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 1.70 : 1.85);
         const nextDPR = Math.min(deviceDPR, MAX_DPR_TARGET, currentQuality ? currentQuality.dprCap : MAX_DPR_TARGET);
         camera.aspect = width / height;
         camera.updateProjectionMatrix();
