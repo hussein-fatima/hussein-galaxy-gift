@@ -8578,6 +8578,8 @@ function v4Reset() {
         // 2) حالة السفر بسرعة الضوء
         else if (state === 'WARP') {
           warpElapsed = Math.min(WARP_DURATION, warpElapsed + dt);
+          // احجز نهاية عداد السفر أثناء مشهد الثقب؛ لا تسمح لقفزة 100% باختطاف مرحلة العبور.
+          if (cine.hole && !cine.done) warpElapsed = Math.min(warpElapsed, WARP_DURATION * 0.99);
           const t = Math.min(warpElapsed / WARP_DURATION, 1);
           // تحديث مسار الكاميرا في حلقة السفر نفسها؛ لا يعتمد على مؤثرات أو أحداث جانبية.
           if (cine.stage === 'cruise') stageGuard('cruise', cruiseFrame, dt);
@@ -8637,10 +8639,10 @@ function v4Reset() {
             glitchLayer.style.opacity = (wv * 0.65).toFixed(2);
           }
           if (t >= 0.985 && !cine.hole) startHole();
-          if (cine.hole && !cine.done) warpElapsed = Math.min(warpElapsed, WARP_DURATION * 0.99);
           camera.updateProjectionMatrix();
 
-          if (t >= 1) {
+          // لا يبدأ إعداد الوصول النهائي إلا بعد أن تنهي holeFrame مؤثر العبور وتعلن cine.done.
+          if (t >= 1 && (!cine.hole || cine.done)) {
             container.style.transform = 'none';
             container.style.filter = 'none';
             glitchLayer.style.opacity = '0';
