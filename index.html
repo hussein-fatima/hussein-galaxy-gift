@@ -10,6 +10,23 @@
   var ce=console.error;console.error=function(){try{show('console.error: '+Array.prototype.slice.call(arguments).join(' ').slice(0,900));}catch(x){}ce.apply(console,arguments);};
   window.addEventListener('error',function(e){show('ERROR: '+e.message+'\n'+(e.filename||'')+':'+(e.lineno||'')+':'+(e.colno||'')+'\n'+((e.error&&e.error.stack)||'').slice(0,700));});
   window.addEventListener('unhandledrejection',function(e){show('REJECTION: '+(e.reason&&(e.reason.stack||e.reason.message)||e.reason));});
+  /* Watchdog مبكر: يعرض حالة واضحة إذا علّق تحميل مكتبة الرسوميات الخارجية بدلاً من ترك الشاشة سوداء. */
+  var depWatch=setTimeout(function(){
+    if(window.THREE)return;
+    try{
+      var panel=document.getElementById('runtime-fallback');
+      if(!panel){
+        panel=document.createElement('section');panel.id='runtime-fallback';panel.setAttribute('role','alert');panel.setAttribute('aria-live','assertive');
+        panel.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;background:radial-gradient(ellipse at 50% 42%,#17152b 0%,#090812 58%,#030308 100%);color:#f5edff;text-align:center;font-family:system-ui,sans-serif;direction:rtl;';
+        var h=document.createElement('h2');h.id='runtime-fallback-title';h.style.cssText='margin:0;font-size:clamp(20px,3vw,30px);font-weight:700;';
+        var d=document.createElement('p');d.id='runtime-fallback-detail';d.style.cssText='max-width:620px;margin:0;color:#c9c1d8;font-size:15px;line-height:1.9;';panel.append(h,d);
+        (document.body||document.documentElement).appendChild(panel);
+      }
+      document.getElementById('runtime-fallback-title').textContent='تحميل محرك الرسوميات يستغرق وقتاً أطول من المعتاد';
+      document.getElementById('runtime-fallback-detail').textContent='تحقق من اتصال الإنترنت وإمكانية الوصول إلى مكتبات Three.js الخارجية. ستختفي هذه الرسالة تلقائياً إذا اكتمل تحميل المحرك.';
+    }catch(e){}
+  },12000);
+  window.addEventListener('load',function(){if(window.THREE)clearTimeout(depWatch);},{once:true});
 })();
 </script>
 
@@ -980,8 +997,7 @@
     }
 
 
-    .btn-row {
-      display: flex;
+    .btn-row {      display: flex;
       gap: 14px;
       justify-content: center;
       position: relative;
@@ -997,7 +1013,8 @@
 
 
     #btn-yes:hover {
-      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);    }
+      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);
+    }
 
 
     #btn-no {
@@ -1289,6 +1306,47 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
   <script>
     (function () {
       'use strict';
+
+      /* طبقة استرداد مرئية: تمنع الشاشة السوداء الصامتة عند تعذر تحميل المحرك أو فقد WebGL. */
+      function showRuntimeFallback(title, detail) {
+        try {
+          let panel = document.getElementById('runtime-fallback');
+          if (!panel) {
+            panel = document.createElement('section');
+            panel.id = 'runtime-fallback';
+            panel.setAttribute('role', 'alert');
+            panel.setAttribute('aria-live', 'assertive');
+            panel.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:32px;background:radial-gradient(ellipse at 50% 42%,#17152b 0%,#090812 58%,#030308 100%);color:#f5edff;text-align:center;font-family:system-ui,sans-serif;direction:rtl;';
+            const heading = document.createElement('h2');
+            heading.id = 'runtime-fallback-title';
+            heading.style.cssText = 'margin:0;font-size:clamp(20px,3vw,30px);font-weight:700;';
+            const message = document.createElement('p');
+            message.id = 'runtime-fallback-detail';
+            message.style.cssText = 'max-width:620px;margin:0;color:#c9c1d8;font-size:15px;line-height:1.9;';
+            panel.append(heading, message);
+            (document.body || document.documentElement).appendChild(panel);
+          }
+          document.getElementById('runtime-fallback-title').textContent = title || 'تعذر تشغيل المشهد ثلاثي الأبعاد';
+          document.getElementById('runtime-fallback-detail').textContent = detail || 'تحقق من اتصال الإنترنت وتفعيل WebGL في المتصفح، ثم أعد تحميل الصفحة.';
+          panel.style.display = 'flex';
+        } catch (e) {}
+      }
+      function clearRuntimeFallback() {
+        const panel = document.getElementById('runtime-fallback');
+        if (panel) panel.style.display = 'none';
+      }
+      window.__showRuntimeFallback = showRuntimeFallback;
+      window.__clearRuntimeFallback = clearRuntimeFallback;
+      if (!window.THREE) {
+        showRuntimeFallback('تعذر تحميل محرك الرسوميات', 'لم تصل مكتبة Three.js اللازمة لتشغيل التجربة. تحقق من اتصال الإنترنت أو من حجب مصادر المكتبات الخارجية، ثم أعد تحميل الصفحة.');
+        return;
+      }
+      window.addEventListener('error', function (event) {
+        if (!window.__galaxyEngine) showRuntimeFallback('توقف إعداد المشهد قبل اكتماله', 'حدث خطأ أثناء تهيئة التجربة. أعد تحميل الصفحة، وإذا تكرر الخطأ فافتح الرابط مع ?debug=1 لعرض تفاصيل التشخيص.');
+      });
+      window.addEventListener('unhandledrejection', function () {
+        if (!window.__galaxyEngine) showRuntimeFallback('تعذر إكمال تهيئة التجربة', 'فشلت عملية تحميل أو تهيئة مطلوبة. تحقق من اتصال الشبكة ثم أعد المحاولة.');
+      });
 
       /* =====================================================================
          1. محرك الصوت الكوني الإجباري (Web Audio API - يعمل فور أول لمسة)
@@ -1620,6 +1678,40 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
       let muted = false;
       let spatialCoreNode = null;
+
+      /* مزامنة مستمع WebAudio مع كاميرا Three.js في إحداثيات العالم.
+         تُستخدم AudioListener HRTF فعلياً عندما يدعمها المتصفح، مع مسار توافق للمتصفحات الأقدم. */
+      const _audioForward = new THREE.Vector3();
+      const _audioUp = new THREE.Vector3();
+      function syncAudioListenerFromCamera() {
+        if (!audioCtx || !audioCtx.listener || !camera) return;
+        try {
+          const listener = audioCtx.listener;
+          camera.getWorldPosition(_audioListenerPosition);
+          camera.getWorldDirection(_audioForward);
+          _audioUp.set(0, 1, 0).applyQuaternion(camera.quaternion).normalize();
+          const now = audioCtx.currentTime;
+          const setParam = function (param, value) {
+            if (param && typeof param.setTargetAtTime === 'function') param.setTargetAtTime(value, now, 0.035);
+          };
+          if (listener.positionX) {
+            setParam(listener.positionX, _audioListenerPosition.x);
+            setParam(listener.positionY, _audioListenerPosition.y);
+            setParam(listener.positionZ, _audioListenerPosition.z);
+            setParam(listener.forwardX, _audioForward.x);
+            setParam(listener.forwardY, _audioForward.y);
+            setParam(listener.forwardZ, _audioForward.z);
+            setParam(listener.upX, _audioUp.x);
+            setParam(listener.upY, _audioUp.y);
+            setParam(listener.upZ, _audioUp.z);
+          } else if (listener.setPosition && listener.setOrientation) {
+            listener.setPosition(_audioListenerPosition.x, _audioListenerPosition.y, _audioListenerPosition.z);
+            listener.setOrientation(_audioForward.x, _audioForward.y, _audioForward.z, _audioUp.x, _audioUp.y, _audioUp.z);
+          }
+        } catch (e) {}
+      }
+      const _audioListenerPosition = new THREE.Vector3();
+
       function initSpatialCoreAudio() {
         if (!audioCtx || !masterGain || spatialCoreNode) return;
         try {
@@ -1904,7 +1996,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           });
         });
       }
-
       /* ================= الرحلة السينمائية: الخط البكسلي ومدير المراحل ================= */
       let cineArmed = false;
       const cine = { stage: 'intro', gate: true, t: 0, ready: false, lightK: 0, dive: 0, follow: false, hole: false, layer: -2 };
@@ -1996,7 +2087,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       }
 
       function showBubble(msg, btn, follow) {
-        elBubble.classList.remove('in');        if (typeof gsap !== 'undefined') {
+        elBubble.classList.remove('in');
+        if (typeof gsap !== 'undefined') {
           gsap.fromTo(elBubble, { y: 18, scale: 0.94 }, { y: 0, scale: 1, duration: 0.78, delay: 0.14, ease: 'power3.out', overwrite: 'auto' });
         }
         setTimeout(function () {
@@ -2152,11 +2244,13 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       }
 
       function startAscent() {
+        cine.spaceLocked = false; cine.spaceLockP = null; cine.spaceLockQ = null;
         startAtmo();
       }
       function startDive() { startAscent(); }
 
       /* ===== منظومة الصعود الفضائي متعددة الطبقات + إعادة التوجيه + المشهد الكوني المتكامل ===== */
+      /* Refinement pass: Rayleigh/Mie-inspired scattering, locked establishing shot, arc-length cruise and deterministic warp-audio envelope. */
       let atmo = null;
       const AT = {
         T_ASCENT: 52.0,
@@ -2219,24 +2313,34 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           vertexShader: 'varying vec3 vDir;void main(){vDir=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
           fragmentShader: [
             'varying vec3 vDir;uniform float uAlt,uT;uniform vec3 uSunDir,uStarDir;',
+            'float rayleighPhase(float mu){return .0596831*(1.0+mu*mu);}',
+            'float miePhase(float mu,float g){float g2=g*g;return .1193662*(1.0-g2)*(1.0+mu*mu)/((2.0+g2)*pow(max(1e-3,1.0+g2-2.0*g*mu),1.5));}',
             'void main(){',
-            ' float y=vDir.y;',
+            ' vec3 V=normalize(vDir);float y=V.y;',
             ' float kSurf=1.-smoothstep(0.,.18,uAlt);',
             ' float kDense=smoothstep(.04,.22,uAlt)*(1.-smoothstep(.26,.48,uAlt));',
             ' float kMid=smoothstep(.24,.46,uAlt)*(1.-smoothstep(.54,.76,uAlt));',
             ' float kHigh=smoothstep(.50,.74,uAlt)*(1.-smoothstep(.78,.96,uAlt));',
             ' float kSpace=smoothstep(.76,.98,uAlt);',
-            ' vec3 cSurf=mix(vec3(.06,.05,.12),vec3(.03,.04,.11),smoothstep(-.1,.7,y));',
-            ' vec3 cDense=mix(vec3(.085,.07,.27),vec3(.03,.03,.15),smoothstep(-.15,.85,y));',
-            ' vec3 cMid=mix(vec3(.05,.05,.24),vec3(.016,.018,.10),smoothstep(-.2,.75,y));',
-            ' vec3 cHigh=mix(vec3(.022,.024,.14),vec3(.005,.006,.03),smoothstep(-.25,.65,y));',
-            ' vec3 cSpace=vec3(.002,.003,.010);',
+            ' float mu=dot(V,normalize(uSunDir));',
+            ' float horizon=exp(-pow((y+.075)*5.8,2.0));',
+            ' float opticalDepth=mix(2.8,.08,uAlt)*(0.22+0.78*horizon);',
+            ' float rayleigh=rayleighPhase(mu)*(1.0-exp(-opticalDepth*.72));',
+            ' float mie=miePhase(mu,.76)*(1.0-exp(-opticalDepth*1.35));',
+            ' vec3 betaR=vec3(.22,.43,1.0);vec3 betaM=vec3(1.0,.78,.56);',
+            ' vec3 scatter=(betaR*rayleigh*1.7+betaM*mie*.16)*(1.0-kSpace);',
+            ' vec3 cSurf=mix(vec3(.020,.024,.030),vec3(.018,.026,.046),smoothstep(-.1,.7,y));',
+            ' vec3 cDense=mix(vec3(.035,.042,.058),vec3(.018,.030,.070),smoothstep(-.15,.85,y));',
+            ' vec3 cMid=mix(vec3(.026,.050,.105),vec3(.009,.018,.052),smoothstep(-.2,.75,y));',
+            ' vec3 cHigh=mix(vec3(.012,.028,.072),vec3(.003,.006,.020),smoothstep(-.25,.65,y));',
+            ' vec3 cSpace=vec3(.0012,.0018,.006);',
             ' vec3 col=cSurf*kSurf+cDense*kDense+cMid*kMid+cHigh*kHigh+cSpace*kSpace;',
-            ' float wSum=max(0.001,kSurf+kDense+kMid+kHigh+kSpace);col/=wSum;',
-            ' float mie=pow(max(0.,dot(vDir,uStarDir)),6.)*(.38*kSurf+.52*kDense+.28*kMid+.08*kHigh);',
-            ' col+=vec3(.38,.44,.95)*mie;',
-            ' float horizonBand=exp(-abs(y+.08)*14.)*(kMid*.35+kHigh*.45)*(1.-kSpace);',
-            ' col+=vec3(.22,.20,.85)*horizonBand;',
+            ' float wSum=max(.001,kSurf+kDense+kMid+kHigh+kSpace);col/=wSum;',
+            ' col+=scatter*(.18+.82*horizon);',
+            ' float solarHalo=pow(max(0.,dot(V,normalize(uSunDir))),18.)*(.16*kSurf+.24*kDense+.12*kMid+.025*kHigh);',
+            ' col+=vec3(1.0,.72,.43)*solarHalo;',
+            ' float horizonBand=exp(-abs(y+.08)*14.)*(kMid*.22+kHigh*.34)*(1.-kSpace);',
+            ' col+=vec3(.10,.19,.38)*horizonBand;',
             ' gl_FragColor=vec4(col,1.);',
             '}'
           ].join('\n')
@@ -2278,13 +2382,31 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' vec2 p=(vUv-.5)*2.;float r=length(p);if(r>1.)discard;',
           ' vec2 q=vUv*5.5+vec2(uT*.012+uSeed,uT*.008);',
           ' float n=fbm2(q+fbm2(q*1.6)*.65);',
-          ' float d=smoothstep(.36,.78,n)*(1.-smoothstep(.45,1.,r));',
-          ' float hole=smoothstep(.04,.22,r);',
-          ' vec3 col=mix(uColA,uColB,smoothstep(.4,.85,n));',
-          ' gl_FragColor=vec4(col,d*uOp*(.45+.55*hole));',
+          ' float detail=fbm2(q*3.1+vec2(-uT*.018,uT*.011));',
+          ' float micro=fbm2(q*8.2+vec2(uT*.026,-uT*.019));',
+          ' float erosion=smoothstep(.12,.78,detail);',
+          ' float body=smoothstep(.31,.73,n);',
+          ' float edgeNoise=smoothstep(.20,.82,mix(detail,micro,.34));',
+          ' float d=clamp(body*(.78+.34*erosion)-smoothstep(.58,.90,detail)*.18,0.,1.)*(1.-smoothstep(.50,1.,r));',
+          ' d*=smoothstep(.12,.40,edgeNoise);',
+          ' float hole=smoothstep(.035,.24,r);',
+          ' float rim=smoothstep(.38,.70,n)*(1.-smoothstep(.67,.93,n));',
+          ' vec2 texel=vec2(.006,0.);float grad=fbm2(q+texel)-fbm2(q-texel);',
+          ' vec3 normal=normalize(vec3(-grad*2.4,1.,(fbm2(q+texel.yx)-fbm2(q-texel.yx))*2.4));',
+          ' vec3 lightDir=normalize(vec3(-.48,.78,.40));',
+          ' float diffuse=max(0.,dot(normal,lightDir));',
+          ' float phase=pow(max(0.,dot(normal,lightDir)),2.2);',
+          ' float shadowNoise=fbm2(q*1.35+vec2(.11,-.17));',
+          ' float selfShade=clamp(.62+.55*diffuse-.24*shadowNoise-.18*(1.-erosion),.16,1.18);',
+          ' vec3 col=mix(uColA,uColB,smoothstep(.36,.84,n));',
+          ' col*=selfShade;',
+          ' col+=vec3(.30,.34,.39)*rim*(.16+.42*hole);',
+          ' col+=vec3(.24,.31,.43)*phase*.16+vec3(.12,.15,.20)*pow(max(0.,dot(normal,lightDir)),5.)*.12;',
+          ' float alpha=d*uOp*(.28+.72*hole)*clamp(.82+.22*erosion,.65,1.0);',
+          ' gl_FragColor=vec4(col,alpha);',
           '}'
         ].join('\n');
-        [[260, 2400, 0x2a244e, 0x8b6be6, 0.7], [430, 2800, 0x26386e, 0x7b6be6, 1.9], [640, 3300, 0x1e3a7a, 0x8ea4ff, 3.7], [880, 3800, 0x1b2e6e, 0x60a5fa, 5.1], [1160, 4200, 0x162254, 0x818cf8, 6.8], [1480, 4600, 0x121942, 0xa5b4fc, 8.3]].forEach(function (cfg) {
+        [[260, 2400, 0x292a31, 0x8b8174, 0.7], [430, 2800, 0x263343, 0x7c8993, 1.9], [640, 3300, 0x20334c, 0x8497aa, 3.7], [880, 3800, 0x192b45, 0x71869d, 5.1], [1160, 4200, 0x14223a, 0x5d728d, 6.8], [1480, 4600, 0x101b31, 0x4c607d, 8.3]].forEach(function (cfg) {
           const mat = new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, side: THREE.DoubleSide,
             uniforms: { uT: { value: 0 }, uOp: { value: 0 }, uSeed: { value: cfg[4] }, uColA: { value: new THREE.Color(cfg[2]) }, uColB: { value: new THREE.Color(cfg[3]) } },
@@ -2605,6 +2727,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
       function startAtmo() {
         const A = buildAtmo(); hideBubble();
+        sandUniforms.uStarPower.value = 0;
+        starTerrainLight.intensity = 0;
+        starBeamMaterial.uniforms.uPower.value = 0;
+        starTerrainBeam.visible = false;
         cine.stage = 'atmo'; cine.t = 0; state = 'ATMO';
         A.g.visible = true; A.ly = -1; A.sp3 = false; A.prevY = camera.position.y; A.prevV = 0;
         A.p0 = camera.position.clone();
@@ -2792,9 +2918,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
         /* ---------- ميزانية الجودة لكل مستوى ---------- */
         const QL = {
-          HIGH: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 },
-          MEDIUM: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 },
-          LOW: { air: 1, near: 1, fire: 1, rib: 1, dust: 1, lens: 1, veil: 1 }
+          HIGH: { air: 1.00, near: 1.00, fire: 1.00, rib: 1.00, dust: 1.00, lens: 1.00, veil: 1.00 },
+          MEDIUM: { air: 0.84, near: 0.88, fire: 0.86, rib: 0.82, dust: 0.78, lens: 0.82, veil: 0.90 },
+          LOW: { air: 0.68, near: 0.72, fire: 0.70, rib: 0.66, dust: 0.62, lens: 0.62, veil: 0.78 }
         };
         let Q = QL.HIGH, qKey = 'HIGH';
 
@@ -2837,10 +2963,12 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
         /* ---------- الحالة المشتركة ---------- */
         const S = {
-          active: false, u: 0, y: 0, speedN: 0, pressure: 0, storm: 0, heat: 0, I: 0,
+          active: false, u: 0, y: 0, speedN: 0, pressure: 0, airDensity: 1, dynPress: 0, storm: 0, heat: 0, I: 0,
           burst: 0, flash: 0, reveal: 0, bloomAdd: 0, abAdd: 0,
           gustSide: 1, nextGust: 2.5, nextFlash: 4, flashQ: 0, windX: 0, windZ: 0, shakeMag: 0,
-          hitShake: 0, dust: 0, shear: 0, vortex: 0, thermal: 0, waveDone: false, waveIdx: 0, waveQ: 0, vCool: 0, stats: [0, 0, 0, 0, 0]
+          hitShake: 0, dust: 0, shear: 0, vortex: 0, thermal: 0, waveDone: false, waveIdx: 0, waveQ: 0, vCool: 0, stats: [0, 0, 0, 0, 0],
+          aeroForce: new THREE.Vector3(), aeroVelocity: new THREE.Vector3(), aeroAccel: new THREE.Vector3(),
+          settle: 0, recovery: 0, flowCoherence: 0
         };
         window.__AXs = S;
 
@@ -2849,9 +2977,25 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         const basePos = new THREE.Vector3(), prevBase = new THREE.Vector3(), baseQ = new THREE.Quaternion();
         const flowDir = new THREE.Vector3(0, 1, 0), T1 = new THREE.Vector3(1, 0, 0), T2 = new THREE.Vector3(0, 0, 1), latV = new THREE.Vector3();
         let flowSpeed = 0, haveBase = false, lastIdleT = 0;
+        // حقل موحد للرياح والقص والدوامات: حتمي مكانياً وزمنياً، ويغذي القوى والشرائط والصوت معاً.
+        const AERO = {
+          sample: function (x, y, z, time, pressure, storm, shear, vortex, out) {
+            const h = y * 0.001;
+            const ax = fbm1(time * 0.19 + x * 0.0021 + h * 1.7 + 3.4);
+            const az = fbm1(time * 0.16 + z * 0.0018 - h * 1.2 + 18.7);
+            const curl = fbm1(time * 0.31 + x * 0.0013 - z * 0.0011 + 41.2);
+            const lift = fbm1(time * 0.11 + h * 2.3 + 8.6);
+            const p = clamp(pressure, 0, 1.25);
+            const amp = (0.16 + 0.84 * p) * (0.28 + 0.72 * storm);
+            out.set(ax * (0.35 + shear) + curl * vortex * 0.55,
+              lift * (0.16 + 0.28 * p) - 0.12 * storm,
+              az * (0.28 + shear * 0.72) - curl * vortex * 0.48).multiplyScalar(amp);
+            return out;
+          }
+        };
+        const aeroSample = new THREE.Vector3();
 
-        /* =====================  أنظمة التدفق (Instanced Streak Ribbons)  ===================== */
-        const sharedU = {
+        /* =====================  أنظمة التدفق (Instanced Streak Ribbons)  ===================== */        const sharedU = {
           uCam: { value: new THREE.Vector3() }, uDir: { value: new THREE.Vector3(0, 1, 0) },
           uT1: { value: T1 }, uT2: { value: T2 }, uLat: { value: latV },
           uWind: { value: new THREE.Vector2() }, uPx: { value: new THREE.Vector2(0.002, 0.002) },
@@ -2886,7 +3030,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' vec2 dpx=(nb-na)/uPx;float l2=length(dpx);',
           ' vec2 dirPx=l2>1e-4?dpx/l2:vec2(0.,1.);',
           ' vec2 perp=vec2(-dirPx.y,dirPx.x);',
-          ' float hw=aB.x*uSizeK*(1.-s*.75)*clamp(30./max(cp.w,3.),.55,5.);',
+          ' float hw=aB.x*uSizeK*.56*(1.-s*.75)*clamp(30./max(cp.w,3.),.45,4.2);',
           ' float vis=step(.25,cp.w)*step(hh(aA.z*7.31+aA.w*13.7),uDens);',
           ' vec2 off=perp*uPx*side*hw;',
           ' gl_Position=vec4(cp.xy+off*cp.w,cp.z,cp.w);',
@@ -2900,7 +3044,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           'uniform vec3 uCA,uCB,uCC;uniform float uGain,uOp;',
           'void main(){',
           ' float al=vUV.x,sd=vUV.y;',
-          ' float a=exp(-sd*sd*3.2)*pow(1.-al,1.35)*smoothstep(0.,.05,al+.02);',
+          ' float a=exp(-sd*sd*5.0)*pow(1.-al,1.25)*smoothstep(0.,.05,al+.02);',
           ' vec3 col=mix(uCA,uCB,smoothstep(0.,.7,al));col=mix(col,uCC,al*al);',
           ' float core=exp(-sd*sd*14.)*(1.-al*.8);',
           ' col+=vec3(1.,.95,.85)*core*.55*vHot;',
@@ -2995,7 +3139,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         /* =====================  درب التبانة والعناقيد (كشف الفضاء)  ===================== */
         const MW_FRAG = [
           'varying vec3 vDir;uniform float uOp,uT;',
-          'float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}',          'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
+          'float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}',
+          'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
           ' return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),',
           '            mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}',
           'float fb3(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}',
@@ -3108,8 +3253,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const st = document.createElement('style');
           st.textContent = [
             '#fric-glow{position:fixed;inset:0;z-index:4;pointer-events:none;opacity:0;mix-blend-mode:screen;will-change:opacity;',
-            'background:radial-gradient(ellipse 125% 98% at 50% 50%,transparent 48%,rgba(255,150,50,.16) 68%,rgba(255,92,26,.36) 86%,rgba(170,26,10,.50) 100%),',
-            'radial-gradient(ellipse 95% 46% at 50% 120%,rgba(255,206,120,.50),rgba(255,120,40,.20) 46%,transparent 72%)}',
+            'background:radial-gradient(ellipse 125% 98% at 50% 50%,transparent 52%,rgba(255,150,50,.09) 70%,rgba(255,92,26,.20) 88%,rgba(170,26,10,.28) 100%),',
+            'radial-gradient(ellipse 95% 46% at 50% 120%,rgba(255,206,120,.30),rgba(255,120,40,.12) 46%,transparent 72%)}',
             '#lens-fx{position:fixed;inset:0;width:100%;height:100%;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s ease}',
             '#fx-comfort{position:fixed;z-index:46;top:calc(max(14px,env(safe-area-inset-top)) + 50px);left:14px;width:42px;height:42px;border-radius:6px;cursor:pointer;display:none;place-items:center;',
             'background:rgba(16,11,28,.78);border:2px solid rgba(214,180,255,.32);color:#e9d5ff;font:700 10px/1 Cairo,system-ui,sans-serif;padding:0;transition:transform .2s steps(2)}',
@@ -3265,10 +3410,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         function audioUpdate(dt, spd) {
           if (!AU) return;
           if (((auFrame++) % 3) !== 0) return;
-          const now = AU.ctx.currentTime, L = AU.L, tc = 0.09, p = S.pressure, st = S.storm, ht = S.heat, ig = bell(S.u, 0.06, 0.05);
-          const thin = 1 - sm(0.66, 0.95, S.u);
+          const now = AU.ctx.currentTime, L = AU.L, tc = 0.09, p = clamp(S.pressure * (0.28 + 0.72 * S.dynPress), 0, 1), st = S.storm, ht = S.heat, ig = bell(S.u, 0.06, 0.05);
+          const thin = 1 - sm(0.66, 0.95, S.u), densityMix = 0.22 + 0.78 * S.airDensity;
           const sd = Math.pow(spd, 0.9);
-          L.wind.g.gain.setTargetAtTime((0.022 + 0.46 * Math.pow(spd, 1.1) * (0.30 + 0.70 * p)) * thin * (1 + 1.05 * S.shear + 0.82 * S.dust), now, tc);
+          L.wind.g.gain.setTargetAtTime((0.022 + 0.46 * Math.pow(spd, 1.1) * (0.30 + 0.70 * p)) * thin * densityMix * (1 + 1.05 * S.shear + 0.82 * S.dust), now, tc);
           L.wind.f.frequency.setTargetAtTime(260 + 1500 * Math.pow(spd, 0.8) * (0.5 + 0.5 * p), now, tc);
           if (L.wind.p) L.wind.p.pan.setTargetAtTime(clamp(spX.x / 1.6 + 0.4 * n1(S.u * 40), -0.8, 0.8), now, 0.2);
           L.rum.g.gain.setTargetAtTime((0.070 + 0.52 * p * sd + 0.46 * ig + 0.12 * S.vortex) * thin, now, 0.2);
@@ -3277,8 +3422,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           L.buf.g.gain.setTargetAtTime((0.04 * ig + (0.26 * S.shakeMag + 0.12 * st + 0.14 * S.vortex) * (0.4 + 0.6 * CF[comfort].cam + 0.0)) * thin, now, 0.1);
           L.buf.f.frequency.setTargetAtTime(120 + 220 * (0.5 + 0.5 * n1(S.u * 140)), now, 0.1);
           if (L.buf.p) L.buf.p.pan.setTargetAtTime(clamp(-spR.x * 8, -0.7, 0.7), now, 0.12);
-          L.hiss.g.gain.setTargetAtTime(0.085 * spd * p * thin, now, tc);
-          L.fire.g.gain.setTargetAtTime(0.26 * ht * thin, now, 0.15);
+          L.hiss.g.gain.setTargetAtTime(0.085 * spd * p * densityMix * thin, now, tc);
+          L.fire.g.gain.setTargetAtTime(0.26 * ht * densityMix * thin, now, 0.15);
           L.fire.f.frequency.setTargetAtTime(700 + 700 * ht, now, 0.2);
           if (ht > 0.06 && Math.random() < dt * 3 * (8 + 55 * ht)) {
             const g = 0.05 + 0.17 * ht * Math.random();
@@ -3329,6 +3474,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ensureDom();
           S.active = true; S.nextGust = 3.2; S.nextFlash = 5; S.flashQ = 0; S.burst = 0; S.flash = 0; S.u = 0;
           [spX, spY, spR, spW, spP, spF].forEach(function (s) { s.x = 0; s.v = 0; });
+          S.aeroForce.set(0, 0, 0); S.aeroVelocity.set(0, 0, 0); S.aeroAccel.set(0, 0, 0); S.settle = 0; S.recovery = 0; S.flowCoherence = 0;
           haveBase = false; flowDir.set(0, 1, 0); flowSpeed = 0; lens.items.length = 0; lens.acc = 0;
           setVisible(true);
           sysDust.mesh.visible = true;
@@ -3612,24 +3758,38 @@ function v4Reset() {
         /* =====================  إطار الصعود: الكاميرا + الأنظمة  ===================== */
         function frame(dt, t, u, y, rawV, A) {
           const cf = CF[comfort], spd = clamp(rawV / V_MAX, 0, 1.1);
-          S.u = u; S.y = y; S.speedN = spd; S.pressure = prof.pressure(y); S.storm = prof.storm(y); S.heat = prof.heat(y) * Math.pow(Math.min(1, spd), 1.2);
-          S.I = Math.pow(Math.min(1, spd), 0.9) * (0.25 + 0.75 * S.pressure);
+          const density = clamp(A && Number.isFinite(A.airDensity) ? A.airDensity : Math.exp(-Math.max(0, y - AT.Y0) / 960), 0, 1);
+          const dynamicPressure = clamp(A && Number.isFinite(A.dynPress) ? A.dynPress : density * spd * spd, 0, 1.25);
+          S.u = u; S.y = y; S.speedN = spd; S.pressure = prof.pressure(y); S.airDensity = density; S.dynPress = dynamicPressure;
+          S.storm = prof.storm(y);
+          // مؤشر حراري بصري/صوتي موحّد: لا يعتمد على السرعة وحدها، بل على الحمل الديناميكي وكثافة الوسط.
+          // هذا Proxy إخراجي للاحتكاك والتسخين، وليس حلاً حرارياً CFD أو نموذج بلازما علمياً.
+          const frictionLoad = Math.pow(Math.min(1.1, spd), 1.65) * Math.sqrt(Math.max(0.02, density)) *
+            (0.22 + 0.78 * clamp(dynamicPressure * 1.35, 0, 1));
+          S.frictionLoad = frictionLoad;
+          S.heat = clamp(prof.heat(y) * frictionLoad, 0, 1.15);
+          S.I = Math.pow(Math.min(1, spd), 0.9) * (0.20 + 0.80 * clamp(dynamicPressure * 1.30, 0, 1));
           const fade = (1 - sm(0.84, 0.98, u));
           const ignite = bell(u, 0.06, 0.05), ig2 = bell(u, 0.045, 0.03);
           basePos.copy(camera.position); baseQ.copy(camera.quaternion);
           charTick(dt, t, y, spd, fade, cf); impactTick(dt, t, spd, fade, cf);
+          const tt = t * 1.0;
 
           /* ---- رياح متقطعة ودفعات ---- */
           S.nextGust -= dt; S.fCool = Math.max(0, (S.fCool || 0) - dt);
           let gustNow = 0;
-          if (S.nextGust <= 0 && (S.pressure > 0.12 || u > 0.3) && u < 0.88) {
-            const strength = 0.72 + 0.58 * Math.random() + (S.storm > 0.48 && Math.random() < 0.38 ? 0.65 : 0);
-            S.gustSide = (Math.random() < 0.3) ? S.gustSide : -S.gustSide;
+          if (S.nextGust <= 0 && (S.dynPress > 0.012 || (S.pressure > 0.28 && spd > 0.08)) && u < 0.88) {
+            // حقل اضطراب حتمي مرتبط بالارتفاع والزمن؛ الاتجاه والقوة يتغيران مع بنية التدفق لا برمية عشوائية.
+            AERO.sample(basePos.x, y, basePos.z, tt, S.dynPress, S.storm, S.shear, S.vortex, aeroSample);
+            const gustField = fbm1(tt * 0.21 + y * 0.0017 + 4.6) + aeroSample.x * 0.22;
+            const gustCross = fbm1(tt * 0.13 + y * 0.0009 + 17.2) + aeroSample.z * 0.18;
+            const strength = 0.52 + 0.46 * Math.abs(gustField) + 0.34 * S.storm;
+            S.gustSide = gustField >= 0 ? 1 : -1;
             gustNow = strength * (0.35 + 0.65 * Math.max(S.storm, S.pressure * 0.5));
-            S.nextGust = lerp(2.0, 0.40, S.storm) * (0.65 + 0.7 * Math.random());
+            S.nextGust = lerp(2.15, 0.52, S.storm) * (0.84 + 0.30 * (gustCross + 1) * 0.5);
             const side = S.gustSide, c1 = cf.cam, g = gustNow;
             spX.v += side * g * 23.0 * c1; spR.v += -side * g * 1.48 * c1; spW.v += side * g * 0.42 * c1;
-            spP.v += (Math.random() < 0.5 ? -1 : 1) * g * 0.18 * c1; spF.v += g * 20 * cf.fov; spY.v += (Math.random() - 0.5) * g * 5.0 * c1;
+            spP.v += Math.sign(gustCross || 1) * g * 0.18 * c1; spF.v += g * 20 * cf.fov; spY.v += gustCross * g * 2.5 * c1;
             S.burst = Math.max(S.burst, Math.min(1, g * 1.2));
             burstLens(side, g); audioGust(side, g);
             if (S.storm > 0.3 && S.fCool <= 0 && Math.random() < 0.6 * cf.flash) { S.flash = Math.max(S.flash, 0.55 * g); S.fCool = 0.45; }
@@ -3644,33 +3804,52 @@ function v4Reset() {
 
           /* ---- قوى مستمرة (تموّج + اضطراب) ---- */
           const S1 = 2.85 * cf.cam * fade * Math.max(S.I * (0.30 + 1.05 * S.storm), 0.36 * ig2);
-          const tt = t * 1.0;
           const windSlow = n1(tt * 0.11 + 5.3);
           const shK = Math.tanh(n1(tt * 0.13 + 11.7) * 3);
-          const fxExtra = cf.cam * fade * (118 * S.shear * shK + 58 * S.vortex * Math.cos(tt * 1.7) + 42 * S.dust * shK);
-          const frExtra = cf.cam * fade * 4.0 * S.vortex * Math.sin(tt * 1.7 + 0.6);
-          const sub = dt > 0.018 ? 2 : 1, h = dt / sub;
+          AERO.sample(basePos.x, y, basePos.z, tt, S.dynPress, S.storm, S.shear, S.vortex, aeroSample);
+          const fieldX = aeroSample.x + fbm1(tt * 0.29 + y * 0.0011 + 2.8) * (0.22 + 0.78 * S.pressure) * (0.35 + S.storm);
+          const fieldY = aeroSample.y;
+          const fieldZ = aeroSample.z + fbm1(tt * 0.19 + y * 0.0015 + 29.1) * (0.18 + 0.82 * S.pressure) * (0.25 + S.dust + S.shear);
+          const dynamicLoad = clamp(S.dynPress * (0.45 + 0.55 * S.storm), 0, 1) * fade;
+          // بعد انحسار الضغط تتحول الاستجابة من مقاومة مضطربة إلى استعادة اتزان مخمّدة.
+          S.settle = sm(0.62, 0.94, u);
+          S.recovery = S.settle * (1 - clamp(dynamicLoad * 1.8, 0, 0.82));
+          const forceScale = cf.cam * fade * (1 - S.settle * 0.88);
+          const fxExtra = forceScale * (118 * S.shear * shK + 58 * S.vortex * Math.cos(tt * 1.7) + 42 * S.dust * shK + 38 * fieldX * dynamicLoad);
+          const fyExtra = forceScale * (18 * fieldZ + 24 * fieldY) * dynamicLoad;
+          const frExtra = forceScale * (4.0 * S.vortex * Math.sin(tt * 1.7 + 0.6) + 0.11 * fieldX * dynamicLoad);
+          const damp = S.recovery * 1.35;
+          spX.z = 0.34 + damp; spY.z = 0.40 + damp; spR.z = 0.30 + damp * 0.9;
+          spW.z = 0.42 + damp; spP.z = 0.40 + damp; spF.z = 0.55 + damp;
+          const sub = Math.max(1, Math.ceil(dt / (1 / 120))), h = dt / sub;
           for (let k = 0; k < sub; k++) {
-            spX.step(h, fbm1(tt * 0.62 + 1.3) * 30 * S1 + fxExtra);
-            spY.step(h, fbm1(tt * 0.9 + 8.1) * 19 * S1);
-            spR.step(h, (fbm1(tt * 0.46 + 9.2) * 0.68 - windSlow * 0.42 * S.storm) * S1 + frExtra);
-            spW.step(h, fbm1(tt * 0.50 + 3.3) * 0.40 * S1);
-            spP.step(h, fbm1(tt * 0.58 + 6.6) * 0.56 * S1);
+            const phase = tt + k * h;
+            spX.step(h, fbm1(phase * 0.62 + 1.3) * 30 * S1 * (1 - S.settle) + fxExtra);
+            spY.step(h, fbm1(phase * 0.9 + 8.1) * 19 * S1 * (1 - S.settle) + fyExtra);
+            spR.step(h, (fbm1(phase * 0.46 + 9.2) * 0.68 - windSlow * 0.42 * S.storm) * S1 * (1 - S.settle) + frExtra);
+            spW.step(h, fbm1(phase * 0.50 + 3.3) * 0.40 * S1 * (1 - S.settle));
+            spP.step(h, fbm1(phase * 0.58 + 6.6) * 0.56 * S1 * (1 - S.settle));
             spF.step(h, 0);
           }
+          S.aeroForce.set(fxExtra, fyExtra, frExtra);
+          S.aeroAccel.copy(S.aeroForce).multiplyScalar(1 / 118);
+          S.aeroVelocity.lerp(S.aeroAccel, 1 - Math.exp(-dt * (2.5 + S.recovery * 5.5)));
+          S.flowCoherence = clamp(1 - (Math.abs(fieldX) + Math.abs(fieldY) + Math.abs(fieldZ)) * 0.22, 0, 1);
           const hf = S1 * (0.5 + S.storm);
           const trX = (n1(tt * 19.0) + 0.6 * n1(tt * 27.3 + 4.0)) * 0.062 * hf + n1(tt * 43.0) * 0.78 * S.hitShake;
           const trY = (n1(tt * 23.0 + 9.0) + 0.6 * n1(tt * 31.7 + 2.0)) * 0.056 * hf + n1(tt * 47.0 + 3.0) * 0.62 * S.hitShake;
           const trR = n1(tt * 17.0 + 1.3) * 0.0050 * hf + n1(tt * 39.0 + 7.0) * 0.055 * S.hitShake;
           const lim = function (v, L) { return L * Math.tanh(v / L); };
-          const ox = lim(spX.x + trX, 12.5), oy = lim(spY.x + trY, 6.2);
-          const roll = lim(spR.x + trR, 0.30), yaw = lim(spW.x, 0.055), pit = lim(spP.x, 0.045);
+          const recoveryScale = 1 - S.settle * 0.94;
+          const ox = lim((spX.x + trX) * recoveryScale, 12.5), oy = lim((spY.x + trY) * recoveryScale, 6.2);
+          const roll = lim((spR.x + trR) * recoveryScale, 0.30), yaw = lim(spW.x * recoveryScale, 0.055), pit = lim(spP.x * recoveryScale, 0.045);
           S.shakeMag = clamp(S.hitShake * 0.8 + (Math.abs(roll) / 0.06 + Math.abs(ox) / 1.4 + Math.abs(spR.v) * 2.0) * 0.5 * (cf.cam > 0 ? 1 : 0.2), 0, 1);
 
           /* ---- لقطات سينمائية: اندفاع الإقلاع، انجراف بطيء، ميلان مع الرياح ---- */
-          const slowYaw = 0.040 * Math.sin(u * TAU * 1.15 + 0.6) * sm(0.10, 0.30, u) * fade * (0.4 + 0.6 * cf.cam);
-          const bank = -windSlow * 0.045 * S.storm * fade * cf.cam;
-          const igPitch = 0.017 * ig2 * (0.4 + 0.6 * cf.cam);
+          const settleLock = 1 - S.settle;
+          const slowYaw = 0.040 * Math.sin(u * TAU * 1.15 + 0.6) * sm(0.10, 0.30, u) * fade * (0.4 + 0.6 * cf.cam) * settleLock;
+          const bank = -windSlow * 0.045 * S.storm * fade * cf.cam * settleLock;
+          const igPitch = 0.017 * ig2 * (0.4 + 0.6 * cf.cam) * settleLock;
           _e.set(pit * 0.22 + igPitch * 0.18, yaw * 0.22 + slowYaw * 0.12, roll + bank, 'YXZ'); _q.setFromEuler(_e);
           _v.set(ox, oy, 0).applyQuaternion(baseQ);
           camera.position.add(_v);
@@ -3685,8 +3864,8 @@ function v4Reset() {
           const su = sharedU;
           su.uCam.value.copy(basePos); su.uDir.value.copy(flowDir); su.uTime.value = t;
           su.uSpeed.value = Math.min(1, spd); su.uTurb.value = 0.52 + 1.75 * S.storm + 0.92 * S.vortex;
-          S.windX = (spX.x * 0.55 + windSlow * 0.9 * (0.3 + S.storm) + 0.9 * S.shear * shK) * (0.5 + 0.5 * cf.cam);
-          S.windZ = n1(tt * 0.17 + 2.2) * 0.4 * S.storm;
+          S.windX = (spX.x * 0.42 + fieldX * 1.25 + windSlow * 0.62 * (0.3 + S.storm) + 0.72 * S.shear * shK) * (0.5 + 0.5 * cf.cam);
+          S.windZ = (fieldZ * 1.10 + n1(tt * 0.17 + 2.2) * 0.28 * S.storm) * (0.5 + 0.5 * cf.cam);
           su.uWind.value.set(S.windX, S.windZ); su.uBurst.value = S.burst;
           const iw = 2 / Math.max(1, window.innerWidth), ih = 2 / Math.max(1, window.innerHeight);
           su.uPx.value.set(iw, ih);
@@ -3713,7 +3892,7 @@ function v4Reset() {
           /* ---- وهج الاحتكاك (حواف الشاشة فقط) ---- */
           if (glowEl) {
             const fl = 0.80 + 0.20 * CF[comfort].flash * Math.sin(t * 23.0) * Math.sin(t * 9.1 + 1.0) + 0.35 * S.burst * CF[comfort].flash + 0.25 * S.flash;
-            glowEl.style.opacity = clamp(S.heat * 0.85 * fl, 0, 0.88).toFixed(3);
+            glowEl.style.opacity = clamp(S.heat * 0.72 * fl, 0, 0.66).toFixed(3);
           }
           /* ---- تلوين السحب بالوهج ---- */
           if (A && A.clouds) {
@@ -3772,6 +3951,9 @@ function v4Reset() {
       function atmoFrame(dt) {
         const A = atmo, t = totalElapsedSec, u = Math.min(cine.t / AT.T_ASCENT, 1);
         const y = evalAscentAlt(u);
+        const groundLightFade = 1 - atSmooth(0.01, 0.13, u);
+        sandUniforms.uStarPower.value *= groundLightFade;
+        starTerrainLight.intensity *= groundLightFade;
         const rawV = (y - A.prevY) / Math.max(dt, 0.001);
         const speedNorm = Math.min(1.25, Math.max(0, rawV / AX.vMax()));
         A.accNorm = Math.min(1, Math.max(-1, (rawV - A.prevV) / Math.max(dt, 0.001) / 140));
@@ -3812,8 +3994,7 @@ function v4Reset() {
         if (y > 820 && landingGroup.visible) landingGroup.visible = false;
 
         /* 4) قبة الغلاف الجوي والنجوم العليا */
-        A.skyDome.position.copy(camera.position);
-        A.skyDome.material.uniforms.uAlt.value = u;
+        A.skyDome.position.copy(camera.position);        A.skyDome.material.uniforms.uAlt.value = u;
         A.skyDome.material.uniforms.uT.value = t;
         window.__starO.value = 0.22 * atSmooth(150, 700, y) + 0.78 * atSmooth(900, 3200, y);
         atPar();
@@ -3941,15 +4122,18 @@ function v4Reset() {
 
       function spaceFrame3(dt) {
         const A = atmo, t = totalElapsedSec, st = cine.t;
-        /* حركة سينمائية: بداية هادئة تتسارع تدريجياً دون قفزة سرعة عند انتهاء مرحلة التوجيه، وانجراف جانبي ناعم يدخل بالتدريج */
-        const ease = 1 - Math.exp(-st / 1.8);
-        const drift = Math.sin(st * 0.22) * 8 * ease;
-        const travel = 44.0 * (st - 1.8 * (1 - Math.exp(-st / 1.8)));
-        if (camera.far < 24000) { camera.far = 25000; camera.updateProjectionMatrix(); }
-        camera.position.set(Math.sin(st * 0.14) * 7 * ease, AT.Y_SPACE + 60 + drift * 0.3 + Math.min(travel * 0.012, 30), -520 - Math.min(travel, 1150));
-        camera.quaternion.copy(A.qSpace);
-        camera.fov = 66.0; camera.updateProjectionMatrix();
-
+        // لقطة تأسيسية ثابتة: تُلتقط مرة واحدة بعد التوجيه وتبقى بلا انجراف حتى بدء الرحلة.
+        if (!cine.spaceLocked) {
+          cine.spaceLockP = camera.position.clone();
+          cine.spaceLockQ = camera.quaternion.clone();
+          cine.spaceLockFov = camera.fov;
+          cine.spaceLocked = true;
+        }
+        camera.position.copy(cine.spaceLockP);
+        camera.quaternion.copy(cine.spaceLockQ);
+        camera.fov = cine.spaceLockFov;
+        if (camera.far < 24000) camera.far = 25000;
+        camera.updateProjectionMatrix();
         distantGalaxyPos.copy(AT.G);
         if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, 0, galaxyInteract.hover, galaxyInteract.surge);
         if (A.farBeacon) { A.farBeacon.visible = false; A.farBeacon.material.opacity = 0; }
@@ -3960,42 +4144,129 @@ function v4Reset() {
         A.sun.material.opacity = 0.78 + Math.sin(t * 1.6) * 0.05;
         A.neb.forEach(function (n, i) { n.material.rotation += dt * (i % 2 ? -0.002 : 0.002); });
         atPar();
-
         if (!cine.m3 && st > 2.5) { cine.m3 = true; showBubble(MSG3, 'يلا سوسي', false); }
       }
 
+      const cruiseAim = new THREE.PerspectiveCamera();
+      const cruiseWorldUp = new THREE.Vector3(0, 1, 0);
+      function audioCelestialFlyby(kind, sourceWorldPosition, intensity) {
+        if (!audioCtx || !masterGain || muted) return;
+        try {
+          const ctx = audioCtx, t = ctx.currentTime + 0.012, amp = clamp(intensity || 0.7, 0.2, 1);
+          const src = ctx.createBufferSource(); src.buffer = makeNoiseBuffer(1.8);
+          const filter = ctx.createBiquadFilter(); filter.type = 'bandpass'; filter.Q.value = kind === 'earth' ? 0.72 : 1.15;
+          const startHz = kind === 'sun' ? 1800 : kind === 'moon' ? 1250 : 760;
+          filter.frequency.setValueAtTime(startHz * 0.55, t);
+          filter.frequency.exponentialRampToValueAtTime(startHz * 1.65, t + 0.42);
+          filter.frequency.exponentialRampToValueAtTime(startHz * 0.48, t + 1.25);
+          const gain = ctx.createGain(); gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(0.095 * amp, t + 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+          const panner = ctx.createPanner ? ctx.createPanner() : null;
+          src.connect(filter); filter.connect(gain);
+          if (panner) {
+            panner.panningModel = 'HRTF';
+            panner.distanceModel = 'inverse';
+            panner.refDistance = 520;
+            panner.maxDistance = 12000;
+            panner.rolloffFactor = 0.72;
+            const pos = sourceWorldPosition && sourceWorldPosition.isVector3 ? sourceWorldPosition : camera.position;
+            if (panner.positionX) {
+              panner.positionX.setValueAtTime(pos.x, t);
+              panner.positionY.setValueAtTime(pos.y, t);
+              panner.positionZ.setValueAtTime(pos.z, t);
+            } else if (panner.setPosition) {
+              panner.setPosition(pos.x, pos.y, pos.z);
+            }
+            gain.connect(panner); panner.connect(masterGain);
+          } else {
+            const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+            if (pan) { pan.pan.setValueAtTime(0, t); gain.connect(pan); pan.connect(masterGain); }
+            else gain.connect(masterGain);
+          }
+          src.start(t); src.stop(t + 1.4);
+          const low = ctx.createOscillator(), lowGain = ctx.createGain(); low.type = 'sine';
+          low.frequency.setValueAtTime(kind === 'earth' ? 62 : kind === 'sun' ? 48 : 72, t);
+          low.frequency.exponentialRampToValueAtTime(31, t + 0.62);
+          lowGain.gain.setValueAtTime(0.0001, t); lowGain.gain.linearRampToValueAtTime(0.075 * amp, t + 0.035);
+          lowGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.82);
+          low.connect(lowGain);
+          if (panner) { lowGain.connect(panner); } else { lowGain.connect(masterGain); }
+          low.start(t); low.stop(t + 0.86);
+        } catch (e) {}
+      }
       function startCruise() {
-        hideBubble(); cine.stage = 'cruise'; cine.t = 0; cine.wst = true;
-        // لقطة مرجعية كاملة للكاميرا؛ أول إطار من الرحلة يبدأ من نفس الموضع والاتجاه والعدسة.
+        hideBubble();
+        // لقطة مرجعية كاملة: لا يعاد توجيه الكاميرا أو تغيير العدسة عند ضغط الزر.
         cine.cruiseP0 = camera.position.clone();
         cine.cruiseQ0 = camera.quaternion.clone();
         cine.cruiseFov0 = camera.fov;
         cine.cruiseNear0 = camera.near;
         cine.cruiseFar0 = camera.far;
+        cine.cruiseZoom0 = camera.zoom;
+        cine.cruiseFilmGauge0 = camera.filmGauge;
+        cine.cruiseFilmOffset0 = camera.filmOffset;
+        cine.cruiseUp0 = camera.up.clone();
+        cine.cruiseTarget = AT.G.clone();
+        const forward = cine.cruiseTarget.clone().sub(cine.cruiseP0).normalize();
+        const finalPos = cine.cruiseTarget.clone().addScaledVector(forward, -160);
+        // مسار Catmull-Rom يمر قرب الشمس من اليمين والقمر من اليسار، ويبتعد عن حجم الأرض الآمن.
+        const earthOutward = cine.cruiseP0.clone().sub(AT.EARTH_POS).normalize();
+        const earthFlyby = AT.EARTH_POS.clone().addScaledVector(earthOutward, AT.EARTH_R + 700);
+        const waypoints = [
+          cine.cruiseP0.clone(),
+          earthFlyby,
+          new THREE.Vector3(1120, 4410, -1680),
+          new THREE.Vector3(1900, 4740, -3650),
+          new THREE.Vector3(0, 5010, -5050),
+          new THREE.Vector3(-1810, 4740, -3670),
+          finalPos
+        ];
+        cine.cruisePath = new THREE.CatmullRomCurve3(waypoints, false, 'centripetal', 0.35);
+        cine.cruisePath.curveType = 'centripetal';
+        cine.cruisePath.arcLengthDivisions = 320;
+        cine.cruiseFlyby = { earth: false, sun: false, moon: false };
+        cine.stage = 'cruise'; cine.t = 0; cine.wst = true;
         state = 'WARP'; warpElapsed = 0; warpGroup.visible = true; warpHud.classList.add('visible');
-        playPing(523.25, 1.2, 0.08); sfxCruise(); playWarpJumpSound(WARP_DURATION);
+        playPing(523.25, 1.2, 0.08); sfxCruise(); startWarpAudio(); playWarpJumpSound(WARP_DURATION);
       }
 
       function cruiseFrame(dt) {
         const A = atmo, t = totalElapsedSec, wt = Math.min(warpElapsed / WARP_DURATION, 1);
         const p0 = cine.cruiseP0 || camera.position;
         const q0 = cine.cruiseQ0 || camera.quaternion;
-        const fullDir = AT.G.clone().sub(p0), totalDist = fullDir.length(); fullDir.normalize();
-        const travel = 0.22 * wt + 0.78 * Math.pow(wt, 2.0);
-        const targetDist = Math.max(160, totalDist - (totalDist - 160) * travel);
-        camera.position.copy(AT.G).addScaledVector(fullDir, -targetDist);
-        // لا يُفرض lookAt في لحظة الضغط: يبدأ توجيه العدسة من Quaternion المحفوظ ويتدرج بسلاسة.
-        camera.lookAt(AT.G);
-        const targetQ = camera.quaternion.clone();
-        const orientK = atSmooth(0.015, 0.24, wt);
-        camera.quaternion.copy(q0).slerp(targetQ, orientK);
-        camera.fov = (cine.cruiseFov0 || 66) + 2.5 * atSmooth(0.18, 0.82, wt);
+        const fov0 = cine.cruiseFov0 || camera.fov;
+        const travel = wt * wt * (3 - 2 * wt);
+        if (cine.cruisePath) cine.cruisePath.getPointAt(travel, camera.position);
+        else camera.position.copy(p0).lerp(AT.G, travel);
+        // يبدأ اتجاه العدسة مطابقاً تماماً للّقطة السابقة ثم يلتف تدريجياً نحو المجرة.
+        cruiseAim.position.copy(camera.position);
+        cruiseAim.up.copy(cine.cruiseUp0 || cruiseWorldUp);
+        cruiseAim.lookAt(AT.G);
+        const orientBlend = atSmooth(0.085, 0.52, wt);
+        camera.quaternion.copy(q0).slerp(cruiseAim.quaternion, orientBlend);
+        camera.fov = fov0 + 7.5 * atSmooth(0.12, 0.76, wt);
+        camera.near = cine.cruiseNear0 || camera.near;
+        camera.far = cine.cruiseFar0 || camera.far;
+        camera.zoom = cine.cruiseZoom0 || 1;
+        camera.filmGauge = cine.cruiseFilmGauge0 || camera.filmGauge;
+        camera.filmOffset = cine.cruiseFilmOffset0 || 0;
+        camera.up.copy(cine.cruiseUp0 || cruiseWorldUp);
         camera.updateProjectionMatrix();
         A.skyDome.position.copy(camera.position);
         atPar();
+        const flyby = cine.cruiseFlyby || (cine.cruiseFlyby = { earth: false, sun: false, moon: false });
+        const dEarth = camera.position.distanceTo(AT.EARTH_POS);
+        const dSun = camera.position.distanceTo(AT.SUN_POS);
+        const dMoon = camera.position.distanceTo(AT.MOON_POS);
+        if (!flyby.earth && dEarth < AT.EARTH_R + 980) { flyby.earth = true; audioCelestialFlyby('earth', AT.EARTH_POS, 0.82); }
+        if (!flyby.sun && dSun < 1050) { flyby.sun = true; audioCelestialFlyby('sun', AT.SUN_POS, 1.0); }
+        if (!flyby.moon && dMoon < 900) { flyby.moon = true; audioCelestialFlyby('moon', AT.MOON_POS, 0.88); }
 
-        const celFade = 1 - atSmooth(0.18, 0.52, wt);        A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = celFade > 0.01;
-        if (celFade > 0.01) {
+        // إبقاء الأجرام حاضرة أثناء المرور؛ يبدأ التلاشي فقط بعد أن تتجاوزها الكاميرا فعلياً.
+        const celFade = 1 - atSmooth(0.78, 0.985, wt);
+        A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = celFade > 0.005;
+        if (celFade > 0.005) {
           A.earthMat.uniforms.uOp.value = celFade; A.clMat.uniforms.uOp.value = 0.82 * celFade;
           A.shell.material.uniforms.uO.value = celFade;
           A.moonMat.uniforms.uOp.value = celFade; A.sunBodyMat.uniforms.uOp.value = celFade;
@@ -4005,7 +4276,7 @@ function v4Reset() {
         if (A.farBeacon) A.farBeacon.visible = false;
         if (A.starSync) A.starSync();
         distantGalaxyPos.copy(AT.G);
-        if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, Math.pow(atSmooth(0.7, 1.0, wt), 1.5), 0, wt > 0.85 ? 1 : 0);
+        if (window.__lumStar) window.__lumStar.update(dt, t, 1.0, Math.pow(atSmooth(0.70, 1.0, wt), 1.5), 0, wt > 0.85 ? 1 : 0);
 
         warpMat.opacity = 0.92 * atSmooth(0.22, 0.58, wt);
         warpGroup.position.copy(camera.position);
@@ -4044,9 +4315,74 @@ function v4Reset() {
         if (!audioCtx || !masterGain || muted) return;
         const t = audioCtx.currentTime, rv = getReverb();
         const o = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass';
-        o.frequency.setValueAtTime(42, t); o.frequency.exponentialRampToValueAtTime(150, t + 22); f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(1500, t + 22);
-        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 4); g.gain.linearRampToValueAtTime(0.0001, t + 23);
-        o.connect(f); f.connect(g); g.connect(masterGain); g.connect(rv); o.start(t); o.stop(t + 23.1);
+        o.frequency.setValueAtTime(42, t); o.frequency.exponentialRampToValueAtTime(172, t + 29); f.frequency.setValueAtTime(200, t); f.frequency.exponentialRampToValueAtTime(1850, t + 29);
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.12, t + 4); g.gain.setTargetAtTime(0.0001, t + 29, 0.9);
+        o.connect(f); f.connect(g); g.connect(masterGain); g.connect(rv); o.start(t); o.stop(t + 31.5);
+      }
+
+      /* محرك صوت الرحلة المستمر: طبقات هواء/اندفاع/تحتية تُقاد بنسبة التسارع والسرعة. */
+      let warpAudio = null;
+      function startWarpAudio() {
+        if (!audioCtx || !masterGain || muted || warpAudio) return;
+        try {
+          const ctx = audioCtx, now = ctx.currentTime;
+          const noise = makeNoiseBuffer(5);
+          const bus = ctx.createGain(); bus.gain.value = 0.0001; bus.connect(masterGain);
+          const reverbSend = ctx.createGain(); reverbSend.gain.value = 0.16; bus.connect(reverbSend); reverbSend.connect(getReverb());
+          const mkNoise = (type, freq, q, gain) => {
+            const src = ctx.createBufferSource(); src.buffer = noise; src.loop = true;
+            const filter = ctx.createBiquadFilter(); filter.type = type; filter.frequency.value = freq; filter.Q.value = q;
+            const amp = ctx.createGain(); amp.gain.value = 0.0001;
+            const pan = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+            src.connect(filter); filter.connect(amp);
+            if (pan) { amp.connect(pan); pan.connect(bus); } else amp.connect(bus);
+            src.start(now);
+            return { src, filter, amp, pan };
+          };
+          const rush = mkNoise('bandpass', 720, 0.72);
+          const shimmer = mkNoise('highpass', 2800, 0.45);
+          const sub = ctx.createOscillator(); sub.type = 'sine'; sub.frequency.value = 34;
+          const subFilter = ctx.createBiquadFilter(); subFilter.type = 'lowpass'; subFilter.frequency.value = 115;
+          const subGain = ctx.createGain(); subGain.gain.value = 0.0001;
+          sub.connect(subFilter); subFilter.connect(subGain); subGain.connect(bus); sub.start(now);
+          const harmonic = ctx.createOscillator(); harmonic.type = 'triangle'; harmonic.frequency.value = 58;
+          const harmonicGain = ctx.createGain(); harmonicGain.gain.value = 0.0001;
+          harmonic.connect(harmonicGain); harmonicGain.connect(bus); harmonic.start(now);
+          bus.gain.setTargetAtTime(0.72, now, 0.8);
+          warpAudio = { ctx, bus, rush, shimmer, sub, subGain, harmonic, harmonicGain, last: 0, noise };
+        } catch (e) { warpAudio = null; }
+      }
+      function updateWarpAudio(progress, dt) {
+        if (!warpAudio || muted) return;
+        const a = warpAudio, now = a.ctx.currentTime;
+        const p = clamp(progress, 0, 1);
+        const speed = Math.pow(p, 2.15);
+        const accel = clamp(5.2 * p * (1.0 - p) + 0.12 * Math.sin(p * Math.PI * 2.0) * p, 0, 1);
+        a.last = p;
+        const build = atSmooth(0.015, 0.82, p);
+        const approach = atSmooth(0.72, 1.0, p);
+        a.rush.amp.gain.setTargetAtTime(0.018 + 0.19 * speed + 0.065 * accel, now, 0.12);
+        a.rush.filter.frequency.setTargetAtTime(380 + 1450 * speed + 620 * accel, now, 0.16);
+        a.shimmer.amp.gain.setTargetAtTime(0.004 + 0.075 * build + 0.065 * approach, now, 0.18);
+        a.shimmer.filter.frequency.setTargetAtTime(1900 + 4300 * speed, now, 0.2);
+        a.subGain.gain.setTargetAtTime(0.018 + 0.105 * speed + 0.055 * approach, now, 0.22);
+        a.sub.frequency.setTargetAtTime(28 + 44 * speed + 18 * approach, now, 0.24);
+        a.harmonicGain.gain.setTargetAtTime(0.004 + 0.036 * speed + 0.025 * approach, now, 0.24);
+        a.harmonic.frequency.setTargetAtTime(54 + 92 * speed + 35 * approach, now, 0.24);
+        const lateral = atmo && atmo.g ? clamp(camera.position.x / 2600, -0.8, 0.8) : 0;
+        if (a.rush.pan) a.rush.pan.pan.setTargetAtTime(lateral, now, 0.22);
+        if (a.shimmer.pan) a.shimmer.pan.pan.setTargetAtTime(-lateral * 0.72, now, 0.28);
+      }
+      function stopWarpAudio() {
+        if (!warpAudio) return;
+        const a = warpAudio; warpAudio = null;
+        try {
+          const now = a.ctx.currentTime;
+          a.bus.gain.setTargetAtTime(0.0001, now, 0.22);
+          setTimeout(function () {
+            try { a.rush.src.stop(); a.shimmer.src.stop(); a.sub.stop(); a.harmonic.stop(); a.bus.disconnect(); } catch (e) {}
+          }, 1500);
+        } catch (e) {}
       }
 
       /* المرحلة 5: الثقب الأسود */
@@ -4066,6 +4402,7 @@ function v4Reset() {
 
 
       function startHole() {
+        stopWarpAudio();
         if (atmo) { atmo.g.visible = false; scene.background = null; camera.far = 4000; camera.updateProjectionMatrix(); }
         cine.hole = true; cine.stage = 'hole'; cine.t = 0; cine.done = false;
         holeStars = [];
@@ -4225,15 +4562,6 @@ function v4Reset() {
         galaxyInteract.surge *= Math.exp(-2.4 * dt);
 
         const k = cine.lightK; const dvE = cine.stage === 'dive' ? cine.dive * cine.dive * (3 - 2 * cine.dive) : 0;
-        if (cine.stage === 'light') {
-          const cueMarks = [0.10, 0.25, 0.43, 0.63, 0.84];
-          if (cine.starCueIndex == null) cine.starCueIndex = 0;
-          while (cine.starCueIndex < cueMarks.length && k >= cueMarks[cine.starCueIndex]) {
-            const ci = cine.starCueIndex++;
-            // نبضات قصيرة منخفضة المستوى: إشارات ترقب، لا صفارات رقمية حادة.
-            playPing(310 + ci * 86, 0.72, 0.018 + ci * 0.004);
-          }
-        }
         const interactiveBoost = 1.0 + galaxyInteract.hover * 0.36 + galaxyInteract.surge * 0.65;
         const pulseBeat = (0.93 + 0.07 * Math.sin(t * 2.2) + 0.03 * Math.cos(t * 3.7)) * interactiveBoost;
 
@@ -4254,6 +4582,24 @@ function v4Reset() {
         distantGalaxyCorePoint.position.copy(distantGalaxyPos);
         distantGalaxyHalo.position.copy(distantGalaxyPos);
         distantGalaxyStarCross.position.copy(distantGalaxyPos);
+        sandUniforms.uStarPos.value.copy(distantGalaxyPos);
+        const terrainLightK = cine.stage === 'intro' ? 0 : Math.pow(Math.max(0, Math.min(1, (k - 0.10) / 0.90)), 1.18);
+        const terrainLightPulse = 0.94 + 0.06 * Math.sin(t * 1.7);
+        sandUniforms.uStarPower.value = terrainLightK * terrainLightPulse * (1 + galaxyInteract.hover * 0.12);
+        starTerrainLight.position.copy(distantGalaxyPos);
+        starTerrainLight.intensity = terrainLightK * terrainLightPulse * 34;
+        starTerrainLight.distance = 3150;
+        starBeamMaterial.uniforms.uPower.value = terrainLightK * terrainLightPulse;
+        starBeamMaterial.uniforms.uTime.value = t;
+        starTerrainBeam.visible = terrainLightK > 0.025;
+        starBeamDirection.subVectors(distantGalaxyPos, starBeamBase);
+        const beamLength = starBeamDirection.length();
+        if (beamLength > 1) {
+          starBeamDirection.normalize();
+          starTerrainBeam.position.copy(starBeamBase).add(distantGalaxyPos).multiplyScalar(0.5);
+          starTerrainBeam.quaternion.setFromUnitVectors(starBeamAxis, starBeamDirection);
+          starTerrainBeam.scale.set(1, beamLength / 1500, 1);
+        }
 
         if (cine.stage === 'intro') {
           distantGalaxySprite.material.opacity = 0;
@@ -4468,9 +4814,19 @@ function v4Reset() {
           if (!cine.s1 && t > 2.2) { cine.s1 = 1; showTitle(); }
           if (!cine.s2 && t > 4.6) { cine.s2 = 1; showYear(); }
           if (!cine.s3 && t > 7.8) { cine.s3 = 1; flipYear(); }
-          if (!cine.s4 && t > 11.4) { cine.s4 = 1; skyHide(); cine.stage = 'light'; cine.t = 0; }
+          if (!cine.s4 && t > 11.4) { cine.s4 = 1; skyHide(); cine.stage = 'light'; cine.t = 0; cine.lightCueMask = 0; }
         } else if (cine.stage === 'light') {
           cine.lightK = Math.min(t / 16.0, 1);
+          const cueMarks = [0.10, 0.25, 0.43, 0.63, 0.84];
+          const cueFreqs = [196.0, 293.66, 392.0, 587.33, 783.99];
+          for (let ci = 0; ci < cueMarks.length; ci++) {
+            const bit = 1 << ci;
+            if (cine.lightK >= cueMarks[ci] && !(cine.lightCueMask & bit)) {
+              cine.lightCueMask |= bit;
+              playPing(cueFreqs[ci], 0.72 + ci * 0.10, 0.025 + ci * 0.006, (ci - 2) * 0.12);
+              if (ci === 2 || ci === 4) playPing(cueFreqs[ci] * 0.5, 1.05, 0.018, (ci - 2) * 0.08);
+            }
+          }
           if (!cine.m1 && t > 11.2) { cine.m1 = 1; showBubble(MSG1, '', true); }
           if (!cine.m2 && t > 16.4) { cine.m2 = 1; showBubble(MSG2, 'اي حسيني خل أروح أشوفه', true); cine.stage = 'prompt'; setTimeout(atPrebuild, 1100); try { AX.showComfort(); } catch (e) { } }
         } else if (cine.stage === 'strata') strataFrame(dt);
@@ -4565,8 +4921,8 @@ function v4Reset() {
       // على النجوم والسدم والجسيمات والعينات الحجمية مع إبقاء التكوين السينمائي.
       const QualityTiers = {
         HIGH:   { name: 'HIGH',   dprCap: MAX_DPR_TARGET,       starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 },
-        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 },
-        LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 1.00, megaRatio: 1.00, nebCount: 220, clusterCount: 180, computeCount: 16384, volSamples: 10, bloomOn: true, bloomScale: 1.00 }
+        MEDIUM: { name: 'MEDIUM', dprCap: MAX_DPR_TARGET * 0.88, starRatio: 0.94, megaRatio: 0.94, nebCount: 190, clusterCount: 156, computeCount: 12288, volSamples: 8, bloomOn: true, bloomScale: 0.92 },
+        LOW:    { name: 'LOW',    dprCap: Math.max(0.68, MAX_DPR_TARGET * 0.74), starRatio: 0.86, megaRatio: 0.86, nebCount: 160, clusterCount: 132, computeCount: 8192, volSamples: 6, bloomOn: true, bloomScale: 0.82 }
       };
       let currentQualityKey = (hwMem <= 2 || hwThreads <= 2) ? 'LOW' : (isCoarsePointer || hwThreads <= 4 ? 'MEDIUM' : 'HIGH');
       let currentQuality = QualityTiers[currentQualityKey];
@@ -4583,17 +4939,26 @@ function v4Reset() {
         if (glContext) activeGraphicsAPI = 'WebGL2';
       } catch (e) { glContext = null; }
 
-      const renderer = new THREE.WebGLRenderer({
-        canvas: renderCanvas,
-        context: glContext || undefined,
-        antialias: false,
-        powerPreference: 'high-performance',
-        stencil: false,
-        depth: true
-      });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({
+          canvas: renderCanvas,
+          context: glContext || undefined,
+          antialias: false,
+          powerPreference: 'high-performance',
+          stencil: false,
+          depth: true
+        });
+      } catch (rendererError) {
+        showRuntimeFallback('المتصفح لم يتمكن من إنشاء سياق WebGL', 'تعذر تهيئة بطاقة الرسوميات أو أن WebGL معطل في المتصفح. فعّل تسريع الأجهزة وWebGL، ثم أعد فتح التجربة.');
+        if (window.__dg) window.__dg('WebGL renderer initialization', rendererError);
+        return;
+      }
       renderer.domElement.setAttribute('aria-label', 'المشهد الكوني التفاعلي');
+      clearRuntimeFallback();
       renderer.domElement.addEventListener('webglcontextcreationerror', function () {
         document.documentElement.classList.add('graphics-unavailable');
+        showRuntimeFallback('تعذر إنشاء سياق الرسوميات', 'أوقف المتصفح إنشاء WebGL. أغلق التبويبات الثقيلة وتأكد من تفعيل تسريع الأجهزة ثم أعد المحاولة.');
       }, false);
       if (renderer.capabilities && renderer.capabilities.isWebGL2) activeGraphicsAPI = 'WebGL2';
       renderer.setPixelRatio(currentDPR);
@@ -4628,8 +4993,7 @@ function v4Reset() {
         webgpuState.initializing = true;
         try {
           const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-          if (!adapter) { webgpuState.initializing = false; return; }
-          const device = await adapter.requestDevice();
+          if (!adapter) { webgpuState.initializing = false; return; }          const device = await adapter.requestDevice();
           if (!device) { webgpuState.initializing = false; return; }
           device.lost.then(function () { webgpuState.active = false; });
 
@@ -4850,11 +5214,17 @@ function v4Reset() {
                 vec2 toCore=baseUv-uCoreScreenPos;
                 vec2 toCoreAspect=vec2(toCore.x*uAspect,toCore.y);
                 float r=length(toCoreAspect);
-                float einsteinR=0.055+uLensingStrength*0.045;
-                float safeR=max(r,0.018);
-                float bend=(einsteinR*einsteinR)/(safeR*safeR+0.004)*uLensingStrength*0.032;
-                float mask=smoothstep(0.55,0.02,r)*smoothstep(0.005,0.035,r);
-                baseUv-=normalize(toCore+vec2(1e-5))*bend*mask;
+                float einsteinR=0.052+uLensingStrength*0.052;
+                float safeR=max(r,0.014);
+                float mask=(1.0-smoothstep(0.025,0.62,r))*smoothstep(0.004,0.026,r);
+                vec2 radial=normalize(toCore+vec2(1e-5));
+                vec2 tangent=vec2(-radial.y,radial.x);
+                float nearCore=1.0-smoothstep(0.018,0.38,r);
+                float bend=(einsteinR*einsteinR)/(safeR*safeR+0.006)*uLensingStrength*0.026;
+                float caustic=exp(-pow((r-einsteinR*1.12)/max(.012,einsteinR*.24),2.0))*uLensingStrength*.0035;
+                float swirl=sin(uTime*0.27+r*36.0)*uLensingStrength*0.0012*nearCore;
+                baseUv-=radial*(bend+caustic)*mask;
+                baseUv+=tangent*swirl*mask;
               }
               // [v3] تموّج حراري خفيف عند الحواف أثناء الاحتكاك والعاصفة
               if(uHaze>0.001){
@@ -4903,8 +5273,10 @@ function v4Reset() {
                 vec2 cDiff=vec2((vUv.x-uCoreScreenPos.x)*uAspect,vUv.y-uCoreScreenPos.y);
                 float cr=length(cDiff);
                 float ringR=0.068+uLensingStrength*0.035;
-                float ringGlow=exp(-pow((cr-ringR)/0.016,2.0))*uLensingStrength*0.24;
-                c0+=vec3(0.86,0.72,1.0)*ringGlow;
+                float ringGlow=exp(-pow((cr-ringR)/0.016,2.0))*uLensingStrength*0.20;
+                float innerRing=exp(-pow((cr-ringR*0.56)/0.008,2.0))*uLensingStrength*0.075;
+                float outerRing=exp(-pow((cr-ringR*1.48)/0.024,2.0))*uLensingStrength*0.045;
+                c0+=vec3(0.86,0.72,1.0)*(ringGlow+innerRing+outerRing);
               }
               vec3 col=cineGrade(c0,uTime,uWarp,uExp,uCon);
               vec3 nb=texture2D(tDiffuse,uvWarp+vec2(uTexel.x,0.0)).rgb+texture2D(tDiffuse,uvWarp-vec2(uTexel.x,0.0)).rgb+texture2D(tDiffuse,uvWarp+vec2(0.0,uTexel.y)).rgb+texture2D(tDiffuse,uvWarp-vec2(0.0,uTexel.y)).rgb;
@@ -4993,7 +5365,8 @@ function v4Reset() {
       );
 
       function createStarFlareTexture() {
-        const size = 128;        const c = document.createElement('canvas');
+        const size = 128;
+        const c = document.createElement('canvas');
         c.width = size;
         c.height = size;
         const ctx = c.getContext('2d');
@@ -5091,8 +5464,8 @@ function v4Reset() {
             // ألوان ليلية رملية دافئة لكن منخفضة التشبع، لتبقى متوافقة مع الإضاءة القمرية.
             const tone = (h - 0.5) * 25.0 + macro * 17.0 + mid * 10.0 + grain * 2.0;
             cImg.data[idx] = Math.max(0, Math.min(255, Math.round(178 + tone * 0.72)));
-            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(179 + tone * 0.72)));
-            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(180 + tone * 0.70)));
+            cImg.data[idx + 1] = Math.max(0, Math.min(255, Math.round(164 + tone * 0.68)));
+            cImg.data[idx + 2] = Math.max(0, Math.min(255, Math.round(140 + tone * 0.62)));
             cImg.data[idx + 3] = 255;
 
             const bump = Math.max(0, Math.min(255, Math.round(128 + (h - 0.5) * 112 + micro * 42)));
@@ -5338,9 +5711,9 @@ function v4Reset() {
       }
 
       // لوحة رمال دافئة منخفضة التشبع (ذهبي، عسلي، بيج) بدل الأحمر الداكن السابق
-      const cSandShadow = new THREE.Color(0x14161f);
-      const cSandMid = new THREE.Color(0x6a6d80);
-      const cSandCrest = new THREE.Color(0xb2b5c8);
+      const cSandShadow = new THREE.Color(0x25231f);
+      const cSandMid = new THREE.Color(0x81745e);
+      const cSandCrest = new THREE.Color(0xb9a57f);
       const tmpSandCol = new THREE.Color();
 
       // بناء Tile مستقل بإحداثيات عالمية ثابتة؛ هذا يحافظ على تطابق الارتفاعات
@@ -5436,11 +5809,13 @@ function v4Reset() {
         uSandHit: { value: new THREE.Vector3(9999, 0, 9999) },
         uSandPush: { value: 0 },
         uSandWavePos: { value: new THREE.Vector3(9999, 0, 9999) },
-        uSandWaveAge: { value: 10.0 }
+        uSandWaveAge: { value: 10.0 },
+        uStarPos: { value: new THREE.Vector3(0, 760, -1450) },
+        uStarPower: { value: 0.0 }
       };
       const desertAtmo = {
-        near: { value: new THREE.Color(0.022, 0.026, 0.065) },
-        far: { value: new THREE.Color(0.062, 0.066, 0.135) },
+        near: { value: new THREE.Color(0.026, 0.023, 0.018) },
+        far: { value: new THREE.Color(0.075, 0.067, 0.052) },
         k: { value: 0.0012 }
       };
       const desertMat = new THREE.MeshStandardMaterial({
@@ -5467,6 +5842,8 @@ function v4Reset() {
         shader.uniforms.uHazeNear = desertAtmo.near;
         shader.uniforms.uHazeFar = desertAtmo.far;
         shader.uniforms.uHazeK = desertAtmo.k;
+        shader.uniforms.uStarPos = sandUniforms.uStarPos;
+        shader.uniforms.uStarPower = sandUniforms.uStarPower;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
@@ -5478,6 +5855,7 @@ function v4Reset() {
             uniform float uSandWaveAge;
             varying float vSandGlow;
             varying vec3 vDesertWorldPos;
+            varying vec3 vDesertWorldNormal;
             varying float vDesertSlope;`
           )
           .replace(
@@ -5500,8 +5878,8 @@ function v4Reset() {
             '#include <project_vertex>',
             `#include <project_vertex>
             vDesertWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-            vec3 desertWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
-            vDesertSlope = 1.0 - clamp(abs(desertWorldNormal.y), 0.0, 1.0);`
+            vDesertWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
+            vDesertSlope = 1.0 - clamp(abs(vDesertWorldNormal.y), 0.0, 1.0);`
           );
         shader.fragmentShader = shader.fragmentShader
           .replace(
@@ -5509,7 +5887,10 @@ function v4Reset() {
             `#include <common>
             varying float vSandGlow;
             varying vec3 vDesertWorldPos;
+            varying vec3 vDesertWorldNormal;
             varying float vDesertSlope;
+            uniform vec3 uStarPos;
+            uniform float uStarPower;
             uniform vec3 uHazeNear;
             uniform vec3 uHazeFar;
             uniform float uHazeK;
@@ -5532,12 +5913,12 @@ function v4Reset() {
             float dView = distance(cameraPosition, vDesertWorldPos);
             // رسوبات لونية واسعة: ذهبي، عسلي، أصفر مغبر، برتقالي رملي خفيف
             float sed = desertNoise(dXZ * 0.012 + 3.0) * 0.5 + desertNoise(dXZ * 0.034) * 0.3 + desertNoise(dXZ * 0.11 + 17.0) * 0.2;
-            vec3 tint = mix(vec3(0.95, 0.96, 1.0), vec3(1.0, 1.0, 1.03), smoothstep(0.25, 0.7, sed));
-            tint = mix(tint, vec3(0.86, 0.87, 0.95), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.20);
-            tint = mix(tint, vec3(0.98, 0.95, 1.04), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.12);
+            vec3 tint = mix(vec3(0.90, 0.86, 0.77), vec3(1.0, 0.96, 0.85), smoothstep(0.25, 0.7, sed));
+            tint = mix(tint, vec3(0.80, 0.75, 0.66), smoothstep(0.55, 0.85, desertNoise(dXZ * 0.0065 - 11.0)) * 0.16);
+            tint = mix(tint, vec3(0.96, 0.90, 0.78), smoothstep(0.62, 0.9, desertNoise(dXZ * 0.0045 + 40.0)) * 0.10);
             diffuseColor.rgb *= tint;
             // تراب أغمق في المنخفضات، وقمم أفتح تحت الشمس
-            diffuseColor.rgb *= mix(vec3(0.80, 0.82, 0.92), vec3(1.05, 1.04, 1.06), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
+            diffuseColor.rgb *= mix(vec3(0.78, 0.72, 0.61), vec3(1.05, 1.00, 0.91), smoothstep(-9.0, 9.0, vDesertWorldPos.y));
             // خطوط دقيقة موازية للرياح + حبيبات تتلاشى مع المسافة
             float streak = desertNoise(vec2(dot(dXZ, vec2(0.5736, 0.8192)) * 1.7, dot(dXZ, vec2(0.8192, -0.5736)) * 0.12) + 5.0);
             float fineF = 1.0 - smoothstep(260.0, 1500.0, dView);
@@ -5559,7 +5940,16 @@ function v4Reset() {
           .replace(
             '#include <emissivemap_fragment>',
             `#include <emissivemap_fragment>
-            totalEmissiveRadiance += vec3(0.50, 0.46, 0.95) * vSandGlow * 0.40;`
+            totalEmissiveRadiance += vec3(0.50, 0.46, 0.95) * vSandGlow * 0.40;
+            // ضوء النجمة على الرمل: تدرج لامبرتي واتساع مكاني يتناقص مع المسافة.
+            vec3 starDelta = uStarPos - vDesertWorldPos;
+            float starDistance = length(starDelta);
+            vec3 starDirectionView = normalize((viewMatrix * vec4(starDelta, 0.0)).xyz);
+            float starNdotL = max(dot(normalize(normal), starDirectionView), 0.0);
+            float starAttenuation = pow(max(0.0, 1.0 - starDistance / 3150.0), 2.0);
+            float starIllumination = starNdotL * starAttenuation * uStarPower;
+            totalEmissiveRadiance += vec3(0.34, 0.30, 0.66) * starIllumination * 2.20;
+            totalEmissiveRadiance += vec3(0.12, 0.105, 0.20) * starAttenuation * uStarPower * 0.32;`
           )
           .replace(
             '#include <normal_fragment_maps>',
@@ -5594,7 +5984,7 @@ function v4Reset() {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v15'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v16-star-light'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -5602,8 +5992,7 @@ function v4Reset() {
       desertMesh.name = 'Desert_Terrain_Tile_Manager';
       desertMesh.position.set(0, -5.5, -165);
       desertMesh.userData.tileCount = 6;
-      desertMesh.userData.tileLayout = 'dynamic rolling chunks';
-      desertMesh.userData.worldSize = { width: 720, depth: 640 };
+      desertMesh.userData.tileLayout = 'dynamic rolling chunks';      desertMesh.userData.worldSize = { width: 720, depth: 640 };
 
       const desertTileMeshes = [];
       const desertTileMap = new Map();
@@ -5613,9 +6002,9 @@ function v4Reset() {
       const tileSegmentsZ = 130;
       const desertLODLevels = [
         { name: 'HIGH', segmentsX: 100, segmentsZ: 130 },
-        { name: 'MEDIUM', segmentsX: 100, segmentsZ: 130 },
-        { name: 'LOW', segmentsX: 100, segmentsZ: 130 }
-      ]; // دقة هندسية موحدة حتى الأفق
+        { name: 'MEDIUM', segmentsX: 58, segmentsZ: 76 },
+        { name: 'LOW', segmentsX: 34, segmentsZ: 44 }
+      ]; // دقة متدرجة مكانياً؛ التفاصيل القريبة محفوظة وتخف تكلفة الأفق البعيد
       const desertSkirtMaterial = desertMat.clone();
       desertSkirtMaterial.onBeforeCompile = desertMat.onBeforeCompile;
       desertSkirtMaterial.customProgramCacheKey = desertMat.customProgramCacheKey;
@@ -5666,7 +6055,7 @@ function v4Reset() {
         const centerX = tileX * tileWidth - 360 + tileWidth * 0.5;
         const centerZ = tileZ * tileDepth - 320 + tileDepth * 0.5;
         const tileDist = Math.hypot(centerX - (camX || 0), centerZ - (camZ === undefined ? 169 : camZ));
-        const startLvl = 0; // جميع المسافات تستخدم شبكة هندسية عالية الدقة
+        const startLvl = tileDist > 1320 ? 2 : tileDist > 560 ? 1 : 0;
         const startLod = desertLODLevels[startLvl];
         const tileMesh = new THREE.Mesh(
           buildDesertTileGeometry(centerX, centerZ, tileWidth, tileDepth, startLod.segmentsX, startLod.segmentsZ),
@@ -5724,10 +6113,10 @@ function v4Reset() {
 
       // المرحلة 11: LOD مستقل لكل Tile بحسب المسافة، مع hysteresis لتقليل التبديل المتكرر.
       let desertLODTransitions = 0;
-      const DESERT_LOD_HIGH_TO_MEDIUM = Infinity;
-      const DESERT_LOD_MEDIUM_TO_HIGH = 0;
-      const DESERT_LOD_MEDIUM_TO_LOW = Infinity;
-      const DESERT_LOD_LOW_TO_MEDIUM = 0;
+      const DESERT_LOD_HIGH_TO_MEDIUM = 560;
+      const DESERT_LOD_MEDIUM_TO_HIGH = 470;
+      const DESERT_LOD_MEDIUM_TO_LOW = 1420;
+      const DESERT_LOD_LOW_TO_MEDIUM = 1240;
       const desertCameraWorld = new THREE.Vector3();
       const desertCameraLocal = new THREE.Vector3();
       const desertTileWorldCenter = new THREE.Vector3();
@@ -5809,6 +6198,7 @@ function v4Reset() {
         landingGroup.updateMatrixWorld(true);
         desertMesh.updateMatrixWorld(true);
         camera.getWorldPosition(desertCameraWorld);
+        let candidate = null;
         const levelCounts = [0, 0, 0];
         let highestActiveLevel = 0;
 
@@ -5819,38 +6209,47 @@ function v4Reset() {
           const dy = desertCameraWorld.y - desertTileWorldCenter.y;
           const dz = desertCameraWorld.z - desertTileWorldCenter.z;
           const distanceSq = dx * dx + dy * dy + dz * dz;
-          let nextLevel = tile.userData.lodLevel;
-
-          if (nextLevel === 0 && distanceSq > DESERT_LOD_HIGH_TO_MEDIUM ** 2) nextLevel = 1;
-          else if (nextLevel === 1) {
-            if (distanceSq < DESERT_LOD_MEDIUM_TO_HIGH ** 2) nextLevel = 0;
-            else if (distanceSq > DESERT_LOD_MEDIUM_TO_LOW ** 2) nextLevel = 2;
-          } else if (nextLevel === 2 && distanceSq < DESERT_LOD_LOW_TO_MEDIUM ** 2) nextLevel = 1;
-
-          if (nextLevel !== tile.userData.lodLevel) {
-            if (!tile.userData.lodGeometries[nextLevel]) {
-              const lod = desertLODLevels[nextLevel];
-              const cx = tile.userData.worldCenter.x;
-              const cz = tile.userData.worldCenter.z;
-              const g = buildDesertTileGeometry(cx, cz, tileWidth, tileDepth, lod.segmentsX, lod.segmentsZ);
-              tile.userData.lodGeometries[nextLevel] = g;
-              tile.userData.skirtGeometries[nextLevel] = buildDesertTileSkirtGeometry(g, lod.segmentsX, lod.segmentsZ, 16);
-            }
-            tile.geometry = tile.userData.lodGeometries[nextLevel];
-            tile.userData.skirtMesh.geometry = tile.userData.skirtGeometries[nextLevel];
-            tile.userData.lodLevel = nextLevel;
-            desertLODTransitions++;
-          }
-          levelCounts[tile.userData.lodLevel]++;
-          highestActiveLevel = Math.max(highestActiveLevel, tile.userData.lodLevel);
+          const current = tile.userData.lodLevel;
+          let desired = current;
+          if (current === 0 && distanceSq > DESERT_LOD_HIGH_TO_MEDIUM * DESERT_LOD_HIGH_TO_MEDIUM) desired = 1;
+          else if (current === 1) {
+            if (distanceSq < DESERT_LOD_MEDIUM_TO_HIGH * DESERT_LOD_MEDIUM_TO_HIGH) desired = 0;
+            else if (distanceSq > DESERT_LOD_MEDIUM_TO_LOW * DESERT_LOD_MEDIUM_TO_LOW) desired = 2;
+          } else if (current === 2 && distanceSq < DESERT_LOD_LOW_TO_MEDIUM * DESERT_LOD_LOW_TO_MEDIUM) desired = 1;
+          if (!candidate && desired !== current) candidate = { tile: tile, level: desired };
+          levelCounts[current]++;
+          highestActiveLevel = Math.max(highestActiveLevel, current);
         }
 
+        // ترقية/خفض وحدة واحدة فقط في الدورة؛ إنشاء الشبكة والظلال لا يحدث دفعة واحدة.
+        if (candidate) {
+          const tile = candidate.tile, nextLevel = candidate.level;
+          if (!tile.userData.lodGeometries[nextLevel]) {
+            const lod = desertLODLevels[nextLevel];
+            const cx = tile.userData.worldCenter.x;
+            const cz = tile.userData.worldCenter.z;
+            const g = buildDesertTileGeometry(cx, cz, tileWidth, tileDepth, lod.segmentsX, lod.segmentsZ);
+            tile.userData.lodGeometries[nextLevel] = g;
+            tile.userData.skirtGeometries[nextLevel] = buildDesertTileSkirtGeometry(g, lod.segmentsX, lod.segmentsZ, 16);
+          }
+          tile.geometry = tile.userData.lodGeometries[nextLevel];
+          tile.userData.skirtMesh.geometry = tile.userData.skirtGeometries[nextLevel];
+          tile.userData.lodLevel = nextLevel;
+          desertLODTransitions++;
+          levelCounts[candidate.tile.userData.lodLevel]++;
+        }
+
+        // إحصاءات الحالة الفعلية بعد تبديل الوحدة.
+        levelCounts[0] = levelCounts[1] = levelCounts[2] = 0;
+        highestActiveLevel = 0;
+        for (let i = 0; i < desertTileMeshes.length; i++) {
+          const lv = desertTileMeshes[i].userData.lodLevel;
+          levelCounts[lv]++;
+          highestActiveLevel = Math.max(highestActiveLevel, lv);
+        }
         desertMesh.userData.activeLOD = highestActiveLevel;
-        desertMesh.userData.activeLODName = levelCounts.filter(Boolean).length > 1
-          ? 'MIXED' : desertLODLevels[highestActiveLevel].name;
-        desertMesh.userData.lodDistribution = {
-          high: levelCounts[0], medium: levelCounts[1], low: levelCounts[2]
-        };
+        desertMesh.userData.activeLODName = levelCounts.filter(Boolean).length > 1 ? 'MIXED' : desertLODLevels[highestActiveLevel].name;
+        desertMesh.userData.lodDistribution = { high: levelCounts[0], medium: levelCounts[1], low: levelCounts[2] };
       }
 
       window.__desertLOD = {
@@ -5966,7 +6365,25 @@ function v4Reset() {
 
       // المجرة البعيدة في منتصف السماء تماماً: تبدأ خافتة ثم تتوهج تدريجياً لتظهر كنقطة مضيئة ساطعة وديناميكية
       const distantGalaxyPos = new THREE.Vector3(0, 760, -1450);
-
+      // مصدر ضوء فعلي داخل المشهد، وتدعمه إضاءة shader موجهة لسطح الرمل كي لا يعتمد الأثر على الـBloom.
+      const starTerrainLight = new THREE.PointLight(0xb9a5ff, 0, 3150, 2.0);
+      starTerrainLight.position.copy(distantGalaxyPos);
+      starTerrainLight.castShadow = false;
+      scene.add(starTerrainLight);
+      // عمود تشتت ضوئي خافت داخل الغبار يربط النجمة بمستوى الصحراء دون أن يبدو شعاعاً صلباً.
+      const starBeamBase = new THREE.Vector3(0, -5.0, -165);
+      const starBeamAxis = new THREE.Vector3(0, 1, 0);
+      const starBeamDirection = new THREE.Vector3();
+      const starBeamMaterial = new THREE.ShaderMaterial({
+        transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uPower: { value: 0 }, uTime: { value: 0 } },
+        vertexShader: 'varying float vR;varying float vY;void main(){vR=length(position.xz)/100.0;vY=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+        fragmentShader: 'varying float vR;varying float vY;uniform float uPower,uTime;void main(){float core=exp(-vR*vR*2.8);float ends=smoothstep(0.0,0.10,vY)*(1.0-smoothstep(0.78,1.0,vY));float drift=0.78+0.22*sin(uTime*0.7+vY*17.0);float a=core*ends*0.075*uPower*drift;vec3 c=mix(vec3(0.20,0.16,0.42),vec3(0.58,0.48,0.94),core);gl_FragColor=vec4(c,a);}'
+      });
+      const starTerrainBeam = new THREE.Mesh(new THREE.CylinderGeometry(25, 100, 1500, 32, 1, true), starBeamMaterial);
+      starTerrainBeam.visible = false; starTerrainBeam.frustumCulled = false; starTerrainBeam.renderOrder = 5;
+      scene.add(starTerrainBeam);
       const distantGalaxySprite = new THREE.Sprite(
         new THREE.SpriteMaterial({
           map: glowTexPurple,
@@ -5992,7 +6409,8 @@ function v4Reset() {
           depthWrite: false
         })
       );
-      distantGalaxyCorePoint.position.copy(distantGalaxyPos);      distantGalaxyCorePoint.scale.set(2, 2, 1);
+      distantGalaxyCorePoint.position.copy(distantGalaxyPos);
+      distantGalaxyCorePoint.scale.set(2, 2, 1);
       distantGalaxyCorePoint.renderOrder = 4;
       landingGroup.add(distantGalaxyCorePoint);
 
@@ -6177,10 +6595,6 @@ function v4Reset() {
 
         /* ---------- تفاعل مع البيئة: إضاءة الكثبان، توهج الأفق ---------- */
         const envLight = new THREE.PointLight(0x9a7cff, 0, 3200, 0.9); landingGroup.add(envLight);   // يبقى مرئياً بشدة صفر لتجنب إعادة تجميع المواد لاحقاً
-      // ضوء النجمة الفعلي: مصدر ضوئي مستقل عن خامات وهج النجمة، كي ينعكس على تضاريس الرمل نفسها.
-      const starTerrainLight = new THREE.PointLight(0xc8b2ff, 0, 3600, 1.65);
-      starTerrainLight.position.set(0, 760, -1450);
-      landingGroup.add(starTerrainLight);
         const horizon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x5a49d8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
         horizon.position.set(0, 18, -362); horizon.scale.set(640, 150, 1); horizon.renderOrder = 1; landingGroup.add(horizon);
 
@@ -6296,20 +6710,10 @@ function v4Reset() {
           if (altFade > 0.005) {
             envLight.position.copy(distantGalaxyPos);
             envLight.intensity = (0.12 + 0.68 * glowCurve) * lum * altFade;
-            // منحنى منفصل لإضاءة الرمل: يرتفع تدريجياً مع اشتعال النجمة ولا يعتمد على Bloom.
-            starTerrainLight.position.copy(distantGalaxyPos);
-            starTerrainLight.intensity = (0.08 + 2.55 * glowCurve) * lum * altFade;
-            starTerrainLight.color.setRGB(
-              0.68 + 0.18 * glowCurve,
-              0.58 + 0.12 * glowCurve,
-              0.98
-            );
             horizon.material.opacity = (0.03 + 0.19 * glowCurve) * lum * altFade;
             horizon.position.x = distantGalaxyPos.x * 2.2;
           } else {
-            envLight.intensity = 0;
-            starTerrainLight.intensity = 0;
-            horizon.material.opacity = 0;
+            envLight.intensity = 0; horizon.material.opacity = 0;
           }
         }
 
@@ -6587,8 +6991,7 @@ function v4Reset() {
         const SPIN = 3.15;
         const colorCore = new THREE.Color(0xffffff);
         const colorInnerPurple = new THREE.Color(0xe879f9);
-        const colorMidViolet = new THREE.Color(0x9333ea);
-        const colorOuterIndigo = new THREE.Color(0x4c1d95);
+        const colorMidViolet = new THREE.Color(0x9333ea);        const colorOuterIndigo = new THREE.Color(0x4c1d95);
 
         for (let i = 0; i < STAR_POINTS; i++) {
           const rNorm = Math.pow(Math.random(), 1.32);
@@ -6991,7 +7394,8 @@ function v4Reset() {
 
         gpuParticleMat = new THREE.ShaderMaterial({
           uniforms: {
-            uTime: galaxyUniforms.uTime,            uPixelRatio: galaxyUniforms.uPixelRatio,
+            uTime: galaxyUniforms.uTime,
+            uPixelRatio: galaxyUniforms.uPixelRatio,
             uTouchPoint: galaxyUniforms.uTouchPoint,
             uTouchStrength: galaxyUniforms.uTouchStrength,
             uBurnIntensity: galaxyUniforms.uBurnIntensity,
@@ -7164,7 +7568,7 @@ function v4Reset() {
          ===================================================================== */
       let state = 'LANDING';
       let warpElapsed = 0;
-      const WARP_DURATION = 32;
+      const WARP_DURATION = 44;
 
       let detonationElapsed = 0;
 
@@ -7586,7 +7990,6 @@ function v4Reset() {
         ptr.x += (ptr.tx - ptr.x) * k;
         ptr.y += (ptr.ty - ptr.y) * k;
         pglow.style.transform = 'translate3d(' + ptr.x + 'px,' + ptr.y + 'px,0) translate(-50%,-50%)';
-
         const nx = (ptr.x / fxW - 0.5) * 2, ny = (ptr.y / fxH - 0.5) * 2;
         const tk = dampFactor(6, dt);
         tilt.x += (nx - tilt.x) * tk;
@@ -7778,7 +8181,7 @@ function v4Reset() {
         const rawDt = (now - lastFrameTime) / 1000;
         lastFrameTime = now;
         // Clamp long scheduling gaps so background throttling cannot create a cinematic jump.
-        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
+        const dt = Math.min(Math.max(rawDt, 0.001), 0.033333);
         totalElapsedSec += dt;
         cineTick(dt);
         window.__starT.value = totalElapsedSec;
@@ -7847,6 +8250,7 @@ function v4Reset() {
         else if (state === 'WARP') {
           warpElapsed += dt;
           const t = Math.min(warpElapsed / WARP_DURATION, 1);
+          updateWarpAudio(t, dt);
           warpBarFill.style.width = (t * 100).toFixed(1) + '%';
           const pct = Math.round(t * 100);
           if (pct !== lastWarpPct) {
@@ -7861,14 +8265,14 @@ function v4Reset() {
           }
 
           warpMat.opacity = 0.92 * atSmooth(0.22, 0.58, t);
-          const speedBoost = 0.03 + Math.pow(t, 2.8) * 5.4;
+          const speedBoost = 0.025 + Math.pow(t, 2.45) * 4.6;
           const pos = warpGeo.attributes.position.array;
 
           for (let i = 0; i < WARP_LINE_COUNT; i++) {
             const idx = i * 6;
             const moveZ = warpVelocities[i] * speedBoost * dt;
             pos[idx + 2] += moveZ;
-            pos[idx + 5] = pos[idx + 2] - warpLengths[i] * (0.06 + Math.pow(t, 2.2) * 3.2 + Math.pow(t, 4.5) * 14);
+            pos[idx + 5] = pos[idx + 2] - warpLengths[i] * (0.06 + Math.pow(t, 2.0) * 2.7 + Math.pow(t, 4.2) * 12.5);
 
             if (pos[idx + 5] > 20) {
               const angle = Math.random() * Math.PI * 2;
@@ -7887,7 +8291,9 @@ function v4Reset() {
           warpGeo.attributes.position.needsUpdate = true;
 
           const pw = Math.pow(Math.max(0, (t - 0.78) / 0.22), 1.35);
-          camera.fov = (cine.cruiseFov0 || 66) + Math.sin(t * Math.PI) * 18 + 12 * pw;
+          const warpBaseFov = cine.cruiseFov0 || camera.fov;
+          const fovBuild = Math.pow(atSmooth(0.10, 0.94, t), 1.25);
+          camera.fov = warpBaseFov + 5.5 * fovBuild + Math.sin(t * Math.PI) * 7.5 + 7.5 * pw;
           if (!cine.hole) {
             window.__pinch.style.opacity = (pw * 0.94).toFixed(3);
             window.__vig.style.opacity = (0.12 + 0.14 * t + pw * 0.74).toFixed(3);
@@ -7907,6 +8313,7 @@ function v4Reset() {
             glitchLayer.style.opacity = '0';
             glitchLayer.style.transform = 'none';
             window.__pinch.style.opacity = '0';
+            stopWarpAudio();
             buildPurpleSpiralGalaxyLazy();
             state = 'GALAXY';
             isDragging = false;
@@ -7955,7 +8362,7 @@ function v4Reset() {
 
           // تحديث الصوت المكاني لقلب المجرة
           _coreWorldPos.set(0, 0, 0);
-          updateSpatialCoreAudio(0, 0, -currentZoomDist, camProx, galaxyUniforms.uBurnIntensity.value);
+          updateSpatialCoreAudio(0, 0, 0, camProx, galaxyUniforms.uBurnIntensity.value);
 
           // خطوة WebGPU Compute للجسيمات الكونية عند التوفر
           if (gpuParticleMat) gpuParticleMat.uniforms.uUseWebGPU.value = 0.0; // WebGL buffer remains GPU-resident; avoid asynchronous CPU readback stalls.
@@ -7990,7 +8397,8 @@ function v4Reset() {
             }).catch(function () { webgpuState.mapInFlight = false; });
           }
 
-          if (touchRippleStrength > 0.001) {            touchRippleStrength *= Math.exp(-3.4 * dt);
+          if (touchRippleStrength > 0.001) {
+            touchRippleStrength *= Math.exp(-3.4 * dt);
             galaxyUniforms.uTouchStrength.value = touchRippleStrength;
           }
 
@@ -8221,6 +8629,9 @@ function v4Reset() {
           }
         }
 
+        // تحديث موضع واتجاه المستمع بعد اكتمال حركة الكاميرا في هذا الإطار.
+        syncAudioListenerFromCamera();
+
         if (state !== 'RADIANT_MESSAGE') {
           if (composer && bloomPass && lensPass) {
             let targetBloom = 0.52, targetAb = 0.0008, targetWarp = 0.0, targetLens = 0.0, targetVol = 0.0;
@@ -8240,12 +8651,13 @@ function v4Reset() {
               if (window.__AXs && window.__AXs.active) { targetBloom += window.__AXs.bloomAdd; targetAb += window.__AXs.abAdd; }
             } else if (state === 'WARP') {
               const wt = Math.min(warpElapsed / WARP_DURATION, 1);
-              const late = Math.pow(Math.max(0, (wt - 0.78) / 0.22), 1.35);
-              targetBloom = 0.65 + 0.85 * Math.pow(wt, 1.8);
-              targetAb = 0.0012 + 0.011 * late;
-              targetWarp = late;
-              targetLens = cine.hole ? 0.85 : 0.22 * late;
-              targetVol = 0.35 + 0.4 * late;
+              const late = Math.pow(Math.max(0, (wt - 0.80) / 0.20), 1.55);
+              targetBloom = 0.52 + 0.48 * Math.pow(wt, 1.65);
+              targetAb = 0.0009 + 0.0048 * late;
+              targetWarp = 0.72 * late;
+              // عدسة جاذبية متدرجة حول مركز المجرة، لا مجرد زيادة لونية عند نهاية المؤقت.
+              targetLens = cine.hole ? 0.82 : 0.08 + 0.46 * Math.pow(late, 1.25);
+              targetVol = 0.24 + 0.34 * late;
             } else if (state === 'GALAXY' || state === 'REASSEMBLE') {
               const burn = galaxyUniforms ? galaxyUniforms.uBurnIntensity.value : 0;
               const prox = galaxyUniforms ? galaxyUniforms.uCamProximity.value : 0;
@@ -8361,8 +8773,10 @@ function v4Reset() {
           if (finalFrameHandle) cancelAnimationFrame(finalFrameHandle);
           finalFrameHandle = 0;
           fLoop = false;
+          if (audioCtx && audioCtx.state === 'running') audioCtx.suspend().catch(function () {});
           return;
         }
+        if (audioCtx && audioCtx.state === 'suspended' && ambientStarted) audioCtx.resume().catch(function () {});
         lastFrameTime = performance.now();
         if (!mainLoopActive) {
           mainLoopActive = true;
@@ -8379,13 +8793,15 @@ function v4Reset() {
         event.preventDefault();
         mainLoopActive = false;
         if (mainFrameHandle) cancelAnimationFrame(mainFrameHandle);
+        showRuntimeFallback('فُقد اتصال الرسوميات مؤقتاً', 'يحاول المتصفح استعادة سياق WebGL. لا تغلق الصفحة أثناء محاولة الاستعادة.');
       }, false);
       renderer.domElement.addEventListener('webglcontextrestored', function () {
         if (document.hidden) return;
         lastFrameTime = performance.now();
         mainLoopActive = true;
-        mainFrameHandle = requestAnimationFrame(animate);
         syncViewport();
+        clearRuntimeFallback();
+        mainFrameHandle = requestAnimationFrame(animate);
       }, false);
 
       syncViewport();
