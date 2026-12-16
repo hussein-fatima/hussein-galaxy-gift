@@ -997,8 +997,7 @@
 
 
     #btn-yes:hover {
-      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);
-    }
+      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);    }
 
 
     #btn-no {
@@ -1997,8 +1996,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       }
 
       function showBubble(msg, btn, follow) {
-        elBubble.classList.remove('in');
-        if (typeof gsap !== 'undefined') {
+        elBubble.classList.remove('in');        if (typeof gsap !== 'undefined') {
           gsap.fromTo(elBubble, { y: 18, scale: 0.94 }, { y: 0, scale: 1, duration: 0.78, delay: 0.14, ease: 'power3.out', overwrite: 'auto' });
         }
         setTimeout(function () {
@@ -2997,8 +2995,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         /* =====================  درب التبانة والعناقيد (كشف الفضاء)  ===================== */
         const MW_FRAG = [
           'varying vec3 vDir;uniform float uOp,uT;',
-          'float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}',
-          'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
+          'float hs(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}',          'float vn3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);',
           ' return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),',
           '            mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}',
           'float fb3(vec3 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*vn3(p);p=p*2.03+vec3(1.7,9.2,3.1);a*=.5;}return s;}',
@@ -3969,7 +3966,12 @@ function v4Reset() {
 
       function startCruise() {
         hideBubble(); cine.stage = 'cruise'; cine.t = 0; cine.wst = true;
+        // لقطة مرجعية كاملة للكاميرا؛ أول إطار من الرحلة يبدأ من نفس الموضع والاتجاه والعدسة.
         cine.cruiseP0 = camera.position.clone();
+        cine.cruiseQ0 = camera.quaternion.clone();
+        cine.cruiseFov0 = camera.fov;
+        cine.cruiseNear0 = camera.near;
+        cine.cruiseFar0 = camera.far;
         state = 'WARP'; warpElapsed = 0; warpGroup.visible = true; warpHud.classList.add('visible');
         playPing(523.25, 1.2, 0.08); sfxCruise(); playWarpJumpSound(WARP_DURATION);
       }
@@ -3977,16 +3979,22 @@ function v4Reset() {
       function cruiseFrame(dt) {
         const A = atmo, t = totalElapsedSec, wt = Math.min(warpElapsed / WARP_DURATION, 1);
         const p0 = cine.cruiseP0 || camera.position;
+        const q0 = cine.cruiseQ0 || camera.quaternion;
         const fullDir = AT.G.clone().sub(p0), totalDist = fullDir.length(); fullDir.normalize();
         const travel = 0.22 * wt + 0.78 * Math.pow(wt, 2.0);
         const targetDist = Math.max(160, totalDist - (totalDist - 160) * travel);
         camera.position.copy(AT.G).addScaledVector(fullDir, -targetDist);
+        // لا يُفرض lookAt في لحظة الضغط: يبدأ توجيه العدسة من Quaternion المحفوظ ويتدرج بسلاسة.
         camera.lookAt(AT.G);
+        const targetQ = camera.quaternion.clone();
+        const orientK = atSmooth(0.015, 0.24, wt);
+        camera.quaternion.copy(q0).slerp(targetQ, orientK);
+        camera.fov = (cine.cruiseFov0 || 66) + 2.5 * atSmooth(0.18, 0.82, wt);
+        camera.updateProjectionMatrix();
         A.skyDome.position.copy(camera.position);
         atPar();
 
-        const celFade = 1 - atSmooth(0.18, 0.52, wt);
-        A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = celFade > 0.01;
+        const celFade = 1 - atSmooth(0.18, 0.52, wt);        A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = celFade > 0.01;
         if (celFade > 0.01) {
           A.earthMat.uniforms.uOp.value = celFade; A.clMat.uniforms.uOp.value = 0.82 * celFade;
           A.shell.material.uniforms.uO.value = celFade;
@@ -4217,6 +4225,15 @@ function v4Reset() {
         galaxyInteract.surge *= Math.exp(-2.4 * dt);
 
         const k = cine.lightK; const dvE = cine.stage === 'dive' ? cine.dive * cine.dive * (3 - 2 * cine.dive) : 0;
+        if (cine.stage === 'light') {
+          const cueMarks = [0.10, 0.25, 0.43, 0.63, 0.84];
+          if (cine.starCueIndex == null) cine.starCueIndex = 0;
+          while (cine.starCueIndex < cueMarks.length && k >= cueMarks[cine.starCueIndex]) {
+            const ci = cine.starCueIndex++;
+            // نبضات قصيرة منخفضة المستوى: إشارات ترقب، لا صفارات رقمية حادة.
+            playPing(310 + ci * 86, 0.72, 0.018 + ci * 0.004);
+          }
+        }
         const interactiveBoost = 1.0 + galaxyInteract.hover * 0.36 + galaxyInteract.surge * 0.65;
         const pulseBeat = (0.93 + 0.07 * Math.sin(t * 2.2) + 0.03 * Math.cos(t * 3.7)) * interactiveBoost;
 
@@ -4976,8 +4993,7 @@ function v4Reset() {
       );
 
       function createStarFlareTexture() {
-        const size = 128;
-        const c = document.createElement('canvas');
+        const size = 128;        const c = document.createElement('canvas');
         c.width = size;
         c.height = size;
         const ctx = c.getContext('2d');
@@ -5976,8 +5992,7 @@ function v4Reset() {
           depthWrite: false
         })
       );
-      distantGalaxyCorePoint.position.copy(distantGalaxyPos);
-      distantGalaxyCorePoint.scale.set(2, 2, 1);
+      distantGalaxyCorePoint.position.copy(distantGalaxyPos);      distantGalaxyCorePoint.scale.set(2, 2, 1);
       distantGalaxyCorePoint.renderOrder = 4;
       landingGroup.add(distantGalaxyCorePoint);
 
@@ -6162,6 +6177,10 @@ function v4Reset() {
 
         /* ---------- تفاعل مع البيئة: إضاءة الكثبان، توهج الأفق ---------- */
         const envLight = new THREE.PointLight(0x9a7cff, 0, 3200, 0.9); landingGroup.add(envLight);   // يبقى مرئياً بشدة صفر لتجنب إعادة تجميع المواد لاحقاً
+      // ضوء النجمة الفعلي: مصدر ضوئي مستقل عن خامات وهج النجمة، كي ينعكس على تضاريس الرمل نفسها.
+      const starTerrainLight = new THREE.PointLight(0xc8b2ff, 0, 3600, 1.65);
+      starTerrainLight.position.set(0, 760, -1450);
+      landingGroup.add(starTerrainLight);
         const horizon = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x5a49d8, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
         horizon.position.set(0, 18, -362); horizon.scale.set(640, 150, 1); horizon.renderOrder = 1; landingGroup.add(horizon);
 
@@ -6277,10 +6296,20 @@ function v4Reset() {
           if (altFade > 0.005) {
             envLight.position.copy(distantGalaxyPos);
             envLight.intensity = (0.12 + 0.68 * glowCurve) * lum * altFade;
+            // منحنى منفصل لإضاءة الرمل: يرتفع تدريجياً مع اشتعال النجمة ولا يعتمد على Bloom.
+            starTerrainLight.position.copy(distantGalaxyPos);
+            starTerrainLight.intensity = (0.08 + 2.55 * glowCurve) * lum * altFade;
+            starTerrainLight.color.setRGB(
+              0.68 + 0.18 * glowCurve,
+              0.58 + 0.12 * glowCurve,
+              0.98
+            );
             horizon.material.opacity = (0.03 + 0.19 * glowCurve) * lum * altFade;
             horizon.position.x = distantGalaxyPos.x * 2.2;
           } else {
-            envLight.intensity = 0; horizon.material.opacity = 0;
+            envLight.intensity = 0;
+            starTerrainLight.intensity = 0;
+            horizon.material.opacity = 0;
           }
         }
 
@@ -6962,8 +6991,7 @@ function v4Reset() {
 
         gpuParticleMat = new THREE.ShaderMaterial({
           uniforms: {
-            uTime: galaxyUniforms.uTime,
-            uPixelRatio: galaxyUniforms.uPixelRatio,
+            uTime: galaxyUniforms.uTime,            uPixelRatio: galaxyUniforms.uPixelRatio,
             uTouchPoint: galaxyUniforms.uTouchPoint,
             uTouchStrength: galaxyUniforms.uTouchStrength,
             uBurnIntensity: galaxyUniforms.uBurnIntensity,
@@ -7859,7 +7887,7 @@ function v4Reset() {
           warpGeo.attributes.position.needsUpdate = true;
 
           const pw = Math.pow(Math.max(0, (t - 0.78) / 0.22), 1.35);
-          camera.fov = 58 + Math.sin(t * Math.PI) * 24 + 12 * pw;
+          camera.fov = (cine.cruiseFov0 || 66) + Math.sin(t * Math.PI) * 18 + 12 * pw;
           if (!cine.hole) {
             window.__pinch.style.opacity = (pw * 0.94).toFixed(3);
             window.__vig.style.opacity = (0.12 + 0.14 * t + pw * 0.74).toFixed(3);
@@ -7962,8 +7990,7 @@ function v4Reset() {
             }).catch(function () { webgpuState.mapInFlight = false; });
           }
 
-          if (touchRippleStrength > 0.001) {
-            touchRippleStrength *= Math.exp(-3.4 * dt);
+          if (touchRippleStrength > 0.001) {            touchRippleStrength *= Math.exp(-3.4 * dt);
             galaxyUniforms.uTouchStrength.value = touchRippleStrength;
           }
 
