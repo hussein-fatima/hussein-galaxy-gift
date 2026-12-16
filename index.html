@@ -5940,7 +5940,7 @@ function v4Reset() {
         }
 
         // ظلال الكثبان (القمر) + حجب ضوء النجمة: تتبّع إشعاعي على شبكة خشنة بإحداثيات عالمية ثم استيفاء، فلا تظهر فواصل بين الـ Tiles.
-        const gxN = Math.min(segX, 34), gzN = Math.min(segZ, 44);
+        const gxN = Math.min(segX, 48), gzN = Math.min(segZ, 64);
         const baked = bakeDuneShadowGrids(centerX, centerZ, width, depth, gxN, gzN, evalDuneHeight);
         const shGrid = baked.moon, starGrid = baked.star;
 
@@ -6153,23 +6153,31 @@ function v4Reset() {
               float nl = max(dot(normalize(normal), Lv), 0.0);                 // يشمل التفاصيل المجهرية للحبيبات والتموجات
               float nlGeo = max(dot(normalize(vDesertWorldNormal), Lw), 0.0);  // جوانب الكثبان والمنحدرات
               float starAtt = pow(max(0.0, 1.0 - starDistance / 3150.0), 1.6);
-              float vis = mix(0.22, 1.0, vStarVis);                            // حجب الكثبان (مخبوز)
+              // تنعيم انتقال حجب النجمة حتى لا تتحول شبكة الحجب المستوفاة إلى مربعات ظاهرة.
+              float starVisibility = smoothstep(0.06, 0.96, vStarVis);
+              float vis = mix(0.48, 1.0, starVisibility);
               float pk = smoothstep(0.55, 1.0, uStarPower);
               vec3 warm = mix(vec3(1.00, 0.66, 0.30), vec3(1.00, 0.82, 0.52), pk);   // عنبري → ذهبي فاتح عند الذروة فقط
               float direct = (0.62 * pow(nl, 1.25) + 0.38 * nlGeo) * starAtt * uStarPower * vis;
               vec3 lit = warm * diffuseColor.rgb * direct * 3.3;
               // ارتداد غير مباشر دافئ يملأ الظلال بالبني
-              lit += vec3(0.20, 0.125, 0.065) * starAtt * uStarPower * (0.35 + 0.65 * vStarVis) * 0.42;
-              // لمعان متفاوت لحبيبات متفرقة (يظهر للحظات ويتلاشى مع المسافة)
-              vec2 gcell = floor(vDesertWorldPos.xz * 17.0);
-              float gid = desertHash(gcell);
-              float gtw = pow(max(0.0, sin(uTime * (1.1 + gid * 2.4) + gid * 40.0)), 6.0);
+              lit += vec3(0.20, 0.125, 0.065) * starAtt * uStarPower * mix(0.48, 1.0, starVisibility) * 0.42;
+              // لمعان حبيبي مستمر مكانياً: بلا خلايا floor أو حدود مربعة تقطع الإضاءة.
+              vec2 grainCoord = vDesertWorldPos.xz * 0.11;
+              float gid = desertNoise(grainCoord + vec2(3.7, 9.1));
+              float gtw = pow(max(0.0, sin(uTime * (1.1 + gid * 2.4) + gid * 40.0)), 5.0);
               vec3 Vw = normalize(cameraPosition - vDesertWorldPos);
               vec3 Hw = normalize(Lw + Vw);
-              vec3 gN = normalize(vDesertWorldNormal + (vec3(desertHash(gcell + 3.7), desertHash(gcell + 9.1), desertHash(gcell + 5.3)) - 0.5) * 1.2);
-              float gspec = pow(max(dot(gN, Hw), 0.0), 48.0);
+              vec3 grainNormal = vec3(
+                desertNoise(grainCoord + vec2(5.3, 1.7)),
+                desertNoise(grainCoord + vec2(2.1, 8.4)),
+                desertNoise(grainCoord + vec2(9.2, 4.6))
+              );
+              vec3 gN = normalize(vDesertWorldNormal + (grainNormal - 0.5) * 0.34);
+              float gspec = pow(max(dot(gN, Hw), 0.0), 36.0);
               float gnear = 1.0 - smoothstep(70.0, 460.0, dView);
-              lit += vec3(1.0, 0.86, 0.60) * step(0.78, gid) * gtw * gspec * gnear * starAtt * uStarPower * uStarPower * vis * 1.35;
+              float glintMask = smoothstep(0.62, 0.92, gid);
+              lit += vec3(1.0, 0.86, 0.60) * glintMask * gtw * gspec * gnear * starAtt * uStarPower * uStarPower * vis * 0.82;
               // ضغط ناعم يمنع احتراق الخامة إلى الأبيض مع الحفاظ على لونها
               lit = lit / (1.0 + lit * 0.55);
               totalEmissiveRadiance += lit * 1.18;
