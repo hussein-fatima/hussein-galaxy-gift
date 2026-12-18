@@ -4,7 +4,6 @@
 <!-- V42 Stage 8: coordinated ground-sky/atmosphere crossfade and altitude-aware cloud strata. -->
 <!-- V42 Stage 8: refined orbital establishing-shot composition and deterministic day/night terminator. -->
 <!-- v37 phase6: إصلاح ابيضاض الصحراء، نجمة أشعة نابضة بلا أجسام ولا ذرات، إضاءة تربيع عكسي متزامنة، تناثر رمال GPU تفاعلي، رسالة بعد اكتمال التوهج، علاج توهج نجوم المنتصف -->
-<!-- V63 Desert Microphysics: near-field third grain layer (per-grain hue, inter-grain gaps, directional micro self-shadow, grain normals, glints), distance-faded. -->
 <!-- V61: steps 2-5 only — desert micro-albedo, deep-space depth shells, velocity-coupled camera bank, volumetric galaxy gas veil. Primary star intentionally unchanged. -->
 <!-- V60: unified constant-pace emergence curve + physical star-spectrum reflection over the whole desert (no flat tint) | V59: 30s emergence, omni-directional dense rays + chromatic glow | V58: slow 38s emergence, short rays, borderless pulsing glow, desert light follows star growth | V57 Batch 3b: STAR REBUILT FROM ZERO (single point-source shader: tiny dot -> core + power-law halo + irregular rays; all discs/rings/spheres hidden) -->
 <!-- V57 Batch 3: GRADUAL STELLAR EMERGENCE (slower C2 stages, sphere fades in late, irregular calm pulse, longer irregular rays) -->
@@ -58,7 +57,7 @@ window.__errLog = function(e) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>Galaxy V61 — 60FPS Clean [No Chromatic/Blur] هدية خاصة من حسين إلى حسين</title>
+  <title>Galaxy V84 — Restored Core Systems [Full Recovery] هدية خاصة من حسين إلى حسين</title>
   <meta name="claude:search" content="تجربة هدية كونية تفاعلية ثلاثية الأبعاد: صحراء ليلية، ضوء بنفسجي غامض، رحلة عبر الغلاف الجوي والفضاء بسرعة الضوء، ثقب أسود، ثم مجرة حلزونية تنفجر عند لمس قلبها. نصوص عربية بخط بكسلي متوهج وأزرار ثلاثية الأبعاد." />
 
   <!-- خط القاهرة العربي الأصيل للرسم البكسلي والوضوح التام -->
@@ -1468,10 +1467,81 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ambientStarted = true;
             startAmbientSpaceDrone();
             startSpaceAtmosphere();
+            initDesertAudio();
           }
         } catch (e) {
           // تجاهل أي تقييد متصفح مؤقت
         }
+      }
+
+      /* V71: محرك الصوت المكاني للصحراء (رياح صحراوية + حفيف رمال + صوت ظهور النجمة + تحول المادة لطاقة) */
+      let desertAudioNode = null;
+      function initDesertAudio() {
+        if (!audioCtx || !masterGain || desertAudioNode) return;
+        try {
+          const ctx = audioCtx, now = ctx.currentTime;
+          const bus = ctx.createGain(); bus.gain.value = 0.0001; bus.connect(masterGain);
+          const windSrc = ctx.createBufferSource(); windSrc.buffer = makeNoiseBuffer(6); windSrc.loop = true;
+          const windFilt = ctx.createBiquadFilter(); windFilt.type = 'bandpass'; windFilt.frequency.value = 210; windFilt.Q.value = 0.9;
+          const windGain = ctx.createGain(); windGain.gain.value = 0.04;
+          windSrc.connect(windFilt); windFilt.connect(windGain); windGain.connect(bus); windSrc.start(now);
+
+          const sandSrc = ctx.createBufferSource(); sandSrc.buffer = makeNoiseBuffer(4); sandSrc.loop = true;
+          const sandFilt = ctx.createBiquadFilter(); sandFilt.type = 'bandpass'; sandFilt.frequency.value = 3400; sandFilt.Q.value = 1.6;
+          const sandGain = ctx.createGain(); sandGain.gain.value = 0.006;
+          sandSrc.connect(sandFilt); sandFilt.connect(sandGain); sandGain.connect(bus); sandSrc.start(now);
+
+          desertAudioNode = { bus: bus, windFilt: windFilt, windGain: windGain, sandFilt: sandFilt, sandGain: sandGain };
+        } catch (e) { if (window.__errLog) window.__errLog(e); }
+      }
+      function updateDesertAudio(gustLevel, starPower, active) {
+        if (!audioCtx || !desertAudioNode) return;
+        const now = audioCtx.currentTime;
+        const on = active && !muted;
+        desertAudioNode.bus.gain.setTargetAtTime(on ? 0.85 : 0.0001, now, on ? 0.25 : 0.45);
+        if (!on) return;
+        const g = Math.max(0, Math.min(1.5, gustLevel || 0));
+        const sp = Math.max(0, Math.min(1, starPower || 0));
+        desertAudioNode.windFilt.frequency.setTargetAtTime(165 + g * 240 + sp * 120, now, 0.22);
+        desertAudioNode.windGain.gain.setTargetAtTime(0.030 + 0.042 * g + 0.025 * sp, now, 0.22);
+        desertAudioNode.sandFilt.frequency.setTargetAtTime(2800 + sp * 1400 + g * 650, now, 0.18);
+        desertAudioNode.sandGain.gain.setTargetAtTime(0.004 + 0.014 * sp + 0.010 * g, now, 0.18);
+      }
+      let lastSandRustleAt = 0;
+      function playSandRustle(panX, intensity) {
+        if (!audioCtx || !masterGain || muted) return;
+        const nowMs = performance.now();
+        if (nowMs - lastSandRustleAt < 110) return;
+        lastSandRustleAt = nowMs;
+        try {
+          const t = audioCtx.currentTime;
+          const src = audioCtx.createBufferSource(); src.buffer = makeNoiseBuffer(0.45);
+          const bp = audioCtx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(2400, t); bp.frequency.exponentialRampToValueAtTime(4200, t + 0.18); bp.Q.value = 1.4;
+          const gn = audioCtx.createGain(); gn.gain.setValueAtTime(0.0001, t); gn.gain.linearRampToValueAtTime(0.035 * Math.min(1.2, intensity || 0.7), t + 0.03); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.36);
+          src.connect(bp); bp.connect(gn);
+          if (audioCtx.createStereoPanner) {
+            const p = audioCtx.createStereoPanner(); p.pan.setValueAtTime(Math.max(-1, Math.min(1, panX || 0)), t);
+            gn.connect(p); p.connect(masterGain);
+          } else gn.connect(masterGain);
+          src.start(t); src.stop(t + 0.40);
+        } catch (e) { if (window.__errLog) window.__errLog(e); }
+      }
+      function playMatterTransformAudio() {
+        if (!audioCtx || !masterGain || muted) return;
+        try {
+          const t = audioCtx.currentTime, rv = getReverb();
+          [329.63, 493.88, 659.25, 987.77].forEach(function (freq, idx) {
+            const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = idx % 2 ? 'sine' : 'triangle';
+            o.frequency.setValueAtTime(freq * 0.75, t + idx * 0.08);
+            o.frequency.exponentialRampToValueAtTime(freq * 1.15, t + 2.8 + idx * 0.15);
+            g.gain.setValueAtTime(0.0001, t + idx * 0.08);
+            g.gain.linearRampToValueAtTime(0.024, t + 0.55 + idx * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 3.4);
+            o.connect(g); g.connect(rv); g.connect(masterGain);
+            o.start(t + idx * 0.08); o.stop(t + 3.5);
+          });
+        } catch (e) { if (window.__errLog) window.__errLog(e); }
       }
 
       function startAmbientSpaceDrone() {
@@ -2526,10 +2596,10 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         A.groundDust = new THREE.Points(dustGeo, A.groundDustMat);
         A.groundDust.frustumCulled = false; g.add(A.groundDust);
 
-        /* 3. طبقة الهواء الكثيف: سحب حجمية إجرائية متعددة الارتفاعات (GLSL FBM) */
+        /* 3. طبقة الهواء الكثيف: سحب حجمية إجرائية متعددة الارتفاعات (GLSL FBM + تشتت شمس أمامي) */
         const cloudVert = 'varying vec2 vUv;varying vec3 vW;void main(){vUv=uv;vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
         const cloudFrag = [
-          'varying vec2 vUv;varying vec3 vW;uniform float uT,uOp,uSeed;uniform vec3 uColA,uColB;',
+          'varying vec2 vUv;varying vec3 vW;uniform float uT,uOp,uSeed;uniform vec3 uColA,uColB,uSunDir;',
           'float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
           'float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}',
           'float fbm2(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*vn2(p);p=p*2.05+vec2(1.7,9.2);a*=.5;}return s;}',
@@ -2548,7 +2618,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' float rim=smoothstep(.38,.70,n)*(1.-smoothstep(.67,.93,n));',
           ' vec2 texel=vec2(.006,0.);float grad=fbm2(q+texel)-fbm2(q-texel);',
           ' vec3 normal=normalize(vec3(-grad*2.4,1.,(fbm2(q+texel.yx)-fbm2(q-texel.yx))*2.4));',
-          ' vec3 lightDir=normalize(vec3(-.48,.78,.40));',
+          ' vec3 lightDir=normalize(uSunDir);',
+          ' vec3 viewDir=normalize(cameraPosition-vW);',
+          ' float sunForward=pow(max(0.,dot(-viewDir,lightDir)),4.5);',
           ' float diffuse=max(0.,dot(normal,lightDir));',
           ' float phase=pow(max(0.,dot(normal,lightDir)),2.2);',
           ' float shadowNoise=fbm2(q*1.35+vec2(.11,-.17));',
@@ -2556,6 +2628,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           ' vec3 col=mix(uColA,uColB,smoothstep(.36,.84,n));',
           ' col*=selfShade;',
           ' col+=vec3(.30,.34,.39)*rim*(.16+.42*hole);',
+          ' col+=vec3(.95,.78,.56)*sunForward*(1.-body*.45)*.18*hole;',
           ' col+=vec3(.24,.31,.43)*phase*.16+vec3(.12,.15,.20)*pow(max(0.,dot(normal,lightDir)),5.)*.12;',
           ' float alpha=d*uOp*(.28+.72*hole)*clamp(.82+.22*erosion,.65,1.0);',
           ' gl_FragColor=vec4(col,alpha);',
@@ -2564,7 +2637,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         [[260, 2400, 0x292a31, 0x8b8174, 0.7], [430, 2800, 0x263343, 0x7c8993, 1.9], [640, 3300, 0x20334c, 0x8497aa, 3.7], [880, 3800, 0x192b45, 0x71869d, 5.1], [1160, 4200, 0x14223a, 0x5d728d, 6.8], [1480, 4600, 0x101b31, 0x4c607d, 8.3]].forEach(function (cfg) {
           const mat = new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, side: THREE.DoubleSide,
-            uniforms: { uT: { value: 0 }, uOp: { value: 0 }, uSeed: { value: cfg[4] }, uColA: { value: new THREE.Color(cfg[2]) }, uColB: { value: new THREE.Color(cfg[3]) } },
+            uniforms: { uT: { value: 0 }, uOp: { value: 0 }, uSeed: { value: cfg[4] }, uColA: { value: new THREE.Color(cfg[2]) }, uColB: { value: new THREE.Color(cfg[3]) }, uSunDir: { value: AT.SUN_POS.clone().normalize() } },
             vertexShader: cloudVert, fragmentShader: cloudFrag
           });
           const mesh = new THREE.Mesh(new THREE.PlaneGeometry(cfg[1], cfg[1]), mat);
@@ -2643,7 +2716,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float cityCluster=smoothstep(.54,.78,fbm3(vL*16.))*pow(max(0.0,vn3(vL*48.)),3.4);',
             ' float cityCoastal=cityCluster*smoothstep(.49,.65,cont)*(1.-smoothstep(.68,.88,elev))*(1.-ice);',
             ' float night=1.0-smoothstep(-.24,.04,ndl);',
-            ' vec3 nightCol=surf*.025+vec3(1.,.78,.42)*cityCoastal*night*2.25;',
+            ' float polarAur=exp(-pow((lat-.76)/.08,2.0))*smoothstep(.35,.72,fbm3(vL*9.0+vec3(uT*.03,0.,-uT*.02)))*night;',
+            ' vec3 aurTint=mix(vec3(.14,.82,.64),vec3(.52,.32,.95),fbm3(vL*14.0+uT*.04));',
+            ' vec3 nightCol=surf*.028+vec3(1.,.78,.42)*cityCoastal*night*2.25+aurTint*polarAur*0.85;',
             ' vec3 col=mix(nightCol,dayCol,day)+vec3(.20,.58,1.)*rim*(.28+.95*max(ndl+.25,0.));',
             ' gl_FragColor=vec4(col,uOp);',
             '}'
@@ -2709,16 +2784,17 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float hB=moonHeight(normalize(vL+B*.012));',
             ' vec3 nPert=normalize(N+(T*(h0-hT)+B*(h0-hB))*4.4);',
             ' float maria=smoothstep(.38,.64,fbm3(vL*2.4+vec3(.3,.7,-.2)));',
-            ' float regolith=fbm3(vL*28.);',
+            ' float regolith=fbm3(vL*34.);',
+            ' float microPits=smoothstep(.66,.86,fbm3(vL*24.+vec3(4.1,1.7,8.3)))*.16;',
             ' float rays=smoothstep(.66,.90,fbm3(vL*5.2+h0*.45))*.14;',
-            ' vec3 mareCol=vec3(.24,.25,.28);',
-            ' vec3 highCol=vec3(.66,.65,.62);',
-            ' vec3 albedo=mix(mareCol,highCol,maria)*(.86+.26*regolith)+vec3(rays);',
+            ' vec3 mareCol=vec3(.22,.23,.26);',
+            ' vec3 highCol=vec3(.68,.67,.63);',
+            ' vec3 albedo=mix(mareCol,highCol,maria)*(.86+.26*regolith-microPits)+vec3(rays);',
             ' float ndl=max(dot(nPert,L),0.);',
-            ' float softTerm=smoothstep(-.06,.22,dot(N,L));',
-            ' float lommel=pow(max(0.0,ndl),.78)*softTerm;',
-            ' float earthGlow=max(dot(N,E),0.)*0.08*(1.-softTerm);',
-            ' vec3 col=albedo*(lommel*1.62+earthGlow*vec3(.36,.58,1.)+.045);',
+            ' float softTerm=smoothstep(-.05,.20,dot(N,L));',
+            ' float lommel=pow(max(0.0,ndl),.74)*softTerm;',
+            ' float earthGlow=max(dot(N,E),0.)*0.10*(1.-softTerm);',
+            ' vec3 col=albedo*(lommel*1.66+earthGlow*vec3(.36,.58,1.)+.035);',
             ' float rim=pow(max(0.0,1.-max(dot(N,V),0.)),4.2)*softTerm*.22;',
             ' gl_FragColor=vec4(col+vec3(rim),uOp);',
             '}'
@@ -2771,8 +2847,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' float ndv=clamp(dot(-vN,V),0.,1.);',
             ' float rim=smoothstep(0.,.38,ndv)*pow(max(0.,.86-ndv),2.0);',
             ' float flare=smoothstep(.28,.82,fbm3(vL*4.8+vec3(uT*.07,-uT*.05,uT*.04)));',
-            ' vec3 col=mix(vec3(1.1,.38,.06),vec3(1.25,.88,.42),flare);',
-            ' gl_FragColor=vec4(col*rim*(.65+1.15*flare)*uOp,1.);',
+            ' float streamers=pow(max(0.,sin(atan(vL.y,vL.x)*9.0+fbm3(vL*3.2)*3.5+uT*.08)),4.0)*0.45;',
+            ' vec3 col=mix(vec3(1.1,.38,.06),vec3(1.25,.88,.42),flare+streamers*0.4);',
+            ' gl_FragColor=vec4(col*rim*(.65+1.15*flare+streamers)*uOp,1.);',
             '}'
           ].join('\n')
         });
@@ -2801,19 +2878,57 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         A.mega = atMega(500000, 5000, 12000, true); g.add(A.mega);
         A.mega.material.uniforms.uBr.value = 0.14; A.mega.material.uniforms.uSz.value = 0.38;   /* نجوم بعيدة نقطية واضحة دون طغيان على الأجرام */
 
-        const nebTex = function (cols) {
-          const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); x.translate(256, 256);
-          for (let i = 0; i < 48; i++) {
-            const a = Math.random() * 6.283, d = Math.pow(Math.random(), 0.78) * 165, px = Math.cos(a) * d, py = Math.sin(a) * d * 0.6, r = 48 + Math.random() * 100, q = x.createRadialGradient(px, py, 0, px, py, r), col = cols[(Math.random() * cols.length) | 0];
-            q.addColorStop(0, 'rgba(' + col + ',.11)'); q.addColorStop(0.55, 'rgba(' + col + ',.04)'); q.addColorStop(1, 'rgba(' + col + ',0)');
-            x.fillStyle = q; x.fillRect(px - r, py - r, r * 2, r * 2);
-          }
-          const t = new THREE.CanvasTexture(c); t.anisotropy = 2; return t;
-        };
-        [[-2800, 4300, -5600, 4400, ['90,70,220', '130,85,245']], [3100, 4700, -5800, 4800, ['45,85,205', '75,110,235']], [-3600, 5100, -4200, 3600, ['180,105,140', '110,75,210']]].forEach(function (d, i) {
-          const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: nebTex(d[4]), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, rotation: i * 1.1 }));
-          sp.userData.p = new THREE.Vector3(d[0], d[1], d[2]); sp.position.copy(sp.userData.p); sp.scale.set(d[3], d[3] * 0.72, 1); sp.renderOrder = -12;
-          A.neb.push(sp); g.add(sp);
+        /* V68: سدم فضائية حجمية ثلاثية الأبعاد متعددة الطبقات (Shader FBM + خيوط غازية + تفاعل إضاءة) */
+        const deepNebVert = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}';
+        const deepNebFrag = [
+          'varying vec2 vUv;uniform float uT,uOp,uSeed;uniform vec3 uColA,uColB,uColC;',
+          'float hn(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+45.32);return fract(p.x*p.y);}',
+          'float vnn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hn(i),hn(i+vec2(1.,0.)),f.x),mix(hn(i+vec2(0.,1.)),hn(i+vec2(1.,1.)),f.x),f.y);}',
+          'float fbmN(vec2 p){float s=0.,a=.5;mat2 m=mat2(.8,-.6,.6,.8);for(int i=0;i<5;i++){s+=a*vnn(p);p=m*p*2.04+vec2(1.7,9.2);a*=.5;}return s;}',
+          'void main(){',
+          ' vec2 p=(vUv-.5)*2.0;float r=length(p);if(r>1.0)discard;',
+          ' float edge=pow(1.0-smoothstep(0.28,1.0,r),1.45);',
+          ' vec2 q=p*2.4+vec2(uSeed*3.1,uSeed*1.7);',
+          ' float warp=fbmN(q*1.3+vec2(uT*0.008,-uT*0.006));',
+          ' float body=fbmN(q+warp*1.15);',
+          ' float fil=pow(max(0.0,1.0-abs(fbmN(q*2.6+warp*1.4)*2.0-1.0)),3.2);',
+          ' float darkLane=smoothstep(0.46,0.72,fbmN(q*1.9-vec2(2.4,5.1)));',
+          ' float dens=smoothstep(0.24,0.82,body)*edge*(1.0-darkLane*0.52);',
+          ' vec3 col=mix(uColA,uColB,smoothstep(0.25,0.75,body));',
+          ' col=mix(col,uColC,clamp(fil*0.85,0.0,1.0));',
+          ' float coreGlow=exp(-r*r*4.2)*0.35;',
+          ' gl_FragColor=vec4(col*(dens*0.95+fil*0.42*edge+coreGlow)*uOp*2.2,clamp(dens*uOp*2.2,0.0,1.0));',
+          '}'
+        ].join('\n');
+        [
+          [-2800, 4300, -5600, 4400, 0x3b2d8a, 0x7a4ee8, 0xc4b5fd, 1.3],
+          [3100, 4700, -5800, 4800, 0x1e3a8a, 0x4f7df3, 0x93c5fd, 3.7],
+          [-3600, 5100, -4200, 3600, 0x6b21a8, 0xc068c8, 0xf5d0fe, 5.9],
+          [1600, 5600, -7100, 5200, 0x312e81, 0x6d5ce8, 0xf0abfc, 8.2]
+        ].forEach(function (d, i) {
+          const nMat = new THREE.ShaderMaterial({
+            transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+            uniforms: {
+              uT: { value: 0 }, uOp: { value: 0 }, uSeed: { value: d[7] },
+              uColA: { value: new THREE.Color(d[4]) }, uColB: { value: new THREE.Color(d[5]) }, uColC: { value: new THREE.Color(d[6]) }
+            },
+            vertexShader: deepNebVert, fragmentShader: deepNebFrag
+          });
+          const mesh = new THREE.Mesh(new THREE.PlaneGeometry(d[3], d[3] * 0.72), nMat);
+          mesh.userData.p = new THREE.Vector3(d[0], d[1], d[2]);
+          mesh.position.copy(mesh.userData.p);
+          mesh.rotation.set((i % 2 ? 0.14 : -0.12), (i - 1.5) * 0.18, i * 0.85);
+          mesh.renderOrder = -12;
+          mesh.frustumCulled = false;
+          Object.defineProperty(nMat, 'opacity', {
+            get: function () { return this.uniforms.uOp.value; },
+            set: function (v) { this.uniforms.uOp.value = v; this.uniforms.uT.value = totalElapsedSec; }
+          });
+          Object.defineProperty(nMat, 'rotation', {
+            get: function () { return mesh.rotation.z; },
+            set: function (v) { mesh.rotation.z = v; }
+          });
+          A.neb.push(mesh); g.add(mesh);
         });
 
         try { AX.build(g); } catch (e) { if (window.__dg) window.__dg('AX.build', e); }
@@ -2951,6 +3066,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         const A = atmo || buildAtmo(); hideBubble();
         window.__resetCamFX();
         try { SandFX.launch(camera.position.x, camera.position.z); } catch (e) { if (window.__errLog) window.__errLog(e); }
+        if (typeof updateDesertAudio === 'function') updateDesertAudio(0, 0, false);
         if (window.__atJobs && window.__atJobs.length) {
           try { window.__atJobs.splice(0).forEach(function (fn) { try { fn(); } catch (_) { if (window.__errLog) window.__errLog(_); } }); } catch (_) { if (window.__errLog) window.__errLog(_); }
         }
@@ -3081,6 +3197,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         camera.far = 25000; camera.updateProjectionMatrix();
         elCurtain.style.transition = 'opacity 1.1s ease'; elCurtain.style.opacity = '0';
         playPing(220, 1.4, 0.07);
+        playMatterTransformAudio();
         sfxAscent();
       }
 
@@ -3409,7 +3526,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         ].join('\n');
 
         /* =====================  الحالة الداخلية  ===================== */
-        let sysAir, sysNear, sysFire, sysRib, sysDust, veil, mw, clusters, built = false, group = null;
+        let sysAir, sysNear, sysFire, sysRib, sysDust, flow3D, veil, mw, clusters, built = false, group = null;
         let glowEl = null, lensCv = null, lensCtx = null, comfBtn = null;
         const lens = { items: [], W: 2, H: 2, acc: 0, sprDrop: null, sprSpark: null, on: false };
         let AU = null, auFrame = 0;
@@ -3429,6 +3546,76 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           sysDust = makeSys('dust', 2200, 1, Kdust);
           g.add(sysDust.mesh);
           pjPts = null; spPts = null;
+
+          /* V67 — 3D PERSPECTIVE PERIPHERAL AIRFLOW & THERMAL STREAKS (تترك وسط العدسة صافياً وتتأثر بمنظور الكاميرا) */
+          (function buildFlow3D() {
+            const N = window.__isWeakGPU ? 360 : 720;
+            const fg = new THREE.InstancedBufferGeometry();
+            const qPos = new Float32Array([0, -1, 0,  1, -1, 0,  1, 1, 0,  0, -1, 0,  1, 1, 0,  0, 1, 0]);
+            fg.setAttribute('position', new THREE.BufferAttribute(qPos, 3));
+            const meta = new Float32Array(N * 4); // angle, radius(20..75m outside center), phase, speedMul
+            for (let i = 0; i < N; i++) {
+              meta[i * 4] = Math.random() * TAU;
+              meta[i * 4 + 1] = 20.0 + Math.pow(Math.random(), 0.72) * 58.0;
+              meta[i * 4 + 2] = Math.random();
+              meta[i * 4 + 3] = 0.65 + Math.random() * 0.95;
+            }
+            fg.setAttribute('aF3D', new THREE.InstancedBufferAttribute(meta, 4));
+            fg.instanceCount = N;
+            const fu = {
+              uCam: sharedU.uCam, uDir: sharedU.uDir, uT1: sharedU.uT1, uT2: sharedU.uT2, uWind: sharedU.uWind, uPx: sharedU.uPx,
+              uFlow: { value: 0 }, uOp: { value: 0 }, uHeat: { value: 0 }, uSpeed: { value: 0 }
+            };
+            const fm = new THREE.ShaderMaterial({
+              transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+              uniforms: fu,
+              vertexShader: [
+                'attribute vec4 aF3D;',
+                'uniform vec3 uCam,uDir,uT1,uT2;uniform vec2 uWind,uPx;',
+                'uniform float uFlow,uSpeed;',
+                'varying float vS,vSide,vSeed;',
+                'void main(){',
+                ' float s=position.x,side=position.y;',
+                ' float ph=fract(aF3D.z-uFlow*aF3D.w*0.012);',
+                ' float d=ph*260.0-60.0;',
+                ' float ang=aF3D.x;',
+                ' float rad=aF3D.y*(0.85+0.35*ph);',
+                ' vec3 radial=uT1*cos(ang)+uT2*sin(ang);',
+                ' vec3 windOff=(uT1*uWind.x+uT2*uWind.y)*(1.0-ph)*2.2;',
+                ' float len=(3.2+16.0*uSpeed*aF3D.w);',
+                ' vec3 pHead=uCam+uDir*d+radial*rad+windOff;',
+                ' vec3 pTail=pHead+uDir*len;',
+                ' vec4 cH=projectionMatrix*viewMatrix*vec4(pHead,1.0);',
+                ' vec4 cT=projectionMatrix*viewMatrix*vec4(pTail,1.0);',
+                ' vec4 cp=mix(cH,cT,s);',
+                ' vec2 nH=cH.xy/max(cH.w,0.1),nT=cT.xy/max(cT.w,0.1);',
+                ' vec2 dpx=(nT-nH)/max(uPx,vec2(1e-5));float dl=length(dpx);',
+                ' vec2 dirPx=dl>1e-4?dpx/dl:vec2(0.,1.);vec2 perp=vec2(-dirPx.y,dirPx.x);',
+                ' float hw=(0.45+0.55*aF3D.w)*(1.0-s*0.6);',
+                ' gl_Position=vec4(cp.xy+perp*uPx*side*hw*cp.w,cp.z,cp.w);',
+                ' if(cp.w<0.4)gl_Position=vec4(2.,2.,2.,1.);',
+                ' vS=s;vSide=side;vSeed=aF3D.z;',
+                '}'
+              ].join('\n'),
+              fragmentShader: [
+                'uniform float uOp,uHeat;varying float vS,vSide,vSeed;',
+                'void main(){',
+                ' float across=exp(-vSide*vSide*5.8);',
+                ' float along=smoothstep(0.0,0.12,vS)*pow(max(0.0,1.0-vS),1.3);',
+                ' float a=across*along*uOp*(0.35+0.65*vSeed);',
+                ' if(a<0.004)discard;',
+                ' vec3 coolAir=vec3(0.72,0.86,1.0);',
+                ' vec3 hotPlasma=vec3(1.0,0.72,0.38);',
+                ' vec3 col=mix(coolAir,hotPlasma,clamp(uHeat*1.25,0.0,1.0));',
+                ' gl_FragColor=vec4(col*a,a);',
+                '}'
+              ].join('\n')
+            });
+            const fMesh = new THREE.Mesh(fg, fm);
+            fMesh.frustumCulled = false; fMesh.renderOrder = 35; fMesh.visible = false;
+            g.add(fMesh);
+            flow3D = { mesh: fMesh, u: fu, N: N, geo: fg };
+          })();
 
           const vm = new THREE.ShaderMaterial({
             transparent: true, depthWrite: false, depthTest: false,
@@ -3479,7 +3666,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         }
 
         function setVisible(on) {
-          [sysAir, sysNear, sysFire, sysRib].forEach(function (s) { if (s) s.mesh.visible = on; });
+          [sysAir, sysNear, sysRib, sysFire].forEach(function (s) { if (s) s.mesh.visible = on; });
+          if (flow3D) flow3D.mesh.visible = on;
           if (veil) veil.visible = on;
           if (pjPts) pjPts.mesh.visible = on; if (spPts) spPts.mesh.visible = on;
         }
@@ -4120,6 +4308,16 @@ function v4Reset() {
           }
           // منع ظهور شرائط/كتل هواء موضعية أمام العدسة.
           [sysAir, sysNear, sysRib, sysFire].forEach(function (layer) { if (layer) layer.mesh.visible = false; });
+          if (flow3D) {
+            const fGate = pitchGate * (1 - sm(0.78, 0.94, u)) * Math.max(0.15, S.airDensity);
+            flow3D.mesh.visible = fGate > 0.015 && spd > 0.06;
+            if (flow3D.mesh.visible) {
+              flow3D.u.uFlow.value += (4.0 + 38.0 * spd) * dt;
+              flow3D.u.uSpeed.value = spd;
+              flow3D.u.uHeat.value = S.heat;
+              flow3D.u.uOp.value = Math.min(0.62, (0.16 + 0.44 * spd) * fGate * fade);
+            }
+          }
           if (pjPts) pjPts.mesh.visible = false;
           if (spPts) spPts.mesh.visible = false;
 
@@ -4231,6 +4429,12 @@ function v4Reset() {
           sandUniforms.uStarPos.value.copy(distantGalaxyPos);
           sandUniforms.uStarPower.value = gl * pulse * on;
           if (y < 140 && typeof updateCameraSandWake === 'function') updateCameraSandWake(dt);
+          if (y >= 42 && typeof DesertMicroGrains !== 'undefined' && DesertMicroGrains) DesertMicroGrains.update(0, 0, false);
+          if (typeof MatterToEnergyFX !== 'undefined' && MatterToEnergyFX) {
+            const mTrans = 0.22 + 0.78 * atSmooth(0.0, 0.36, u);
+            const mFade = 1.0 - atSmooth(0.34, 0.52, u);
+            MatterToEnergyFX.update(dt, t, 1.0, mTrans, mFade);
+          }
           starTerrainLight.position.copy(distantGalaxyPos);
           starTerrainLight.intensity = Math.min(1.5, Math.pow(gl, 1.35) * 2.4 * pulse) * (1 - atSmooth(520, 840, y)) * on;   /* v37: نفس سقف الهبوط (1.5) بدل 30: القفزة كانت تسطّح الصحراء إلى بيج أبيض */
           if (landingGroup.visible) { try { SandFX.update(dt, 0, 0, 0); } catch (e) { if (window.__errLog) window.__errLog(e); } }
@@ -4274,6 +4478,7 @@ function v4Reset() {
           if (c.mesh.visible) {
             c.mat.uniforms.uT.value = t;
             c.mat.uniforms.uOp.value = 0.62 * w * densityFade * speedFade;
+            if (c.mat.uniforms.uSunDir) c.mat.uniforms.uSunDir.value.copy(AT.SUN_POS).sub(camera.position).normalize();
           }
         });
 
@@ -4899,7 +5104,12 @@ function v4Reset() {
       const desertMouseNDC = new THREE.Vector2();
       const desertHitPoint = new THREE.Vector3();
 
-      let lastSandTrailAt = 0;
+      let lastSandTrailAt = 0, _lmIdx = 0, _lmLastTrailAt = 0;
+      function depositLightMemory(lx, lz, strength) {
+        const lm = lightMemoryArray[_lmIdx];
+        if (lm) { lm.set(lx, lz, Math.min(1.3, strength || 0.9), 0.0); }
+        _lmIdx = (_lmIdx + 1) % LIGHT_MEMORY_COUNT;
+      }
       const desertLocalHit = new THREE.Vector3();
       function interactWithDesert(clientX, clientY, isTap) {
         if (state !== 'LANDING' || !desertMesh) return;
@@ -4912,17 +5122,25 @@ function v4Reset() {
           desertLocalHit.copy(desertHitPoint);
           desertMesh.worldToLocal(desertLocalHit);
           sandUniforms.uSandHit.value.copy(desertLocalHit);
+          sandUniforms.uPointerDesertPos.value.copy(desertLocalHit);
+          sandUniforms.uPointerDesertStrength.value = Math.min(1.0, Math.max(sandUniforms.uPointerDesertStrength.value, isTap ? 1.0 : 0.72));
           const far = Math.min(1, hits[0].distance / 160);   // اختلاف الحجم والشدة بحسب موضع الضغط
           sandUniforms.uSandPush.value = Math.min(1.7, Math.max(sandUniforms.uSandPush.value, (isTap ? 1.45 : 0.85) * (0.82 + 0.5 * far)));
           if (isTap) {
             sandUniforms.uSandWavePos.value.copy(desertLocalHit);
             sandUniforms.uSandWaveAge.value = 0.0;
+            depositLightMemory(desertLocalHit.x, desertLocalHit.z, 1.05);
             spawnDesertSandSparkle(desertHitPoint, Math.round(22 + 14 * far));
+            playSandRustle(desertMouseNDC.x, 0.95);
           } else {
             const nowMs = performance.now();
             if (nowMs - lastSandTrailAt > 48) {
               lastSandTrailAt = nowMs;
               spawnDesertSandSparkle(desertHitPoint, 6);
+            }
+            if (nowMs - _lmLastTrailAt > 170) {
+              _lmLastTrailAt = nowMs;
+              depositLightMemory(desertLocalHit.x, desertLocalHit.z, 0.48);
             }
           }
         }
@@ -5081,6 +5299,9 @@ function v4Reset() {
           if (radiantEase > 0.3 && galaxyPulseTimer <= 0) {
             galaxyPulseTimer = 2.0 - radiantEase * 0.7;
             spawnGalaxyPulseWave(0.55 + radiantEase * 0.65);
+            if (typeof depositLightMemory === 'function') {
+              depositLightMemory((Math.random() - 0.5) * 110, 80 + (Math.random() - 0.5) * 90, 0.58 * radiantEase);
+            }
           }
         }
 
@@ -5138,8 +5359,17 @@ function v4Reset() {
           n.sp.material.opacity = 0.04 + 0.02 * Math.sin(t * 0.3 + i * 2.1);
         }
 
-        // حركة الرمال المستمرة والتفاعلية عبر المظللات والرياح
+        // حركة الرمال المستمرة والتفاعلية عبر المظللات والرياح + الذاكرة الضوئية للمكان
         sandUniforms.uTime.value = t;        sandUniforms.uSandPush.value *= Math.exp(-3.2 * dt);
+        sandUniforms.uPointerDesertStrength.value *= Math.exp(-2.6 * dt);
+        for (let lmi = 0; lmi < LIGHT_MEMORY_COUNT; lmi++) {
+          const lm = lightMemoryArray[lmi];
+          if (lm.z > 0.002) { lm.w += dt; lm.z *= Math.exp(-0.34 * dt); if (lm.z < 0.003 || lm.w > 8.5) { lm.z = 0; lm.w = 99; } }
+        }
+        if (typeof updateDesertAudio === 'function') {
+          const gustNow = 0.5 + 0.5 * Math.sin(t * 0.42 + Math.sin(t * 0.17));
+          updateDesertAudio(gustNow, window.__desertGlow || 0, true);
+        }
         if (typeof updateCameraSandWake === 'function') updateCameraSandWake(dt);
         sandUniforms.uSandWaveAge.value = Math.min(10.0, sandUniforms.uSandWaveAge.value + dt);
         // (أُزيل انزلاق الخامة فوق هندسة ثابتة؛ الحركة الآن من جسيمات الرياح)
@@ -5159,18 +5389,22 @@ function v4Reset() {
         // موضع النجمة في الإحداثيات المحلية لمجموعة الهبوط (متجه مُعاد استخدامه: بلا تخصيص لكل إطار)
         landingGroup.updateWorldMatrix(true, false);
         __sandStarLoc.copy(sandUniforms.uStarPos.value); landingGroup.worldToLocal(__sandStarLoc);
+        const windSample = { vx: 0, vy: 0, vz: 0, speed: 0, curl: 0 };
         for (let i = 0; i < WIND_SAND_COUNT; i++) {
           const idx = i * 3;
-          const gust = (1 + 0.42 * Math.sin(t * (0.45 + 0.55 * starEnergy) + windPos[idx] * 0.012 + windPos[idx + 2] * 0.017)) * sandSurge;
-          // استجابة موضعية: كلما اقتربت الذرة من مسقط النجمة وارتفعت طاقتها زادت سرعتها وقفزتها (هدوء ← اضطراب تدريجي)
-          const __ddx = windPos[idx] - __sandStarLoc.x, __ddz = windPos[idx + 2] - __sandStarLoc.z;
+          const layerClass = (i % 10 === 0) ? 2 : ((i % 3 === 0) ? 1 : 0); // 0: انجراف سطحي, 1: تيار متوسط, 2: غبار عالق
+          const px = windPos[idx], py = windPos[idx + 1], pz = windPos[idx + 2];
+          WindField3D.sample(px, py, pz, t, starEnergy * sandFxGate, __sandStarLoc.x, __sandStarLoc.z, windSample);
+          const __ddx = px - __sandStarLoc.x, __ddz = pz - __sandStarLoc.z;
           const __pr = Math.max(0, 1 - Math.sqrt(__ddx * __ddx + __ddz * __ddz) / 1800), __pk = __pr * __pr * starEnergy;
-          const sp = windSpd[i] * gust * (1 + 0.9 * __pk);
-          windPos[idx] += (DUNE_W.x * sp + Math.sin(t * 1.15 + i * 0.7) * (0.35 + 0.65 * starEnergy)) * dt;
-          windPos[idx + 2] += (DUNE_W.z * sp + Math.cos(t * 0.95 + i * 1.3) * (0.25 + 0.55 * starEnergy)) * dt;
+          const spScale = (windSpd[i] / 9.0) * sandSurge * (1 + 0.75 * __pk) * (layerClass === 0 ? 0.85 : (layerClass === 1 ? 1.15 : 1.35));
+          windPos[idx] += (windSample.vx * spScale + Math.sin(t * 1.15 + i * 0.7) * (0.3 + 0.55 * starEnergy)) * dt;
+          windPos[idx + 2] += (windSample.vz * spScale + Math.cos(t * 0.95 + i * 1.3) * (0.22 + 0.45 * starEnergy)) * dt;
           if (((i + windFrame) & 3) === 0) windGround[i] = evalDuneHeight(windPos[idx], windPos[idx + 2] + 165) - 5.5;
-          const target = windGround[i] + 0.14 + Math.abs(Math.sin(t * windHz[i] * (1.0 + 0.45 * starEnergy) + windPh[i])) * windAmp[i] * liftScale * (1 + 1.4 * __pk);
-          windPos[idx + 1] += (target - windPos[idx + 1]) * Math.min(1, dt * 8);
+          const hop = Math.abs(Math.sin(t * windHz[i] * (1.0 + 0.42 * starEnergy) + windPh[i])) * windAmp[i] * liftScale * (1 + 1.25 * __pk);
+          const layerLift = layerClass === 2 ? (1.8 + 1.4 * Math.sin(t * 0.7 + i)) : (layerClass === 1 ? 0.45 : 0.08);
+          const target = windGround[i] + 0.12 + hop + layerLift + Math.max(0, windSample.vy) * 0.35;
+          windPos[idx + 1] += (target - windPos[idx + 1]) * Math.min(1, dt * (layerClass === 2 ? 3.5 : 8.0));
           if (pushActive) {
             const dx = windPos[idx] - desertHitPoint.x;
             const dz = windPos[idx + 2] - desertHitPoint.z;
@@ -5182,9 +5416,13 @@ function v4Reset() {
               windPos[idx + 2] += (dz / Math.sqrt(d2)) * inv * 18 * dt;
             }
           }
-          if (windPos[idx] > 175 || windPos[idx + 2] < -290) windRespawn(i, false);
+          if (windPos[idx] > 175 || windPos[idx] < -180 || windPos[idx + 2] < -290 || windPos[idx + 2] > -15) windRespawn(i, false);
         }
           SandFX.update(dt, starEnergy, sandFxGate, window.__starPk || 0);
+          if (typeof MatterToEnergyFX !== 'undefined' && MatterToEnergyFX) {
+            const preTrans = cine.stage === 'dive' ? (0.14 + 0.36 * dvE) : (0.14 * Math.max(0, (starEnergy - 0.35) / 0.65) * sandFxGate);
+            MatterToEnergyFX.update(dt, t, starEnergy * sandFxGate, preTrans, 1.0);
+          }
         } catch (e) { if (!window.__e2) { window.__e2 = 1; window.__dg('windUpdate', e); } }
         windSandGeo.attributes.position.needsUpdate = true;
         {
@@ -5476,7 +5714,7 @@ function v4Reset() {
           if (!cine.s1 && t > 2.2) { cine.s1 = 1; showTitle(); }
           if (!cine.s2 && t > 4.6) { cine.s2 = 1; showYear(); }
           if (!cine.s3 && t > 7.8) { cine.s3 = 1; flipYear(); }
-          if (!cine.s4 && t > 11.4) { cine.s4 = 1; skyHide(); cine.stage = 'light'; cine.t = 0; cine.lightCueMask = 0; }
+          if (!cine.s4 && t > 11.4) { cine.s4 = 1; skyHide(); cine.stage = 'light'; cine.t = 0; cine.lightCueMask = 0; playPing(261.63, 1.8, 0.04, 0); }
         } else if (cine.stage === 'light') {
           cine.lightK = Math.min(t / 30.0, 1);
           const cueMarks = [0.10, 0.25, 0.43, 0.63, 0.84];
@@ -5716,6 +5954,9 @@ function v4Reset() {
             uEntryFlare: { value: 0.0 },
             uVoidTint: { value: 0.0 },
             uDofStrength: { value: 0.0 },
+            uFlareIntensity: { value: 0.0 },
+            uStarScreenVis: { value: 0.0 },
+            uAdaptGain: { value: 1.0 },
             uRip: { value: [new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0), new THREE.Vector4(0, 0, 1, 0)] }
           },
           vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
@@ -5724,7 +5965,7 @@ function v4Reset() {
             uniform float uTime, uAberration, uWarp, uGrain;
             uniform vec2 uTexel, uCoreScreenPos;
             uniform float uExp, uCon, uLensingStrength, uVolumetricIntensity, uVolSamples, uAspect;
-            uniform float uHaze, uEntryFlare, uVoidTint, uDofStrength;
+            uniform float uHaze, uEntryFlare, uVoidTint, uDofStrength, uFlareIntensity, uStarScreenVis, uAdaptGain;
             uniform vec4 uRip[3];
             varying vec2 vUv;
             vec3 cineGrade(vec3 c,float tm,float wp,float ex,float cn){
@@ -5789,8 +6030,27 @@ function v4Reset() {
               vec2 cen=baseUv-0.5;
               float dist=length(cen);
               vec2 dir=dist>0.0001?cen/dist:vec2(0.0);
-              vec2 uvWarp=baseUv;
+              vec2 uvWarp=baseUv - dir * (uWarp * 0.022 * smoothstep(0.18, 0.85, dist));
               vec3 c0=texture2D(tDiffuse,clamp(uvWarp,0.001,0.999)).rgb;
+              if (uAberration > 0.0002) {
+                float abEdge = smoothstep(0.15, 0.92, dist);
+                vec2 abOff = dir * uAberration * abEdge;
+                float rCh = texture2D(tDiffuse, clamp(uvWarp + abOff, 0.001, 0.999)).r;
+                float bCh = texture2D(tDiffuse, clamp(uvWarp - abOff, 0.001, 0.999)).b;
+                c0 = vec3(rCh, c0.g, bCh);
+              }
+              // V65: وهج عدسة متزن (Anamorphic streak + optical ghost) عند سطوع النجمة أو قلب المجرة فقط
+              if (uFlareIntensity > 0.002 && uStarScreenVis > 0.01) {
+                vec2 fDiff = vec2((uvWarp.x - uCoreScreenPos.x) * uAspect, uvWarp.y - uCoreScreenPos.y);
+                float fDist = length(fDiff);
+                float anamorphic = exp(-abs(fDiff.y) * 52.0) * exp(-abs(fDiff.x) * 3.8) * 0.24;
+                float softGlare = exp(-fDist * fDist * 18.0) * 0.14;
+                vec2 ghostPos = vec2(1.0 - uCoreScreenPos.x, 1.0 - uCoreScreenPos.y);
+                float g1 = exp(-pow(abs(length(vec2((uvWarp.x - mix(uCoreScreenPos.x, ghostPos.x, 0.35)) * uAspect, uvWarp.y - mix(uCoreScreenPos.y, ghostPos.y, 0.35))) - 0.038) / 0.012, 2.0)) * 0.035;
+                float g2 = exp(-length(vec2((uvWarp.x - mix(uCoreScreenPos.x, ghostPos.x, 0.72)) * uAspect, uvWarp.y - mix(uCoreScreenPos.y, ghostPos.y, 0.72))) * 22.0) * 0.055;
+                vec3 flareCol = mix(vec3(0.72, 0.62, 1.0), vec3(1.0, 0.88, 0.72), 0.42);
+                c0 += flareCol * (anamorphic + softGlare + g1 + g2) * uFlareIntensity * uStarScreenVis;
+              }
               // Volumetric Light Scattering (Crepuscular Core God-Rays)
               if(uVolumetricIntensity>0.002){
                 vec2 rayStep=(uCoreScreenPos-uvWarp)*0.036;
@@ -5824,7 +6084,7 @@ function v4Reset() {
                 float vd=smoothstep(0.18,0.95,er)*uVoidTint;
                 c0=mix(c0,c0*vec3(0.52,0.46,0.78)+vec3(0.015,0.010,0.040),vd*0.62);
               }
-              vec3 col=cineGrade(c0,uTime,uWarp,uExp,uCon);
+              vec3 col=cineGrade(c0,uTime,uWarp,uExp*uAdaptGain,uCon);
               vec3 nb=texture2D(tDiffuse,uvWarp+vec2(uTexel.x,0.0)).rgb+texture2D(tDiffuse,uvWarp-vec2(uTexel.x,0.0)).rgb+texture2D(tDiffuse,uvWarp+vec2(0.0,uTexel.y)).rgb+texture2D(tDiffuse,uvWarp-vec2(0.0,uTexel.y)).rgb;
               col+=clamp(c0-nb*0.25,-0.1,0.1)*0.18*(1.0-uWarp);
               float g1=hash12(vUv*vec2(1280.0,720.0)+fract(uTime*17.3)*100.0);
@@ -6482,6 +6742,9 @@ function v4Reset() {
       const CAM_WAKE_COUNT = 16;
       const camWakeArray = [];
       for (let wi = 0; wi < CAM_WAKE_COUNT; wi++) camWakeArray.push(new THREE.Vector4(9999, 9999, 0, 10));
+      const LIGHT_MEMORY_COUNT = 12;
+      const lightMemoryArray = [];
+      for (let lmi = 0; lmi < LIGHT_MEMORY_COUNT; lmi++) lightMemoryArray.push(new THREE.Vector4(9999, 9999, 0, 99));
       const sandUniforms = {
         tSandGrain: { value: sandGrainTex },
         uTime: { value: 0 },
@@ -6491,6 +6754,10 @@ function v4Reset() {
         uSandWaveAge: { value: 10.0 },
         uStarPos: { value: new THREE.Vector3(0, 760, -1450) },
         uStarPower: { value: 0.0 },
+        uMoonDir: { value: new THREE.Vector3(-0.78, 0.27, -0.28).normalize() },
+        uPointerDesertPos: { value: new THREE.Vector3(9999, 0, 9999) },
+        uPointerDesertStrength: { value: 0.0 },
+        uLightMemory: { value: lightMemoryArray },
         uCamLocalXZ: { value: new THREE.Vector2(9999, 9999) },
         uCamVelXZ: { value: new THREE.Vector2(0, 0) },
         uCamSpeed: { value: 0.0 },
@@ -6591,6 +6858,9 @@ function v4Reset() {
         }
         _cwPrevWorld.copy(camera.position);
         _cwPrevLocal.copy(_cwCurrLocal);
+        if (typeof DesertMicroGrains !== 'undefined' && DesertMicroGrains) {
+          DesertMicroGrains.update(_cwCurrLocal.x, _cwCurrLocal.z, relAlt < 38 && landingGroup.visible);
+        }
       }
       const desertMat = new THREE.MeshStandardMaterial({
         map: sandTextures.map,
@@ -6619,6 +6889,10 @@ function v4Reset() {
         shader.uniforms.uHazeK = desertAtmo.k;
         shader.uniforms.uStarPos = sandUniforms.uStarPos;
         shader.uniforms.uStarPower = sandUniforms.uStarPower;
+        shader.uniforms.uMoonDir = sandUniforms.uMoonDir;
+        shader.uniforms.uPointerDesertPos = sandUniforms.uPointerDesertPos;
+        shader.uniforms.uPointerDesertStrength = sandUniforms.uPointerDesertStrength;
+        shader.uniforms.uLightMemory = sandUniforms.uLightMemory;
         shader.uniforms.uCamLocalXZ = sandUniforms.uCamLocalXZ;
         shader.uniforms.uCamVelXZ = sandUniforms.uCamVelXZ;
         shader.uniforms.uCamSpeed = sandUniforms.uCamSpeed;
@@ -6732,6 +7006,7 @@ function v4Reset() {
             '#include <project_vertex>',
             `#include <project_vertex>
             vDesertWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+            vDesertLocalPos = transformed;
             vDesertWorldNormal = normalize(mat3(modelMatrix) * objectNormal);
             vDesertSlope = 1.0 - clamp(abs(vDesertWorldNormal.y), 0.0, 1.0);`
           );
@@ -6744,9 +7019,14 @@ function v4Reset() {
             varying float vCamWake;
             varying vec3 vDesertWorldPos;
             varying vec3 vDesertWorldNormal;
+            varying vec3 vDesertLocalPos;
             varying float vDesertSlope;
             uniform vec3 uStarPos;
             uniform float uStarPower;
+            uniform vec3 uMoonDir;
+            uniform vec3 uPointerDesertPos;
+            uniform float uPointerDesertStrength;
+            uniform vec4 uLightMemory[12];
             uniform float uTime;
             uniform vec3 uHazeNear;
             uniform vec3 uHazeFar;
@@ -6857,30 +7137,28 @@ function v4Reset() {
             // لمعان دافئ محدود على حواف التموجات المواجهة للضوء، من دون مظهر بلاستيكي.
             float v22Crest = smoothstep(0.68, 0.94, v22RidgeA) * (1.0 - smoothstep(0.42, 0.88, vDesertSlope));
             diffuseColor.rgb += vec3(0.075, 0.047, 0.020) * v22Crest * v22Near * (0.25 + 0.55 * uStarPower);
-            /* V57-B1: حبيبات رمل حقيقية (عيّنتان بتبليط ودوران مختلفين + التواء مجالي يكسر التكرار) بإحداثيات عالمية ثابتة مع حركة الكاميرا */
-            vec2 sgW = dXZ + vec2(desertNoise(dXZ * 0.21 + 2.0), desertNoise(dXZ * 0.21 - 7.0)) * 1.6;
+            /* V57-B1 + V63: حبيبات رمل مجهرية متعددة المقاييس مع إزاحة Parallax دقيقة عند القرب + تظليل ذاتي بين الحبيبات */
+            vec3 sgVw = normalize(cameraPosition - vDesertWorldPos);
+            float sgParallaxFade = 1.0 - smoothstep(4.0, 42.0, dView);
+            vec2 sgParallax = sgVw.xz / max(abs(sgVw.y) + 0.35, 0.35) * 0.042 * sgParallaxFade;
+            vec2 sgW = dXZ + sgParallax + vec2(desertNoise(dXZ * 0.21 + 2.0), desertNoise(dXZ * 0.21 - 7.0)) * 1.6;
             vec4 sgA = texture2D(tSandGrain, sgW * 0.05);
             vec4 sgB = texture2D(tSandGrain, sgM * sgW * 0.14 + vec2(0.37, 0.71));
-            /* V63: طبقة حبيبات قريبة جداً (الدورة ~1.6م) — تظهر الحبيبات منفصلة فقط في المقدمة وتتلاشى بالمسافة */
-            vec4 sgC = texture2D(tSandGrain, sgM * sgM * sgW * 0.62 + vec2(0.11, 0.53));
-            float v63F = 1.0 - smoothstep(3.0, 30.0, dView);
+            vec4 sgMicro = texture2D(tSandGrain, sgM * sgW * 0.42 + vec2(0.19, 0.83));
             float sgF1 = 1.0 - smoothstep(14.0, 260.0, dView);
             float sgF2 = 1.0 - smoothstep(4.0, 60.0, dView);
+            float sgF3 = 1.0 - smoothstep(2.0, 26.0, dView);
             float sgTint = mix(sgA.b - 0.5, sgB.b - 0.5, 0.45);
-            float sgK = 0.34 * sgF1 + 0.10 * sgF2;
-            diffuseColor.rgb *= vec3(1.0 + sgTint * sgK, 1.0 + sgTint * sgK * 0.92, 1.0 + sgTint * sgK * 0.78);
-            {
-              /* V63: لون كل حبة (دافئة/باردة) + عتمة الفراغات بين الحبيبات */
-              float v63T = sgC.b - 0.5;
-              vec3 v63Hue = mix(vec3(0.955, 0.975, 1.035), vec3(1.045, 1.005, 0.935), sgC.b);
-              diffuseColor.rgb *= mix(vec3(1.0), v63Hue * (1.0 + v63T * 0.22), v63F * 0.85);
-              float v63Gap = (1.0 - smoothstep(0.5, 1.6, abs(sgC.b * 255.0 - 128.0))) * (1.0 - smoothstep(0.012, 0.05, length(sgC.rg - 0.5)));
-              diffuseColor.rgb *= 1.0 - 0.16 * v63Gap * v63F;
-            }
+            float sgWarmCool = (sgMicro.b - 0.5) * 0.18 * sgF3;
+            float sgK = 0.36 * sgF1 + 0.14 * sgF2;
+            diffuseColor.rgb *= vec3(1.0 + sgTint * sgK + sgWarmCool, 1.0 + sgTint * sgK * 0.92 + sgWarmCool * 0.4, 1.0 + sgTint * sgK * 0.78 - sgWarmCool * 0.65);
             /* تراكم رمل ناعم أدفأ وأكثف في المنخفضات والمناطق شبه المستوية (حبيبات أنعم، تموجات أوضح) */
             float sgLow = 1.0 - smoothstep(-8.0, 1.5, vDesertWorldPos.y);
             float sgDep = smoothstep(0.35, 0.75, desertNoise(dXZ * vec2(0.021, 0.007) + 61.0)) * sgLow * (1.0 - smoothstep(0.10, 0.45, vDesertSlope));
-            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.98, 0.86), clamp(sgDep, 0.0, 1.0) * 0.55);`
+            diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.98, 0.86), clamp(sgDep, 0.0, 1.0) * 0.55);
+            /* V63: تجاويف مجهرية بين الحبيبات والتموجات تمنع المظهر البلاستيكي */
+            float grainCavity = 1.0 - clamp((abs(sgB.r - 0.5) + abs(sgB.g - 0.5)) * 0.42 * sgF2 + (abs(sgMicro.r - 0.5) + abs(sgMicro.g - 0.5)) * 0.32 * sgF3, 0.0, 0.24);
+            diffuseColor.rgb *= grainCavity;`
           )
           .replace(
             '#include <roughnessmap_fragment>',
@@ -6920,7 +7198,32 @@ function v4Reset() {
               vec3 amberSand = vec3(0.80, 0.46, 0.18);
               vec3 starViolet = vec3(0.34, 0.25, 0.48);
               float direct = (0.52 * pow(max(0.0,nl), 1.45) + 0.48 * pow(max(0.0,nlGeo), 1.25)) * starAtt * uStarPower * vis;
+              /* V63: ظلال مجهرية بين الحبيبات والتعرجات الدقيقة باتجاه النجمة */
+              vec2 grainLightStep = normalize(Lw.xz + vec2(1e-4)) * 0.016;
+              vec2 grainSampleOffset = texture2D(tSandGrain, (sgW * 0.14) + grainLightStep).rg - 0.5;
+              float microOcc = clamp(1.0 - max(0.0, dot(grainSampleOffset, Lw.xz)) * 2.1 * sgF2 * (0.25 + 0.75 * uStarPower), 0.52, 1.0);
+              direct *= microOcc;
               vec3 lit = mix(amberSand, warmSand, nlGeo) * diffuseColor.rgb * direct * 1.85;
+
+              /* V65 + V71: ارتداد إضاءة غير مباشر في المنخفضات + أثر المؤشر + الذاكرة الضوئية للمكان */
+              float troughBounce = (1.0 - smoothstep(-7.0, 4.0, vDesertWorldPos.y)) * (0.35 + 0.65 * vDesertSlope);
+              lit += vec3(0.32, 0.20, 0.09) * diffuseColor.rgb * troughBounce * starAtt * uStarPower * 0.42;
+              if (uPointerDesertStrength > 0.002) {
+                float dPtr = length(vDesertLocalPos.xz - uPointerDesertPos.xz);
+                float ptrEnv = exp(-dPtr * dPtr / 140.0) * uPointerDesertStrength;
+                float ptrRelief = 0.65 + 0.35 * nl;
+                lit += vec3(0.95, 0.72, 0.42) * diffuseColor.rgb * ptrEnv * ptrRelief * 0.34;
+              }
+              for (int lmi = 0; lmi < 12; lmi++) {
+                vec4 lm = uLightMemory[lmi];
+                if (lm.z > 0.004 && lm.w < 7.5) {
+                  float dMem = length(vDesertLocalPos.xz - lm.xy);
+                  float memRad = 7.5 + lm.w * 2.8;
+                  float memFade = exp(-dMem * dMem / (memRad * memRad)) * exp(-lm.w * 0.48) * lm.z;
+                  float memGrain = 0.6 + 0.4 * sgB.b;
+                  lit += mix(vec3(0.96, 0.68, 0.34), vec3(0.68, 0.52, 0.96), clamp(lm.w * 0.22, 0.0, 0.65)) * memFade * memGrain * 0.32;
+                }
+              }
 
               // انعكاس حواف الكثبان (Fresnel Rim) بالبنفسجي الكوني دون طغيان على اللون الرملي
               vec3 Vw = normalize(cameraPosition - vDesertWorldPos);
@@ -6950,7 +7253,7 @@ function v4Reset() {
               vec3 gN = normalize(vDesertWorldNormal + (grainNormal - 0.5) * 0.30);
               float gspec = pow(max(dot(gN, Hw), 0.0), 36.0);
               float gnear = 1.0 - smoothstep(80.0, 520.0, dView);
-              float glintMask = max(max(smoothstep(0.62, 0.90, gid) * 0.6, step(0.5, sgA.a + sgB.a * 0.9) * sgF2), step(0.5, sgC.a) * v63F);
+              float glintMask = max(smoothstep(0.62, 0.90, gid) * 0.6, step(0.5, sgA.a + sgB.a * 0.9) * sgF2);
               lit += mix(vec3(0.96, 0.80, 0.48), vec3(0.80, 0.62, 0.98), 0.26) * glintMask * gtw * gspec * gnear * starAtt * uStarPower * uStarPower * vis * 0.52;
 
               // v37: جبهات ضوء نابضة تنتقل على سطح الرمل بعيداً عن النجمة مع كل نبضة، تسير عبر تيارات الرياح فقط
@@ -6983,14 +7286,6 @@ function v4Reset() {
                 lit += v60Air * v60Phase * uStarPower * 0.16;
               }
 
-              /* V63: تظليل مجهري اتجاهي بين الحبيبات — الوجوه المقابلة للنجمة تُضاء وتُظلَّل الوجوه الخلفية، ويتلاشى مع المسافة */
-              {
-                vec2 v63G = ((sgC.rg - 0.5) * 2.0) * (sgM * sgM);
-                vec2 v63L = Lw.xz / max(length(Lw.xz), 0.2);
-                float v63Self = clamp(dot(v63G, v63L) * 1.1, -0.6, 0.6);
-                lit *= 1.0 + v63Self * v63F * 0.9;
-              }
-
               // ضغط HDR متدرج يمنع احتراق الصحراء باللون الأبيض ويحفظ تفاصيل الكثبان
               lit = lit / (1.0 + lit * 1.25);
               totalEmissiveRadiance += lit * 0.62;
@@ -7017,13 +7312,12 @@ function v4Reset() {
               // تموجات ضغط دقيقة ناتجة عن مرور الكاميرا فوق الرمال تنعكس في الإضاءة
               vec2 wakeGrad = vec2(cos(vDesertWorldPos.x * 1.15 - uTime * 5.2), sin(vDesertWorldPos.z * 1.15 - uTime * 4.4)) * vCamWake * 0.28;
               /* V57-B1: ميل الحبيبات من النسيج المجهري (الطبقة الثانية تُدار عكسياً إلى الإحداثيات العالمية) + خطوط ترسيب تتبع الرياح */
-              vec2 sgG = -(((sgA.rg - 0.5) * 2.0) * (0.55 * sgF1) + ((((sgB.rg - 0.5) * 2.0) * sgM)) * (0.38 * sgF2));
-              sgG += -(((sgC.rg - 0.5) * 2.0) * (sgM * sgM)) * (0.50 * v63F);
+              vec2 sgG = -(((sgA.rg - 0.5) * 2.0) * (0.55 * sgF1) + ((((sgB.rg - 0.5) * 2.0) * sgM)) * (0.42 * sgF2) + ((((sgMicro.rg - 0.5) * 2.0) * sgM)) * (0.34 * sgF3));
               sgG *= 1.0 - 0.45 * sgDep;
               float sgLine = desertNoise(vec2(dot(pp, vec2(0.5736, 0.8192)) * 7.0, dot(pp, vec2(0.8192, -0.5736)) * 0.35) + 11.0) - 0.5;
               vec2 sgLn = vec2(0.5736, 0.8192) * sgLine * 0.20 * fadeA;
               vec2 gr = wA * gA * (1.0 + 0.6 * sgDep) + wB * gB + grain * 0.35 + sgG + sgLn + wakeGrad;
-              normal = normalize(normal - (viewMatrix * vec4(gr.x, 0.0, gr.y, 0.0)).xyz * 0.8);
+              normal = normalize(normal - (viewMatrix * vec4(gr.x, 0.0, gr.y, 0.0)).xyz * 0.85);
             }`
           )
           .replace(
@@ -7045,7 +7339,7 @@ function v4Reset() {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v63-microphysics'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v57-b1-grain'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -7434,6 +7728,189 @@ function v4Reset() {
       const rimLight = new THREE.DirectionalLight(0xaab4d8, 0.28); rimLight.position.set(-60, 10, 80); landingGroup.add(rimLight);
       const horizonHaze = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexPurple, color: 0x3a4590, transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, depthWrite: false }));
       horizonHaze.position.set(0, 24, -364); horizonHaze.scale.set(760, 130, 1); landingGroup.add(horizonHaze);
+
+      /* =====================================================================
+         V63 — MICROSCOPIC 3D DESERT GRAIN SYSTEM (GPU Instancing + LOD + Saltation)
+         ===================================================================== */
+      const DesertMicroGrains = (function () {
+        const MAX_G = window.__isWeakGPU ? 1600 : 4800;
+        const baseGeo = new THREE.IcosahedronGeometry(0.042, 0);
+        // تشويه حتمي بسيط للرؤوس لتصبح الحبيبات شبه كروية وغير منتظمة (وليست كرات مثالية)
+        const bPos = baseGeo.attributes.position;
+        for (let vi = 0; vi < bPos.count; vi++) {
+          const vx = bPos.getX(vi), vy = bPos.getY(vi), vz = bPos.getZ(vi);
+          const n = 0.82 + 0.34 * Math.abs(Math.sin(vx * 71.3 + vy * 37.7 + vz * 53.1));
+          bPos.setXYZ(vi, vx * n * 1.15, vy * n * 0.72, vz * n * 0.96);
+        }
+        baseGeo.computeVertexNormals();
+
+        const metaArr = new Float32Array(MAX_G * 4); // seed, tintWarmCool, glint, saltateFlag
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: true,
+          depthTest: true,
+          uniforms: {
+            uTime: sandUniforms.uTime,
+            uStarPos: sandUniforms.uStarPos,
+            uStarPower: sandUniforms.uStarPower,
+            uMoonDir: sandUniforms.uMoonDir,
+            uCamLocalXZ: sandUniforms.uCamLocalXZ,
+            uLightMemory: sandUniforms.uLightMemory
+          },
+          vertexShader: `
+            attribute vec4 aGrainMeta;
+            uniform float uTime, uStarPower;
+            uniform vec2 uCamLocalXZ;
+            varying vec3 vWorldPos;
+            varying vec3 vWorldNormal;
+            varying vec4 vMeta;
+            varying float vDistFade;
+            void main() {
+              vec3 lp = position;
+              vec4 worldInst = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+              // حركة انجراف وقفز محدودة لبعض الحبيبات القريبة من القمم مع الرياح
+              if (aGrainMeta.w > 0.5) {
+                float ph = fract(uTime * (0.45 + 0.55 * aGrainMeta.x) + aGrainMeta.x * 13.7);
+                float arc = sin(ph * 3.1415926);
+                lp.y += arc * (0.14 + 0.24 * uStarPower);
+                lp.x += (ph - 0.5) * 0.45 * 0.8192;
+                lp.z += (ph - 0.5) * 0.45 * -0.5736;
+              }
+              vec4 wp = modelMatrix * instanceMatrix * vec4(lp, 1.0);
+              vWorldPos = wp.xyz;
+              vWorldNormal = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
+              vMeta = aGrainMeta;
+              float d = distance(cameraPosition, wp.xyz);
+              vDistFade = (1.0 - smoothstep(14.0, 32.0, d)) * smoothstep(0.6, 2.2, d);
+              gl_Position = projectionMatrix * viewMatrix * wp;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uStarPos, uMoonDir;
+            uniform float uStarPower;
+            uniform vec4 uLightMemory[12];
+            varying vec3 vWorldPos, vWorldNormal;
+            varying vec4 vMeta;
+            varying float vDistFade;
+            void main() {
+              if (vDistFade <= 0.01) discard;
+              vec3 N = normalize(vWorldNormal);
+              vec3 V = normalize(cameraPosition - vWorldPos);
+              vec3 Lm = normalize(uMoonDir);
+              vec3 toS = uStarPos - vWorldPos;
+              float dS = length(toS);
+              vec3 Ls = toS / max(dS, 1.0);
+              // تباين لوني طبيعي بين الحبيبات الدافئة والباردة والمعدنية
+              vec3 warmG = vec3(0.58, 0.44, 0.28);
+              vec3 coolG = vec3(0.39, 0.34, 0.29);
+              vec3 quartzG = vec3(0.76, 0.66, 0.49);
+              vec3 baseCol = mix(coolG, warmG, vMeta.y);
+              if (vMeta.z > 0.84) baseCol = mix(baseCol, quartzG, 0.65);
+              float moonDiff = max(dot(N, Lm), 0.0);
+              float starAtt = 1.15 / (1.0 + pow(dS / 650.0, 2.0));
+              float starDiff = max(dot(N, Ls), 0.0);
+              // إظلام ذاتي بين الحبيبات (micro AO)
+              float ao = 0.58 + 0.42 * clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+              vec3 col = baseCol * (0.14 + 0.46 * moonDiff) * ao;
+              col += mix(vec3(0.84, 0.52, 0.22), vec3(1.0, 0.80, 0.48), starDiff) * baseCol * starDiff * starAtt * uStarPower * 1.65;
+              // بريق كوارتز انتقائي للحبيبات المصقولة
+              vec3 H = normalize(Ls + V);
+              float specPow = mix(10.0, 42.0, vMeta.z);
+              float spec = pow(max(dot(N, H), 0.0), specPow) * vMeta.z * starAtt * uStarPower;
+              col += vec3(1.0, 0.84, 0.55) * spec * 0.72;
+              col = min(col, vec3(0.82, 0.64, 0.44));
+              gl_FragColor = vec4(col, vDistFade);
+            }
+          `
+        });
+
+        const mesh = new THREE.InstancedMesh(baseGeo, mat, MAX_G);
+        mesh.frustumCulled = false;
+        mesh.renderOrder = 3;
+        const m4 = new THREE.Matrix4();
+        const posV = new THREE.Vector3();
+        const quatV = new THREE.Quaternion();
+        const eulerV = new THREE.Euler();
+        const sclV = new THREE.Vector3();
+        const cellStep = 0.52;
+        const gridR = Math.round(Math.sqrt(MAX_G) * 0.5);
+        let activeCap = MAX_G;
+        let lastAnchorX = 1e9, lastAnchorZ = 1e9;
+        let metaAttr = new THREE.InstancedBufferAttribute(metaArr, 4);
+        baseGeo.setAttribute('aGrainMeta', metaAttr);
+
+        function hash2(ix, iz, k) {
+          const n = Math.sin(ix * 127.1 + iz * 311.7 + k * 74.7) * 43758.5453;
+          return n - Math.floor(n);
+        }
+
+        function rebuildAroundCamera(camLocalX, camLocalZ) {
+          const cx = Math.round(camLocalX / cellStep);
+          const cz = Math.round((camLocalZ - 11.0) / cellStep);
+          if (Math.abs(cx - lastAnchorX) < 3 && Math.abs(cz - lastAnchorZ) < 3) return;
+          lastAnchorX = cx;
+          lastAnchorZ = cz;
+          let idx = 0;
+          for (let dz = -gridR; dz <= gridR && idx < MAX_G; dz++) {
+            for (let dx = -gridR; dx <= gridR && idx < MAX_G; dx++) {
+              const gx = cx + dx, gz = cz + dz;
+              const jx = hash2(gx, gz, 1.1) - 0.5;
+              const jz = hash2(gx, gz, 2.7) - 0.5;
+              const wx = (gx + jx * 0.92) * cellStep;
+              const wz = (gz + jz * 0.92) * cellStep;
+              const h = evalDuneHeight(wx, wz);
+              const hx = evalDuneHeight(wx + 0.8, wz) - h;
+              const hz = evalDuneHeight(wx, wz + 0.8) - h;
+              const slope = Math.hypot(hx, hz) / 0.8;
+              // تجميع أكبر للحبيبات في المنخفضات وحواف التموجات
+              const lowBias = Math.max(0, 1.0 - Math.max(0, (h + 2.5) / 10.0));
+              const keepProb = 0.62 + 0.30 * lowBias - Math.min(0.25, slope * 0.3);
+              const rPick = hash2(gx, gz, 4.3);
+              if (rPick > keepProb) continue;
+              const sBase = (0.65 + Math.pow(hash2(gx, gz, 5.9), 2.1) * 1.45) * (0.9 + 0.25 * lowBias);
+              const sx = sBase * (0.78 + 0.52 * hash2(gx, gz, 6.1));
+              const sy = sBase * (0.55 + 0.45 * hash2(gx, gz, 7.3));
+              const sz = sBase * (0.78 + 0.52 * hash2(gx, gz, 8.9));
+              posV.set(wx, h + sy * 0.018, wz);
+              eulerV.set(
+                (hash2(gx, gz, 9.1) - 0.5) * 0.8,
+                hash2(gx, gz, 10.4) * 6.28318,
+                (hash2(gx, gz, 11.7) - 0.5) * 0.8
+              );
+              quatV.setFromEuler(eulerV);
+              sclV.set(sx, sy, sz);
+              m4.compose(posV, quatV, sclV);
+              mesh.setMatrixAt(idx, m4);
+              const mIdx = idx * 4;
+              metaArr[mIdx] = hash2(gx, gz, 12.3);
+              metaArr[mIdx + 1] = hash2(gx, gz, 13.7);
+              metaArr[mIdx + 2] = hash2(gx, gz, 15.1);
+              metaArr[mIdx + 3] = (slope < 0.22 && hash2(gx, gz, 17.3) > 0.935) ? 1.0 : 0.0;
+              idx++;
+            }
+          }
+          mesh.count = Math.min(idx, activeCap);
+          mesh.instanceMatrix.needsUpdate = true;
+          metaAttr.needsUpdate = true;
+        }
+
+        desertMesh.add(mesh);
+        rebuildAroundCamera(0, 169);
+
+        return {
+          mesh: mesh,
+          maxCount: MAX_G,
+          setBudgetRatio: function (r) {
+            activeCap = Math.max(400, Math.round(MAX_G * Math.max(0.25, Math.min(1, r))));
+            mesh.count = Math.min(mesh.count, activeCap);
+          },
+          update: function (camLocalX, camLocalZ, vis) {
+            mesh.visible = !!vis;
+            if (!vis) return;
+            rebuildAroundCamera(camLocalX, camLocalZ);
+          }
+        };
+      })();
 
       // النجوم في سماء الصحراء الصافية
       const skyStarCount = 2600;
@@ -8294,7 +8771,8 @@ function v4Reset() {
       window.__galaxyTelemetry = function () {
         const info = (typeof renderer !== 'undefined' && renderer && renderer.info) ? renderer.info : null;
         return {
-          build: 'v61_steps_2_3_4_5',
+          build: 'v72_cinematic_master',
+          qualityTier: (window.__adaptiveQuality && window.__adaptiveQuality.tier) || 'HIGH',
           renderWidth: Math.round(window.innerWidth * (typeof currentDPR === 'number' ? currentDPR : 1)),
           renderHeight: Math.round(window.innerHeight * (typeof currentDPR === 'number' ? currentDPR : 1)),
           dpr: (typeof currentDPR === 'number' ? currentDPR : 1),
@@ -8405,8 +8883,57 @@ function v4Reset() {
         nebs.push({ sp: sp, x: q[0], y: q[1] });
       });
 
+      // V64 — PHYSICAL 3D WIND FIELD: حقل رياح ثلاثي الأبعاد يتغير مكانياً وزمنياً ويتفاعل مع التضاريس
+      const WindField3D = (function () {
+        const _wOut = { vx: 0, vy: 0, vz: 0, speed: 0, curl: 0 };
+        function sample(x, y, z, t, starEnergy, starLocalX, starLocalZ, out) {
+          const res = out || _wOut;
+          const tz = z + 165;
+          const hC = evalDuneHeight(x, tz);
+          const hX = evalDuneHeight(x + 2.5, tz) - hC;
+          const hZ = evalDuneHeight(x, tz + 2.5) - hC;
+          const slopeX = hX / 2.5;
+          const slopeZ = hZ / 2.5;
+          const relY = Math.max(0, y - (hC - 5.5));
+          // انحراف وتضخيم الرياح فوق القمم وتكوّن دوامات خلفية في المنخفضات
+          const crestFactor = duneSmooth(-2.0, 9.5, hC);
+          const heightShear = 0.72 + 0.55 * Math.min(1.5, Math.sqrt(relY * 0.25 + 0.1));
+          const n1 = duneNoise(x * 0.018 - t * 0.14, tz * 0.018 + t * 0.09);
+          const n2 = duneNoise(x * 0.045 + t * 0.22 + 13.7, tz * 0.045 - t * 0.16);
+          const curl = duneNoise(x * 0.026 + 4.1, tz * 0.026 - t * 0.18) - n1;
+          const gust = 1.0 + 0.45 * n1 + 0.24 * n2 + 0.35 * crestFactor;
+          const baseSpd = (5.5 + 3.2 * (starEnergy || 0)) * gust * heightShear;
+          // توجيه الريح على امتداد DUNE_W مع التفاف حول المنحدرات
+          const dotSlope = DUNE_W.x * slopeX + DUNE_W.z * slopeZ;
+          let vx = DUNE_W.x * baseSpd + curl * 2.4 - slopeX * 2.2;
+          let vz = DUNE_W.z * baseSpd - curl * 2.1 - slopeZ * 2.2;
+          let vy = dotSlope * baseSpd * 0.52 + Math.abs(curl) * 0.65 * (1.0 - crestFactor * 0.35);
+          // دوامة خفيفة خلف الجبهة المنحدرة (leeward eddy)
+          if (dotSlope < -0.15) {
+            vx *= 0.68;
+            vz *= 0.68;
+            vy += 0.85 * Math.sin(t * 2.4 + x * 0.12 + z * 0.12);
+          }
+          // تيار حراري لطيف يتصاعد نحو مسقط النجمة عند اشتداد الضوء
+          if (starEnergy > 0.05 && starLocalX !== undefined) {
+            const dx = starLocalX - x, dz = starLocalZ - z;
+            const d2 = dx * dx + dz * dz + 1.0;
+            const pull = Math.min(1.0, 280000.0 / d2) * starEnergy;
+            const invD = 1.0 / Math.sqrt(d2);
+            vx += dx * invD * pull * 2.6;
+            vz += dz * invD * pull * 2.6;
+            vy += pull * 1.45;
+          }
+          res.vx = vx; res.vy = vy; res.vz = vz;
+          res.speed = Math.hypot(vx, vy, vz);
+          res.curl = curl;
+          return res;
+        }
+        return { sample: sample };
+      })();
+
       // ذرات رمال ذهبية خفيفة تذروها الرياح فوق قمم الكثبان الرملية
-      const WIND_SAND_COUNT = 1300;
+      const WIND_SAND_COUNT = 1600;
       const windSandGeo = new THREE.BufferGeometry();
       const windSandArr = new Float32Array(WIND_SAND_COUNT * 3);
       const windGround = new Float32Array(WIND_SAND_COUNT);
@@ -8601,6 +9128,12 @@ function v4Reset() {
           const e = Math.min(1, Math.max(0, energy || 0) * (gate == null ? 1 : gate));
           U.uPow.value += (Math.max(e, window.__desertGlow || 0) - U.uPow.value) * Math.min(1, dt * 3);
           U.uStar.value.copy(sandUniforms.uStarPos.value);
+          // V64: ربط حقل الرياح العام لـ SandFX بالوقت والتيارات الهوائية الديناميكية
+          if (typeof WindField3D !== 'undefined') {
+            const wf = WindField3D.sample(0, 0, -120, now, e, U.uStar.value.x, U.uStar.value.z);
+            const wLen = Math.max(0.001, Math.hypot(wf.vx, wf.vz));
+            U.uWind.value.set(wf.vx / wLen * (1.0 + 0.35 * e), wf.vz / wLen * (1.0 + 0.35 * e));
+          }
           if (e > 0.02) {
             acc += dt * (10 + 70 * e * e) * (0.6 + 0.8 * pk);
             const hx0 = U.uStar.value.x, hz0 = U.uStar.value.z;
@@ -8625,6 +9158,134 @@ function v4Reset() {
         const n = customCount || 40;
         if (n <= 8) SandFX.wake(originPos); else SandFX.burst(originPos, n);
       }
+
+      /* =====================================================================
+         V66 — MATTER TO COSMIC ENERGY TRANSFORMATION
+         تحول متصل للحبيبات الرملية من سطح الكثبان إلى طاقة وخيوط ضوئية كونية
+         ===================================================================== */
+      const MatterToEnergyFX = (function () {
+        const MAX_M = window.__isWeakGPU ? 1400 : 3800;
+        const pos = new Float32Array(MAX_M * 3);
+        const seed = new Float32Array(MAX_M * 4); // delay, spiralRadius, speed, crestBias
+        for (let i = 0; i < MAX_M; i++) {
+          const x = (Math.random() - 0.5) * 260;
+          const z = -12 - Math.random() * 240;
+          const h = evalDuneHeight(x, z + 165) - 5.5;
+          pos[i * 3] = x;
+          pos[i * 3 + 1] = h + 0.08;
+          pos[i * 3 + 2] = z;
+          const crestBias = Math.max(0, Math.min(1, (h + 6.5) / 14.0));
+          seed[i * 4] = Math.random();
+          seed[i * 4 + 1] = 0.6 + Math.random() * 1.8;
+          seed[i * 4 + 2] = 0.65 + Math.random() * 0.9;
+          seed[i * 4 + 3] = crestBias;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('aMeta', new THREE.BufferAttribute(seed, 4));
+        const U = {
+          uTime: { value: 0 },
+          uEnergy: { value: 0 },
+          uTransform: { value: 0 },
+          uFade: { value: 1 },
+          uStarPos: { value: new THREE.Vector3(0, 760, -1450) },
+          uWind: { value: new THREE.Vector2(DUNE_W.x, DUNE_W.z) },
+          uPx: { value: Math.min(window.devicePixelRatio || 1, 3) }
+        };
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          depthTest: true,
+          blending: THREE.AdditiveBlending,
+          uniforms: U,
+          vertexShader: `
+            attribute vec4 aMeta;
+            uniform float uTime, uEnergy, uTransform, uFade, uPx;
+            uniform vec3 uStarPos;
+            uniform vec2 uWind;
+            varying float vAlpha, vPhase, vEnergy;
+            void main() {
+              float delay = aMeta.x * 0.48 * (1.0 - 0.35 * aMeta.w);
+              float prog = clamp((uTransform - delay) / max(0.22, 1.0 - delay), 0.0, 1.0);
+              // 1) اهتزاز أولي على السطح مع تزايد طاقة النجمة
+              float vibAmp = uEnergy * (0.04 + 0.14 * (1.0 - prog));
+              vec3 p = position;
+              p.x += sin(uTime * 19.0 + aMeta.x * 62.0) * vibAmp;
+              p.y += abs(sin(uTime * 23.0 + aMeta.x * 41.0)) * vibAmp * 1.4;
+              p.z += cos(uTime * 17.0 + aMeta.x * 53.0) * vibAmp;
+              // 2) انفصال وصعود لولبي ثلاثي الأبعاد يرث زخم الرياح ويتجه نحو الممر السماوي
+              float detach = smoothstep(0.0, 0.22, prog);
+              float climb = pow(prog, 1.38);
+              float alt = climb * (240.0 + 980.0 * aMeta.z);
+              vec3 toStar = normalize(uStarPos - p);
+              float ang = aMeta.x * 6.28318 + uTime * (0.85 + 0.65 * aMeta.z) + climb * 7.5;
+              float rad = (1.2 + aMeta.y * 8.5) * detach * (1.0 - climb * 0.45);
+              // تيارات وخيوط ضوئية متماسكة عند الارتفاع
+              p.xz += uWind * climb * 42.0 * aMeta.z;
+              p += toStar * alt * 0.45;
+              p.y += alt * 0.65;
+              p.x += cos(ang) * rad;
+              p.z += sin(ang) * rad;
+              vec4 mv = modelViewMatrix * vec4(p, 1.0);
+              gl_Position = projectionMatrix * mv;
+              float dist = max(6.0, -mv.z);
+              float sz = (1.4 + 2.6 * aMeta.z) * (0.65 + 0.75 * detach) * uPx * (95.0 / dist);
+              gl_PointSize = clamp(sz, 1.0, 14.0);
+              vPhase = prog;
+              vEnergy = uEnergy;
+              float surfaceVis = smoothstep(0.18, 0.65, uEnergy) * (0.28 + 0.72 * aMeta.w);
+              float flightVis = detach * (1.0 - smoothstep(0.75, 1.0, prog));
+              vAlpha = max(surfaceVis * 0.45, flightVis * 0.92) * uFade;
+            }
+          `,
+          fragmentShader: `
+            varying float vAlpha, vPhase, vEnergy;
+            void main() {
+              if (vAlpha <= 0.004) discard;
+              vec2 q = (gl_PointCoord - 0.5) * 2.0;
+              float r = length(q);
+              if (r > 1.0) discard;
+              float core = exp(-r * r * 10.0);
+              float halo = exp(-r * r * 2.8) * 0.48;
+              // تدرج لوني متصل: رمل عسلي -> ذهبي -> أبيض ساخن -> بنفسجي وسماوي كوني
+              vec3 cSand = vec3(0.82, 0.58, 0.30);
+              vec3 cGold = vec3(1.0, 0.84, 0.44);
+              vec3 cWhite = vec3(1.0, 0.96, 0.88);
+              vec3 cCosmic = mix(vec3(0.74, 0.52, 1.0), vec3(0.46, 0.84, 1.0), smoothstep(0.45, 0.95, vPhase));
+              vec3 col = mix(cSand, cGold, smoothstep(0.0, 0.25, vPhase + vEnergy * 0.2));
+              col = mix(col, cWhite, smoothstep(0.22, 0.55, vPhase));
+              col = mix(col, cCosmic, smoothstep(0.48, 0.92, vPhase));
+              float a = (core + halo) * vAlpha;
+              gl_FragColor = vec4(col * (0.65 + 0.95 * core), a);
+            }
+          `
+        });
+        const pts = new THREE.Points(geo, mat);
+        pts.frustumCulled = false;
+        pts.renderOrder = 8;
+        pts.visible = false;
+        scene.add(pts);
+
+        let activeCap = MAX_M;
+        return {
+          points: pts,
+          maxCount: MAX_M,
+          setBudgetRatio: function (r) {
+            activeCap = Math.max(300, Math.round(MAX_M * Math.max(0.25, Math.min(1, r))));
+            geo.setDrawRange(0, activeCap);
+          },
+          update: function (dt, t, energy, transform, fade) {
+            const on = (energy > 0.05 || transform > 0.01) && fade > 0.005;
+            pts.visible = on;
+            if (!on) return;
+            U.uTime.value = t;
+            U.uEnergy.value = Math.max(0, Math.min(1, energy || 0));
+            U.uTransform.value = Math.max(0, Math.min(1, transform || 0));
+            U.uFade.value = Math.max(0, Math.min(1, fade == null ? 1 : fade));
+            U.uStarPos.value.copy(sandUniforms.uStarPos.value);
+          }
+        };
+      })();
 
       // الشهب
       const shoots = [];
@@ -8865,18 +9526,23 @@ function v4Reset() {
 
           const branchAngle = ((i % BRANCHES) / BRANCHES) * Math.PI * 2;
           const spinAngle = radius * (SPIN / GALAXY_RADIUS) * Math.PI;
+          // V68: إضافة تفرعات ثانوية غير متماثلة وعناقيد نجمية محلية لكسر الانتظام الهندسي
+          const isSpur = (i % 7 === 0) && rNorm > 0.24 && rNorm < 0.86;
+          const spurOffset = isSpur ? (0.34 + 0.16 * Math.sin(rNorm * 14.0 + i)) : 0.0;
+          const armJitter = Math.sin(rNorm * 9.5 + (i % BRANCHES) * 2.1) * 0.09;
 
-          const spreadFactor = (Math.pow(rNorm, 0.72) * 11.2 + 0.75) * ((i % 5 === 0) ? 1.0 : 0.72); /* V34: أذرع أحدّ + نسبة منتشرة */
+          const spreadFactor = (Math.pow(rNorm, 0.72) * 11.4 + 0.72) * ((i % 5 === 0) ? 1.05 : 0.70); /* V34+V68: أذرع أحدّ + نسبة منتشرة */
           const randX = (Math.random() - 0.5 + (Math.random() - 0.5)) * spreadFactor;
           const randZ = (Math.random() - 0.5 + (Math.random() - 0.5)) * spreadFactor;
-          const randY = (Math.random() - 0.5) * (1.0 - rNorm * 0.65) * 5.6;
+          const sechThick = (1.0 - rNorm * 0.58) * (5.2 + 1.8 * Math.sin(rNorm * 12.0));
+          const randY = (Math.random() - 0.5 + (Math.random() - 0.5) * 0.5) * sechThick;
 
-          const totalAngle = branchAngle + spinAngle;
+          const totalAngle = branchAngle + spinAngle + spurOffset + armJitter;
           const x = Math.cos(totalAngle) * radius + randX;
           /* V34: انتفاخ مركزي كروي + التواء خفيف للقرص لعمق ثلاثي الأبعاد حقيقي */
           const bulgeK = Math.exp(-rNorm * rNorm * 28.0);
           const gy = Math.random() + Math.random() + Math.random() - 1.5;
-          const y = randY + gy * bulgeK * 13.0 + Math.sin(totalAngle) * rNorm * rNorm * rNorm * 4.5;
+          const y = randY + gy * bulgeK * 13.5 + Math.sin(totalAngle) * rNorm * rNorm * rNorm * 4.8;
           const z = Math.sin(totalAngle) * radius + randZ;
 
           positions[i * 3] = x;
@@ -8892,9 +9558,10 @@ function v4Reset() {
             mixedColor.lerpColors(colorCore, colorInnerPurple, rNorm / 0.16);
           } else if (rNorm < 0.58) {
             mixedColor.lerpColors(colorInnerPurple, colorMidViolet, (rNorm - 0.16) / 0.42);
+            if (i % 11 === 0) mixedColor.lerp(colorOuterCyan, 0.35);
           } else {
             mixedColor.lerpColors(colorMidViolet, colorOuterIndigo, (rNorm - 0.58) / 0.42);
-            if ((i % 7 === 0) && rNorm < 0.88) mixedColor.lerp(colorOuterCyan, 0.48 + 0.25 * (1 - rNorm));
+            if ((i % 6 === 0) && rNorm < 0.90) mixedColor.lerp(colorOuterCyan, 0.52 + 0.25 * (1 - rNorm));
           }
 
           if (Math.random() > 0.78) {
@@ -8905,7 +9572,7 @@ function v4Reset() {
           colors[i * 3 + 1] = mixedColor.g;
           colors[i * 3 + 2] = mixedColor.b;
 
-          randoms[i * 3] = 0.85 + Math.random() * 1.65;
+          randoms[i * 3] = 0.78 + Math.pow(Math.random(), 2.2) * 1.95;
           randoms[i * 3 + 1] = Math.random() * Math.PI * 2;
           randoms[i * 3 + 2] = Math.hypot(x, z);
         }
@@ -8939,6 +9606,7 @@ function v4Reset() {
             varying vec3 vColor;
             varying float vPhase;
             varying float vAlpha;
+            varying float vStarSize;
 
             void main() {
               vec3 pos = position;
@@ -9032,50 +9700,29 @@ function v4Reset() {
               vColor = finalColor;
               vPhase = aRandom.y + uTime * 2.2;
               vAlpha = clamp(0.9 + 0.1 * sin(vPhase), 0.45, 1.0) * uArrivalAlpha;
+              vStarSize = aRandom.x;
             }
           `,
           fragmentShader: `
             varying vec3 vColor;
             varying float vPhase;
             varying float vAlpha;
+            varying float vStarSize;
 
             void main() {
-              vec2 uv = gl_PointCoord - 0.5;
-              float edgeMask = 1.0 - smoothstep(0.36, 0.5, length(uv));
-              if (edgeMask <= 0.001) discard;
-
-              float brightness = 0.0;
-
-              vec2 offsets[13];
-              offsets[0] = vec2(0.0, 0.0);
-              offsets[1] = vec2(0.22, 0.14);
-              offsets[2] = vec2(-0.20, 0.18);
-              offsets[3] = vec2(0.16, -0.21);
-              offsets[4] = vec2(-0.23, -0.15);
-              offsets[5] = vec2(0.04, 0.26);
-              offsets[6] = vec2(-0.05, -0.25);
-              offsets[7] = vec2(0.34, -0.06);
-              offsets[8] = vec2(-0.33, 0.05);
-              offsets[9] = vec2(0.11, 0.35);
-              offsets[10] = vec2(-0.13, -0.34);
-              offsets[11] = vec2(0.29, 0.27);
-              offsets[12] = vec2(-0.28, -0.28);
-
-              for (int i = 0; i < 13; i++) {
-                float fi = float(i);
-                vec2 p = uv - offsets[i] * (0.86 + 0.14 * sin(vPhase + fi * 1.3));
-                float d = length(p);
-                float twinkle = 0.72 + 0.28 * sin(vPhase * 1.5 + fi * 2.1);
-                float radius = i == 0 ? 0.14 : (i < 7 ? 0.105 : 0.08);
-                float weight = i == 0 ? 1.35 : (i < 7 ? 0.88 : 0.65);
-                // V44: undefined reversed-edge smoothstep replaced with a defined radial falloff.
-                float starDisc = 1.0 - smoothstep(0.0, radius, d);
-                brightness += starDisc * twinkle * weight;
-              }
-
-              brightness *= edgeMask;
-              if (brightness < 0.03) discard;
-              gl_FragColor = vec4(vColor * brightness * 1.65, clamp(brightness * vAlpha, 0.0, 1.0));
+              vec2 uv = (gl_PointCoord - 0.5) * 2.0;
+              float r = length(uv);
+              if (r > 1.0) discard;
+              // V68: نجم حقيقي بنواة مركّزة وهالة ناعمة وأشعة حيود خفيفة للنجوم العملاقة فقط (بلا بقع دائرية مكررة)
+              float core = exp(-r * r * 26.0);
+              float halo = exp(-r * r * 4.5) * 0.42;
+              float spikeMask = smoothstep(1.85, 2.65, vStarSize);
+              float spikes = (exp(-abs(uv.x) * 16.0) * exp(-abs(uv.y) * 5.0) + exp(-abs(uv.y) * 16.0) * exp(-abs(uv.x) * 5.0)) * 0.36 * spikeMask;
+              float twinkle = 0.84 + 0.16 * sin(vPhase * 1.4);
+              float brightness = (core * 1.35 + halo + spikes) * twinkle * (1.0 - smoothstep(0.65, 1.0, r));
+              if (brightness < 0.015) discard;
+              vec3 cFinal = mix(vColor, vec3(1.0, 0.98, 0.95), core * 0.42);
+              gl_FragColor = vec4(cFinal * brightness * 1.45, clamp(brightness * vAlpha, 0.0, 1.0));
             }
           `
         });
@@ -9236,17 +9883,22 @@ function v4Reset() {
             varying vec2 vUv;
             varying vec3 vColor;
             varying float vPhase, vAlpha;
-            float n2(vec2 p){ return sin(p.x)*cos(p.y); }
+            float hn2(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+            float vn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(hn2(i),hn2(i+vec2(1.0,0.0)),f.x),mix(hn2(i+vec2(0.0,1.0)),hn2(i+vec2(1.0,1.0)),f.x),f.y);}
+            float fbmNeb(vec2 p){float s=0.0,a=0.5;mat2 m=mat2(0.8,-0.6,0.6,0.8);for(int i=0;i<3;i++){s+=a*vn2(p);p=m*p*2.05+vec2(1.7,9.2);a*=0.5;}return s;}
             void main() {
               vec2 p = vUv - 0.5;
               float r = length(p) * 2.0;
               if (r > 1.0) discard;
-              float fbm = 0.5 + 0.3 * n2(p * 6.5 + vec2(uTime * 0.12, vPhase)) + 0.2 * n2(p * 13.0 - vec2(vPhase, uTime * 0.18));
-              // V45: defined radial falloff; smoothstep edges must be increasing.
-              float cloudEdge = 1.0 - smoothstep(0.25, 1.0, r);
-              float mask = exp(-r * r * 3.4) * cloudEdge;
-              float intensity = mask * (0.58 + 0.62 * fbm);
-              gl_FragColor = vec4(vColor * intensity * 1.4, clamp(intensity * vAlpha, 0.0, 1.0));
+              vec2 q = p * 4.2 + vec2(uTime * 0.03, vPhase);
+              float w = fbmNeb(q * 1.4);
+              float cloud = fbmNeb(q + w * 0.9);
+              float fil = pow(max(0.0, 1.0 - abs(fbmNeb(q * 2.4 + w) * 2.0 - 1.0)), 2.5);
+              float cloudEdge = 1.0 - smoothstep(0.22, 1.0, r);
+              float mask = exp(-r * r * 2.9) * cloudEdge;
+              float intensity = mask * (0.38 + 0.72 * cloud + 0.35 * fil);
+              vec3 cFinal = mix(vColor, vColor * vec3(1.18, 1.08, 1.25), fil * 0.65);
+              gl_FragColor = vec4(cFinal * intensity * 1.45, clamp(intensity * vAlpha, 0.0, 1.0));
             }
           `
         });
@@ -10507,6 +11159,29 @@ function v4Reset() {
             D.fast = 0; D.lastChange = nowMs; setRenderDPR(Math.min(MAX_DPR_TARGET, currentDPR * 1.03));
           }
         }
+        /* V72: Adaptive Quality Controller — يضبط ميزانية الجسيمات والعينات الحجمية ديناميكياً دون حذف أي مشهد أو عنصر */
+        {
+          const AQ = window.__adaptiveQuality || (window.__adaptiveQuality = { tier: window.__isWeakGPU ? 'LOW' : 'HIGH', lastSwitch: 0, ratio: window.__isWeakGPU ? 0.45 : 1.0 });
+          const nowMs2 = now || performance.now();
+          let nextRatio = AQ.ratio;
+          if (avgFrameMs > 28.0 && nowMs2 - AQ.lastSwitch > 1800) {
+            nextRatio = Math.max(0.35, AQ.ratio - 0.25);
+            AQ.lastSwitch = nowMs2;
+          } else if (avgFrameMs < 15.5 && nowMs2 - AQ.lastSwitch > 5000 && !window.__isWeakGPU) {
+            nextRatio = Math.min(1.0, AQ.ratio + 0.15);
+            AQ.lastSwitch = nowMs2;
+          }
+          if (Math.abs(nextRatio - AQ.ratio) > 0.01) {
+            AQ.ratio = nextRatio;
+            AQ.tier = nextRatio >= 0.85 ? 'HIGH' : (nextRatio >= 0.58 ? 'MEDIUM' : 'LOW');
+            if (typeof DesertMicroGrains !== 'undefined' && DesertMicroGrains && DesertMicroGrains.setBudgetRatio) DesertMicroGrains.setBudgetRatio(nextRatio);
+            if (typeof MatterToEnergyFX !== 'undefined' && MatterToEnergyFX && MatterToEnergyFX.setBudgetRatio) MatterToEnergyFX.setBudgetRatio(nextRatio);
+            if (lensPass && lensPass.uniforms && lensPass.uniforms.uVolSamples) {
+              lensPass.uniforms.uVolSamples.value = Math.max(5, Math.round(10 * nextRatio));
+            }
+            if (window.__AX && window.__AX.setQuality) window.__AX.setQuality(AQ.tier);
+          }
+        }
         // V46: لا يغيّر المتحكم كثافة النجوم أو الجسيمات أو دقة الخامات؛ يوازن حمل البكسلات فقط.
 
         _camDelta.subVectors(camera.position, _prevCamPos);
@@ -10534,6 +11209,7 @@ function v4Reset() {
 
         // 2) حالة السفر بسرعة الضوء (6 مراحل متدرجة ومتصلة دون ثقب أسود وبحجب النجمة للمجرة حتى الوصول)
         else if (state === 'WARP') {
+          if (typeof updateDesertAudio === 'function') updateDesertAudio(0, 0, false);
           warpElapsed = Math.min(WARP_DURATION, warpElapsed + dt);
           const t = Math.min(warpElapsed / WARP_DURATION, 1);
 
@@ -10593,11 +11269,12 @@ function v4Reset() {
           warpStarGeo.attributes.position.needsUpdate = true;
           warpStarMat.opacity = (0.85 - 0.35 * atSmooth(0.80, 0.98, t));
 
-          // 2) الخطوط الفضائية الرقيقة المسطحة: لا تظهر في المرحلة A، تتدرج في B، تبلغ ذروتها في C، وتتلاشى قبل حجب المجرة في D
-          const streakFadeIn = atSmooth(0.08, 0.28, t);
-          const streakFadeOut = 1.0 - atSmooth(0.72, 0.88, t);
-          warpMat.uniforms.uOpacity.value = 0.58 * streakFadeIn * streakFadeOut * (0.12 + 0.88 * speedNorm);
-          warpMat.uniforms.uStretch.value = 0.12 + Math.pow(speedNorm, 1.28) * 3.65;
+          // 2) الخطوط الفضائية الرقيقة المسطحة: بداية هادئة (0..0.10)، تسارع وتمدد منظوري (0.10..0.80)، تباطؤ سينمائي قبل الوصول (0.86..1.00)
+          const streakFadeIn = atSmooth(0.10, 0.30, t);
+          const streakFadeOut = 1.0 - atSmooth(0.76, 0.92, t);
+          const decelBrake = 1.0 - 0.55 * atSmooth(0.88, 1.00, t);
+          warpMat.uniforms.uOpacity.value = 0.58 * streakFadeIn * streakFadeOut * (0.10 + 0.90 * speedNorm);
+          warpMat.uniforms.uStretch.value = (0.10 + Math.pow(speedNorm, 1.32) * 3.85) * decelBrake;
           warpMat.uniforms.uPx.value.set(2 / __VW, 2 / __VH);
 
           const __asp2 = Math.max(0.3, __VW / __VH);
@@ -11084,50 +11761,63 @@ function v4Reset() {
 
         if (state !== 'RADIANT_MESSAGE') {
           if (composer && bloomPass && lensPass) {
-            let targetBloom = 0.52, targetAb = 0.0008, targetWarp = 0.0, targetLens = 0.0, targetVol = 0.0;
+            let targetBloom = 0.52, targetAb = 0.0, targetWarp = 0.0, targetLens = 0.0, targetVol = 0.0, targetFlare = 0.0, targetAdapt = 1.0;
             if (state === 'LANDING') {
               const lk = cine.lightK || 0;
               const lp = window.__lumPeak || 0;
               targetBloom = 0.24 + 0.16 * lk + 0.18 * lp;
-              targetAb = 0.0004 + 0.0004 * lp;
-              targetVol = 0.012 * lk + 0.018 * lp; // v38: تقليل الأشعة الحجمية الممتدة على كامل الشاشة
+              targetAb = 0.0;
+              targetVol = 0.012 * lk + 0.022 * lp; // v38+V65: أشعة حجمية متزنة حول النجمة
+              targetFlare = 0.12 * lp * (0.4 + 0.6 * lk);
+              targetAdapt = 1.03 - 0.10 * lp;
             } else if (state === 'ATMO') {
               const spd = window.__spd || 0;
               const airD = (typeof atmo !== 'undefined' && atmo) ? (atmo.airDensity || 0) : 0;
               const inDeepSpace = (cine.stage === 'orient' || cine.stage === 'space' || (cine.stage === 'atmo' && cine.t / AT.T_ASCENT >= 0.56));
               targetBloom = inDeepSpace ? 0.38 : (0.26 + 0.14 * spd + 0.10 * (1 - airD));
-              targetAb = inDeepSpace ? 0.0008 : (0.0004 + 0.0010 * spd * airD);
+              targetAb = inDeepSpace ? 0.0 : (0.0014 * Math.pow(Math.max(0, spd * airD - 0.25), 1.4));
               targetVol = inDeepSpace ? 0.10 : (0.04 + 0.10 * airD);
+              targetFlare = inDeepSpace ? 0.16 : 0.06;
+              targetAdapt = inDeepSpace ? 1.0 : (0.98 - 0.08 * spd * airD);
               if (window.__AXs && window.__AXs.active) { targetBloom += window.__AXs.bloomAdd; targetAb += window.__AXs.abAdd; }
             } else if (state === 'WARP') {
               const wt = Math.min(warpElapsed / WARP_DURATION, 1);
+              const midPeak = Math.sin(Math.min(1, Math.max(0, (wt - 0.22) / 0.72)) * Math.PI);
               const late = Math.pow(Math.max(0, (wt - 0.82) / 0.18), 1.45);
               targetBloom = 0.34 + 0.20 * Math.pow(wt, 1.45);
-              targetAb = 0.0006 + 0.0028 * late;
-              targetWarp = 0.48 * late;
+              targetAb = 0.0012 * midPeak + 0.0022 * late;
+              targetWarp = 0.24 * midPeak + 0.42 * late;
               targetLens = 0.04 + 0.48 * Math.pow(late, 1.25);
-              targetVol = 0.12 + 0.20 * late;
+              targetVol = 0.12 + 0.22 * late;
+              targetFlare = 0.18 + 0.32 * late;
+              targetAdapt = 1.02 - 0.12 * late;
             } else if (state === 'DEEP_SPACE') {
               const dsU = deepSpaceElapsed / DEEP_SPACE_DURATION;
               targetBloom = 0.28 + 0.22 * (1.0 - atSmooth(0.45, 0.95, dsU));
-              targetAb = 0.0014 + 0.0022 * (1.0 - atSmooth(0.40, 0.90, dsU));
-              targetWarp = 0.14 * (1.0 - atSmooth(0.50, 0.90, dsU));
+              targetAb = 0.0010 * (1.0 - atSmooth(0.35, 0.85, dsU));
+              targetWarp = 0.12 * (1.0 - atSmooth(0.50, 0.90, dsU));
               targetLens = 0.08 * (1.0 - atSmooth(0.55, 0.95, dsU));
               targetVol = 0.04;
+              targetFlare = 0.08 * atSmooth(0.55, 1.0, dsU);
+              targetAdapt = 1.04 - 0.04 * dsU;
             } else if (state === 'GALAXY' || state === 'REASSEMBLE') {
               const burn = galaxyUniforms ? galaxyUniforms.uBurnIntensity.value : 0;
               const prox = galaxyUniforms ? galaxyUniforms.uCamProximity.value : 0;
               targetBloom = Math.min(1.12, 0.78 + 0.42 * Math.min(1, burn) + 0.15 * prox); /* V34: سقف يمنع احتراق قلب المجرة إلى كتلة بيضاء */
-              targetAb = 0.0012 + 0.0025 * Math.min(1, burn) + 0.0012 * prox;
+              targetAb = 0.0012 * Math.min(1, burn);
               targetLens = 0.08 + 0.52 * Math.pow(prox, 1.4);
               targetVol = 0.32 + 0.55 * prox;
+              targetFlare = 0.16 + 0.26 * prox + 0.30 * Math.min(1, burn);
+              targetAdapt = 0.98 - 0.10 * prox - 0.12 * Math.min(1, burn);
             } else if (state === 'NUCLEAR_DETONATION') {
               const pDet = Math.min(detonationElapsed / 19.5, 1.0);
               targetBloom = 1.15 + 0.65 * pDet;
-              targetAb = 0.006 + 0.008 * pDet;
-              targetWarp = 0.35 * pDet;
+              targetAb = 0.0032 * Math.sin(pDet * Math.PI);
+              targetWarp = 0.30 * pDet;
               targetLens = 0.55 + 0.65 * Math.sin(pDet * Math.PI);
               targetVol = 0.85 + 0.65 * pDet;
+              targetFlare = 0.65 * Math.sin(pDet * Math.PI);
+              targetAdapt = 0.88 - 0.12 * pDet;
             }
             bloomPass.strength += (targetBloom * 0.78 * currentQuality.bloomScale - bloomPass.strength) * (1 - Math.exp(-7.7 * dt));
             { /* عتبة Bloom أعلى في الفضاء والرحلة: النجوم الخافتة لا تنزف توهجاً على القمر والشمس والنجمة */
@@ -11176,12 +11866,15 @@ function v4Reset() {
               toneFilter.frequency.rampTo(targetFreq, 0.65);
               if (toneReverb && toneReverb.wet) toneReverb.wet.rampTo(wetMix, 0.9);
             }
+            let starScreenVisTgt = 0.0;
             if (galaxyGroup.visible) {
               _coreProj.set(0, 0, 0).project(camera);
               lensPass.uniforms.uCoreScreenPos.value.set(_coreProj.x * 0.5 + 0.5, _coreProj.y * 0.5 + 0.5);
+              starScreenVisTgt = (_coreProj.z < 1.0) ? Math.max(0, 1.0 - Math.hypot(_coreProj.x, _coreProj.y) * 0.65) : 0.0;
             } else if (window.__lumStar && window.__lumStar.group && window.__lumStar.group.visible) {
               _coreProj.copy(window.__lumStar.group.position).project(camera);
               lensPass.uniforms.uCoreScreenPos.value.set(_coreProj.x * 0.5 + 0.5, _coreProj.y * 0.5 + 0.5);
+              starScreenVisTgt = (_coreProj.z < 1.0) ? Math.max(0, 1.0 - Math.hypot(_coreProj.x, _coreProj.y) * 0.65) : 0.0;
             } else {
               lensPass.uniforms.uCoreScreenPos.value.set(0.5, 0.5);
             }
@@ -11189,6 +11882,9 @@ function v4Reset() {
             const fxDamp = 1 - Math.exp(-7.7 * dt);
             lensPass.uniforms.uLensingStrength.value += (targetLens - lensPass.uniforms.uLensingStrength.value) * fxDamp;
             lensPass.uniforms.uVolumetricIntensity.value += (targetVol - lensPass.uniforms.uVolumetricIntensity.value) * fxDamp;
+            lensPass.uniforms.uFlareIntensity.value += (targetFlare - lensPass.uniforms.uFlareIntensity.value) * fxDamp;
+            lensPass.uniforms.uStarScreenVis.value += (starScreenVisTgt - lensPass.uniforms.uStarScreenVis.value) * fxDamp;
+            lensPass.uniforms.uAdaptGain.value += (targetAdapt - lensPass.uniforms.uAdaptGain.value) * (1 - Math.exp(-2.8 * dt));
             lensPass.uniforms.uTime.value = totalElapsedSec;
             const dsrt = state === 'LANDING' || (state === 'ATMO' && camera.position.y < 700);
             const spaceEx = (state === 'WARP' || (state === 'ATMO' && (cine.stage === 'orient' || cine.stage === 'space' || (cine.stage === 'atmo' && cine.t / AT.T_ASCENT >= 0.56)))) ? 0.92 : 1.02;
@@ -11198,12 +11894,15 @@ function v4Reset() {
             const opticalDamp = 1 - Math.exp(-9.0 * dt);
             lensPass.uniforms.uAberration.value += (targetAb - lensPass.uniforms.uAberration.value) * opticalDamp;
             lensPass.uniforms.uWarp.value += (targetWarp - lensPass.uniforms.uWarp.value) * opticalDamp;
-            try { if (window.__AX && window.__AX.applyLens) window.__AX.applyLens(lensPass.uniforms, totalElapsedSec); } catch (e) { if (window.__errLog) window.__errLog(e); }
+            try { if (window.__AX && window.__AX.applyLens) window.__AXs && window.__AX.applyLens(lensPass.uniforms, totalElapsedSec); } catch (e) { if (window.__errLog) window.__errLog(e); }
             if (lensPass && lensPass.uniforms) {
-              lensPass.uniforms.uAberration.value = 0.0;
-              lensPass.uniforms.uWarp.value = 0.0;
-              if (lensPass.uniforms.uDofStrength) lensPass.uniforms.uDofStrength.value = 0.0;
-              if (lensPass.uniforms.uGrain) lensPass.uniforms.uGrain.value = 0.0;
+              // V65: إبقاء الحدة التامة عند السكون والسماح بالزيغ اللوني الطفيف والتموّج فقط في ذروة الصعود/السفر/الانفجار
+              if (state === 'LANDING' || state === 'GALAXY' || state === 'REASSEMBLE') {
+                lensPass.uniforms.uAberration.value = 0.0;
+                lensPass.uniforms.uWarp.value = 0.0;
+                if (lensPass.uniforms.uDofStrength) lensPass.uniforms.uDofStrength.value = 0.0;
+              }
+              if (lensPass.uniforms.uGrain) lensPass.uniforms.uGrain.value = (state === 'WARP' || state === 'DEEP_SPACE') ? 0.008 : 0.0;
             }
             try { composer.render(); } catch (e) { __frameErr('composer.render', e); try { renderer.render(scene, camera); } catch (e2) { __frameErr('renderer.render', e2); } }
           } else {
