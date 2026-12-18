@@ -4,7 +4,7 @@
 <!-- V42 Stage 8: coordinated ground-sky/atmosphere crossfade and altitude-aware cloud strata. -->
 <!-- V42 Stage 8: refined orbital establishing-shot composition and deterministic day/night terminator. -->
 <!-- v37 phase6: إصلاح ابيضاض الصحراء، نجمة أشعة نابضة بلا أجسام ولا ذرات، إضاءة تربيع عكسي متزامنة، تناثر رمال GPU تفاعلي، رسالة بعد اكتمال التوهج، علاج توهج نجوم المنتصف -->
-<!-- V61: steps 2-5 only — desert micro-albedo, deep-space depth shells, velocity-coupled camera bank, volumetric galaxy gas veil. Primary star intentionally unchanged. -->
+<!-- V88: Preloader UI cleanup — removed progress-display code for absent UI nodes; incremental preloading and scene preparation preserved. -->
 <!-- V60: unified constant-pace emergence curve + physical star-spectrum reflection over the whole desert (no flat tint) | V59: 30s emergence, omni-directional dense rays + chromatic glow | V58: slow 38s emergence, short rays, borderless pulsing glow, desert light follows star growth | V57 Batch 3b: STAR REBUILT FROM ZERO (single point-source shader: tiny dot -> core + power-law halo + irregular rays; all discs/rings/spheres hidden) -->
 <!-- V57 Batch 3: GRADUAL STELLAR EMERGENCE (slower C2 stages, sphere fades in late, irregular calm pulse, longer irregular rays) -->
 <!-- V57 Batch 2: SKY & GALACTIC ARM (curved arm + dust rifts + nebulae + clustered stars, brightness capped) -->
@@ -57,7 +57,7 @@ window.__errLog = function(e) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>Galaxy V84 — Restored Core Systems [Full Recovery] هدية خاصة من حسين إلى حسين</title>
+  <title>Galaxy V88 — Preloader UI Cleanup هدية خاصة من حسين إلى حسين</title>
   <meta name="claude:search" content="تجربة هدية كونية تفاعلية ثلاثية الأبعاد: صحراء ليلية، ضوء بنفسجي غامض، رحلة عبر الغلاف الجوي والفضاء بسرعة الضوء، ثقب أسود، ثم مجرة حلزونية تنفجر عند لمس قلبها. نصوص عربية بخط بكسلي متوهج وأزرار ثلاثية الأبعاد." />
 
   <!-- خط القاهرة العربي الأصيل للرسم البكسلي والوضوح التام -->
@@ -184,59 +184,6 @@ window.__errLog = function(e) {
       overscroll-behavior: contain;
       -webkit-user-select: none;
       user-select: none;
-    }
-
-    /* طبقات التمزق اللوني والوهج أثناء الذروة النووية */
-    #chromatic-glitch-layer {
-      position: fixed;
-      inset: -3%;
-      z-index: 3;
-      pointer-events: none;
-      opacity: 0;
-      mix-blend-mode: screen;
-      background:
-        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0%, rgba(217, 70, 239, 0.55) 28%, rgba(56, 189, 248, 0.35) 55%, transparent 78%);
-      will-change: transform, opacity;
-    }
-
-    /* الشارة العلوية: هدية خاصة من حسين إلى حسين */
-    #top-gift-badge {
-      position: fixed;
-      top: max(16px, env(safe-area-inset-top));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 40;
-      padding: 7px 20px;
-      border-radius: 6px;
-      background: rgba(16, 11, 28, 0.76);
-      border: 2px solid rgba(253, 186, 116, 0.38);
-      box-shadow:
-        0 8px 28px rgba(0, 0, 0, 0.65),
-        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-      font-size: clamp(0.84rem, 2.2vw, 0.98rem);
-      font-weight: 800;
-      color: #fef3c7;
-      letter-spacing: 0.3px;
-      white-space: nowrap;
-      pointer-events: auto;
-      cursor: pointer;
-      transition: opacity 0.8s ease, transform 0.3s steps(4);
-      animation: badgeIn 1s steps(8) 0.15s both;
-    }
-
-    #top-gift-badge:hover {
-      transform: translateX(-50%) translateY(-2px);
-      border-color: rgba(253, 224, 71, 0.75);
-    }
-
-    #top-gift-badge span {
-      color: #f0abfc;
-      font-weight: 900;
-    }
-
-    @keyframes badgeIn {
-      from { opacity: 0; transform: translateX(-50%) translateY(-10px); }
-      to { opacity: 1; transform: translateX(-50%) translateY(0); }
     }
 
     /* ستارة الدخول وطبقات الغلاف الجوي والخط البكسلي */
@@ -637,47 +584,6 @@ window.__errLog = function(e) {
       to { transform: scale(8); opacity: 0; }
     }
 
-    /* زر الصوت */
-    #sound-toggle {
-      position: fixed;
-      z-index: 46;
-      top: max(14px, env(safe-area-inset-top));
-      left: 14px;
-      width: 42px;
-      height: 42px;
-      border-radius: 6px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      background: rgba(16, 11, 28, 0.78);
-      border: 2px solid rgba(253, 186, 116, 0.35);
-      color: #fef3c7;
-      transition: transform 0.2s steps(2), background 0.2s ease;
-    }
-
-    #sound-toggle:hover {
-      background: rgba(45, 25, 75, 0.88);
-      transform: scale(1.05);
-    }
-
-    #sound-toggle svg {
-      width: 20px;
-      height: 20px;
-    }
-
-    #sound-toggle .slash {
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
-
-    #sound-toggle.muted .slash {
-      opacity: 1;
-    }
-
-    #sound-toggle.muted .waves {
-      opacity: 0.25;
-    }
-
     button:focus-visible {
       outline: 2px solid #f0abfc;
       outline-offset: 3px;
@@ -987,198 +893,11 @@ window.__errLog = function(e) {
     }
 
     @media (prefers-reduced-motion: reduce) {
-      #top-gift-badge, .tap-ring, .final-rays, #final-message-screen::after, #final-message-screen.visible .final-body .w {
+      .tap-ring, .final-rays, #final-message-screen::after, #final-message-screen.visible .final-body .w {
         animation: none !important;
       }
     }
   
-/* ===== بوابة الدخول ===== */
-
-
-    /* بطاقة الدعوة الوسطى على الشاشة الأرضية الليلية */
-    #landing-card-wrapper {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      pointer-events: none;
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-
-
-    #landing-card {
-      pointer-events: auto;
-      width: min(92vw, 430px);
-      padding: clamp(24px, 5vw, 34px) clamp(20px, 4vw, 30px);
-      border-radius: 26px;
-      background: linear-gradient(155deg, rgba(13, 21, 42, 0.86) 0%, rgba(7, 12, 26, 0.92) 100%);
-      border: 1px solid rgba(139, 92, 246, 0.35);
-      box-shadow:
-        0 25px 65px rgba(0, 0, 0, 0.78),
-        0 0 40px rgba(139, 92, 246, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.12);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      text-align: center;
-    }
-
-
-    .signal-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(192, 132, 252, 0.35);
-      color: #d8b4fe;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 14px;
-    }
-
-
-    .signal-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #c084fc;
-      box-shadow: 0 0 10px #c084fc;
-      animation: pulseDot 1.6s infinite ease-in-out;
-    }
-
-
-    #landing-card h1 {
-      font-size: clamp(1.45rem, 4.5vw, 1.85rem);
-      font-weight: 900;
-      color: #ffffff;
-      margin-bottom: 10px;
-      line-height: 1.35;
-    }
-
-
-    #landing-card p {
-      font-size: clamp(0.92rem, 2.6vw, 1.03rem);
-      color: #cbd5e1;
-      line-height: 1.7;
-      margin-bottom: 24px;
-    }
-
-
-    .btn-row {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      position: relative;
-      z-index: 60;
-    }
-
-
-    #btn-yes {
-      background: linear-gradient(135deg, #9333ea 0%, #6366f1 100%);
-      color: #ffffff;
-      box-shadow: 0 10px 28px rgba(147, 51, 234, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    }
-
-
-    #btn-yes:hover {
-      box-shadow: 0 14px 34px rgba(147, 51, 234, 0.65);
-    }
-
-
-    #btn-no {
-      background: rgba(30, 41, 59, 0.85);
-      color: #cbd5e1;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-    }
-
-    #btn-no:hover {
-      background: rgba(51, 65, 85, 0.9);
-      color: #ffffff;
-    }
-
-
-    /* رسالة لطيفة عند الضغط على "لا" */
-    #no-feedback-toast {
-      margin-top: 14px;
-      font-size: 0.88rem;
-      color: #f0abfc;
-      min-height: 22px;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    @keyframes cardIn {
-      from { opacity: 0; transform: translateY(26px) scale(0.965); filter: blur(8px); }
-      to { opacity: 1; transform: none; filter: blur(0); }
-    }
-
-    @keyframes partIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    #landing-card { animation: cardIn 1.25s var(--ease-out) 0.45s both; }
-
-    #landing-card > * { animation: partIn 0.9s var(--ease-out) both; }
-
-    #landing-card > :nth-child(1) { animation-delay: 0.85s; }
-
-    #landing-card > :nth-child(2) { animation-delay: 1.0s; }
-
-    #landing-card > :nth-child(3) { animation-delay: 1.15s; }
-
-    #landing-card > :nth-child(4) { animation-delay: 1.3s; }
-
-
-    /* هزّة لطيفة عند الضغط على "لا" */
-    @keyframes nudge {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      60% { transform: translateX(4px); }
-    }
-
-    #landing-card.nudge { animation: nudge 0.45s var(--ease-out); }
-
-
-    /* موجة الإشارة بدل النقطة */
-    .signal-wave { display: inline-flex; align-items: center; gap: 2.5px; height: 14px; }
-
-    .signal-wave i {
-      width: 2.5px; height: 100%; border-radius: 2px; background: #c084fc;
-      transform-origin: center; animation: wave 1.2s ease-in-out infinite;
-    }
-
-    .signal-wave i:nth-child(2) { animation-delay: -0.9s; }
-
-    .signal-wave i:nth-child(3) { animation-delay: -0.6s; }
-
-    .signal-wave i:nth-child(4) { animation-delay: -0.3s; }
-
-    .signal-wave i:nth-child(5) { animation-delay: -1.05s; }
-
-    @keyframes wave { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
-
-    #btn-yes { animation: breathe 3.2s ease-in-out 2.2s infinite; }
-
-    #btn-yes::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
-      transform: translateX(120%); transition: transform 0.8s var(--ease-out);
-    }
-
-    #btn-yes:hover::after { transform: translateX(-120%); }
-
-    #no-feedback-toast { transition: opacity 0.4s ease; }
-
-
-    /* ===== الرحلة السينمائية ===== */
-    
-
-
     /* حلقة اللمس */
     .tap-ring {
       position: fixed; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%;
@@ -1186,9 +905,8 @@ window.__errLog = function(e) {
       pointer-events: none; z-index: 48; animation: ring 0.85s var(--ease-out) forwards;
     }
 @media (prefers-reduced-motion: reduce){
-      #top-gift-badge, #landing-card, #landing-card > *, #btn-yes, .signal-wave i, .tap-ring { animation: none !important; }}
-#landing-card-wrapper{z-index:56!important}
-body.gate-off #landing-card-wrapper{display:none!important}
+      .tap-ring { animation: none !important; }}
+
 /* ===== نظام تصميم موحّد للنصوص والأزرار ===== */
 #cine-bubble{width:min(88vw,460px)!important;gap:10px!important}
 #cine-bubble.in{bottom:max(26px,env(safe-area-inset-bottom))!important}
@@ -1258,7 +976,7 @@ html,body{background:radial-gradient(120% 90% at 50% 100%,#14093a 0%,#07051a 52%
 body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;background:radial-gradient(120% 90% at 50% 122%,rgba(139,92,246,.07),rgba(76,29,149,.03) 38%,transparent 66%),radial-gradient(90% 60% at 50% -12%,rgba(246,193,119,.03),transparent 60%),radial-gradient(ellipse at 50% 50%,transparent 46%,rgba(2,1,10,.72) 100%);animation:cineBreath 9s ease-in-out infinite}
 @keyframes cineBreath{0%,100%{opacity:.82}50%{opacity:1}}
 @keyframes poolPulse{50%{opacity:.72}}
-#chromatic-glitch-layer{background:radial-gradient(circle at 50% 50%,rgba(255,246,225,.95) 0%,rgba(168,85,247,.5) 28%,rgba(79,70,229,.35) 55%,transparent 78%)}
+
 #flash-overlay{background:radial-gradient(circle,#fff 0%,#fff8e8 55%,#f1e8ff 100%)}
 .shock-ring{border-color:rgba(255,232,180,.95);box-shadow:0 0 60px rgba(246,190,100,.8),inset 0 0 60px rgba(139,92,246,.55)}
 .shock-ring.r2{border-color:rgba(196,148,255,.9)}
@@ -1270,9 +988,9 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 #cine-bubble::before,#cine-top::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:-46px -34px;background:radial-gradient(closest-side,rgba(6,4,24,.62),rgba(40,22,96,.22) 55%,transparent);opacity:0;transition:opacity 1.1s ease}
 #cine-bubble.in::before{opacity:1;animation:poolPulse 6s ease-in-out 1.2s infinite}
 #cine-top::before{opacity:1;animation:poolPulse 7s ease-in-out infinite}
-#cine-layer,#warp-hud,#galaxy-hint-box,#sound-toggle{background:linear-gradient(160deg,rgba(24,17,58,.78),rgba(7,5,22,.86))!important;border:1px solid rgba(214,180,255,.30)!important;box-shadow:0 14px 38px rgba(2,0,14,.72),0 0 30px rgba(124,77,255,.20),inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 22px rgba(99,102,241,.10)!important}
-#sound-toggle{color:#ffe3a6}
-#sound-toggle:hover{box-shadow:0 14px 38px rgba(2,0,14,.72),0 0 34px rgba(246,193,119,.34),inset 0 1px 0 rgba(255,255,255,.14)!important}
+#cine-layer,#warp-hud,#galaxy-hint-box{background:linear-gradient(160deg,rgba(24,17,58,.78),rgba(7,5,22,.86))!important;border:1px solid rgba(214,180,255,.30)!important;box-shadow:0 14px 38px rgba(2,0,14,.72),0 0 30px rgba(124,77,255,.20),inset 0 1px 0 rgba(255,255,255,.10),inset 0 0 22px rgba(99,102,241,.10)!important}
+
+
 .warp-bar-bg{background:rgba(255,255,255,.08);border:1px solid rgba(196,168,255,.25)}
 #warp-bar-fill{background:linear-gradient(90deg,#5b3bd6,#a678ff 45%,#ffe3a6 85%,#fff);box-shadow:0 0 14px rgba(190,150,255,.8),0 0 26px rgba(246,193,119,.5)}
 #cine-btn::before{background:linear-gradient(180deg,#c9a2ff 0%,#8a52ff 46%,#34188a 100%);box-shadow:inset 0 4px 0 rgba(255,238,200,.5),inset 0 -6px 0 rgba(12,0,48,.65),inset 4px 0 0 rgba(255,255,255,.14),inset -4px 0 0 rgba(12,0,48,.35)}
@@ -1313,12 +1031,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
   <!-- حاوية المشهد ثلاثي الأبعاد -->
   <div id="canvas-container"></div>
 
-  <!-- طبقة التمزق اللوني والوهج -->
-  <div id="chromatic-glitch-layer" style="display:none!important"></div>
 
-
-  <!-- الشارة العلوية -->
-  
 
   <!-- ستارة الدخول وطبقة الغلاف الجوي وعناصر الحوار البكسلية -->
       <div id="curtain"></div>
@@ -2109,8 +1822,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
          2. إعداد المشهد ثلاثي الأبعاد ومحرك 120Hz الهجين الذكي
          ===================================================================== */
       const container = document.getElementById('canvas-container');
-      const glitchLayer = document.getElementById('chromatic-glitch-layer');
-      const topGiftBadge = document.createElement('div');
       const warpHud = document.getElementById('warp-hud');
       const warpBarFill = document.getElementById('warp-bar-fill');
       const galaxyHintBox = document.getElementById('galaxy-hint-box');
@@ -2121,7 +1832,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
       const warpStage = document.getElementById('warp-stage');
       const warpSpeed = document.getElementById('warp-speed');
       const warpPct = document.getElementById('warp-pct');
-      const soundToggle = document.createElement('button');
 
       const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const MK = REDUCED ? 0.15 : 1;
@@ -2150,12 +1860,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 
       /* ================= الرحلة السينمائية: الخط البكسلي ومدير المراحل ================= */
       let cineArmed = false;
-      let galaxyPrebuildQueued = false;
       const cine = { stage: 'intro', gate: false, t: 0, ready: false, lightK: 0, dive: 0, follow: false, hole: false, layer: -2 };
       const SC = document.getElementById('strata'), sx = SC.getContext('2d');
-      const elTitle = document.getElementById('px-title');
-      const elYear = document.getElementById('px-year');
-      const elTop = document.getElementById('cine-top');
       const elBubble = document.getElementById('cine-bubble');
       const elMsg = document.getElementById('px-msg');
       const elBtn = document.getElementById('cine-btn');
@@ -2280,13 +1986,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         cineResize();
         window.addEventListener('resize', window.__rafOnce(cineResize), { passive: true });
         elBtn.addEventListener('click', cineBtn);
-
-        topGiftBadge.addEventListener('pointerdown', function (e) {
-          e.stopPropagation();
-          unlockAndInitAudio();
-          spawnRipple(e.clientX, e.clientY);
-          playTouchChime();
-        });
 
         const go = function () {
           cine.ready = true;
@@ -3293,7 +2992,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           const fall = 1 - 0.93 * sm(0.60, 1.0, u);
           return (0.05 + 0.95 * rise) * fall * sm(0.0, 0.05, u);
         }
-        let vPeakU = 0;
         (function () {
           for (let i = 1; i <= LN; i++) cum[i] = cum[i - 1] + vProf((i - 0.5) / LN) / LN;
         })();
@@ -3536,10 +3234,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         function build(g) {
           if (built) return;
           built = true; group = g;
-          const Kair = { rMin: 0.05, spMin: 0.75, spMax: 1.35, sMin: 0.7, sMax: 2.4, sPow: 2.0, lMin: 0.5, lMax: 2.5, sparkP: 0.35, hotP: 0.25, span: 420, back: 140, R: 190, latK: 95, len: 26, sizeK: 1.0, curve: 0.12, gain: 0.95, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 41 };
-          const Knear = { rMin: 0.03, spMin: 1.0, spMax: 1.6, sMin: 1.6, sMax: 5.0, sPow: 2.4, lMin: 0.4, lMax: 2.0, sparkP: 0.4, hotP: 0.5, span: 70, back: 5, R: 24, latK: 26, len: 9, sizeK: 1.0, curve: 0.12, gain: 1.05, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 44 };
-          const Kfire = { rMin: 0.18, spMin: 0.9, spMax: 1.5, sMin: 1.1, sMax: 3.4, sPow: 1.6, lMin: 0.9, lMax: 3.2, sparkP: 0.40, hotP: 0.30, span: 380, back: 100, R: 150, latK: 80, len: 85, sizeK: 1.0, curve: 0.12, gain: 0.95, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 43 };
-          const Krib = { rMin: 0.25, spMin: 0.8, spMax: 1.2, sMin: 0.9, sMax: 1.7, sPow: 1.2, lMin: 1.2, lMax: 3.6, sparkP: 0.0, hotP: 0.20, span: 520, back: 120, R: 170, latK: 85, len: 70, sizeK: 1.0, curve: 0.12, gain: 0.85, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 42 };
           const Kdust = { rMin: 0.04, spMin: 0.35, spMax: 1.0, sMin: 0.8, sMax: 2.3, sPow: 2.2, lMin: 0.3, lMax: 1.4, sparkP: 0.2, hotP: 0.1, span: 700, back: 200, R: 260, latK: 120, len: 6, sizeK: 1.0, curve: 0.12, gain: 0.85, cA: 0xffffff, cB: 0xe6efff, cC: 0xb9ceff, order: 39 };
           // V33: إزالة تخصيص الأنظمة الأربعة المخفية (sysAir, sysNear, sysFire, sysRib) لتوفير الذاكرة وزمن المعالج.
           sysAir = null; sysNear = null; sysFire = null; sysRib = null;
@@ -3951,8 +3645,6 @@ const SPK = {
 let pjPts = null, spPts = null, pjAcc = 0;
 const bR = new THREE.Vector3(), bU = new THREE.Vector3(), bF = new THREE.Vector3();
 const IMP_COL = [[0.80, 0.88, 1.0], [0.88, 0.93, 1.0], [0.96, 0.98, 1.0]];
-const PT_VERT = 'attribute vec3 aC;attribute float aS;attribute float aA;uniform float uScale;varying vec3 vC;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(aS*uScale/max(-mv.z,0.5),0.,96.);vC=aC;vA=aA;}';
-const PT_FRAG = 'varying vec3 vC;varying float vA;void main(){float r=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,r);a*=a;gl_FragColor=vec4(vC*(1.+a*.8),a*vA);}';
 
 
 /* ---------- حارس الأصوات: يمنع التراكم والتشبع ---------- */
@@ -4826,7 +4518,6 @@ function v4Reset() {
       }
 
       const _cruiseAimTarget = new THREE.Vector3();
-      const _cruiseTangent = new THREE.Vector3();
       /* V34: نظام كاميرا موحّد (القسم 11): المؤثرات لا تعدّل الكاميرا مباشرة؛ كل مرحلة تكتب شدتها في __camFX
          ثم تُطبَّق مرة واحدة بعد حساب المسار والاتجاه الأساسيين، مع حد أمان إجمالي للانحراف. */
       const __v34E = new THREE.Euler(), __v34Q = new THREE.Quaternion();
@@ -5158,7 +4849,6 @@ function v4Reset() {
         if (isTap && proximity > 0.15) {
           galaxyInteract.surge = 1.0;
           spawnGalaxyPulseWave(1.0);
-          spawnGalaxySparks(18);
           playPing(880, 0.9, 0.09);
         }
       }
@@ -5321,25 +5011,7 @@ function v4Reset() {
           r.sprite.material.opacity = Math.pow(r.life, 1.4) * 0.12 * r.power;
         }
 
-        for (let i = galaxySparks.length - 1; i >= 0; i--) {
-          const sp = galaxySparks[i];
-          sp.life -= dt * 1.1;
-          if (sp.life <= 0) {
-            landingGroup.remove(sp.points);
-            sp.points.geometry.dispose();
-            sp.points.material.dispose();
-            galaxySparks.splice(i, 1);
-            continue;
-          }
-          const arr = sp.points.geometry.attributes.position.array;
-          for (let j = 0; j < sp.vels.length; j++) {
-            arr[j * 3] += sp.vels[j].x * dt;
-            arr[j * 3 + 1] += sp.vels[j].y * dt;
-            arr[j * 3 + 2] += sp.vels[j].z * dt;
-          }
-          sp.points.geometry.attributes.position.needsUpdate = true;
-          sp.points.material.opacity = sp.life;
-        }
+
 
         // حركة النجوم المتلألئة
         skyStars.rotation.y += dt * 0.004;
@@ -5601,12 +5273,6 @@ function v4Reset() {
           __fullPreloadStep();
         });
       }
-      function __preloadProgress(pct, label) {
-        const bar = document.getElementById('galaxy-preload-bar'), txt = document.getElementById('galaxy-preload-label'), num = document.getElementById('galaxy-preload-pct');
-        if (bar) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
-        if (txt && label) txt.textContent = label;
-        if (num) num.textContent = Math.round(pct) + '%';
-      }
       function __gpuWarmAllScene() {
         /* V48: prefer Three.js asynchronous compilation; never force every hidden
            object visible or compile the complete scene synchronously in one frame. */
@@ -5646,13 +5312,8 @@ function v4Reset() {
       }
       function __finishFullPreload() {
         if (__fullPreloadDone) return;
-        __preloadProgress(100, 'اكتمل تجهيز المشاهد والخامات. تبدأ الرحلة الآن...');
         __fullPreloadDone = true;
         __cancelFullPreloadFrame();
-        const el = document.getElementById('galaxy-preload-screen');
-        window.setTimeout(function () {
-          if (el) { el.style.opacity = '0'; window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 850); }
-        }, 0);
       }
       function __fullPreloadStep() {
         if (__fullPreloadDone || document.hidden) return;
@@ -5663,9 +5324,7 @@ function v4Reset() {
           const atmoRatio = atAsync.list && atAsync.list.length ? atAsync.i / atAsync.list.length : (atAsync.done ? 1 : 0);
           const jobsRatio = totalJobs === 0 ? 1 : Math.max(0, 1 - Math.min(1, totalJobs / 150));
           const ratio = Math.min(92, 12 + atmoRatio * 48 + jobsRatio * 32);
-          __preloadProgress(ratio, totalJobs ? 'تجهيز النجوم والغازات والجسيمات تدريجياً...' : 'تهيئة المظللات وموارد الرسوميات...');
           if (atAsync.done && totalJobs === 0) {
-            __preloadProgress(94, 'إكمال التهيئة الرسومية دون إيقاف إطار العرض...');
             if (renderer && typeof renderer.compileAsync === 'function') {
               __gpuWarmAllScene();
               return;
@@ -5676,7 +5335,6 @@ function v4Reset() {
           }
         } catch (e) {
           try { window.__dg && window.__dg('fullPreload', e); } catch (_) { if (window.__errLog) window.__errLog(_); }
-          __preloadProgress(96, 'تعذر تجهيز مؤثر اختياري؛ يجري تشغيل مسار آمن...');
           __finishFullPreload();
           return;
         }
@@ -5686,7 +5344,6 @@ function v4Reset() {
         if (__fullPreloadStarted) return;
         __fullPreloadStarted = true;
         __fullPreloadGeneration++;
-        __preloadProgress(5, 'بناء الغلاف الجوي والمجرة والنجمة قبل بدء التجربة...');
         try {
           atPrebuildStart();
           buildPurpleSpiralGalaxyLazy();
@@ -5787,14 +5444,6 @@ function v4Reset() {
         document.body.appendChild(r);
       }
 
-      soundToggle.addEventListener('click', function () {
-        unlockAndInitAudio();
-        muted = !muted;
-        soundToggle.classList.toggle('muted', muted);
-        soundToggle.setAttribute('aria-pressed', String(muted));
-        soundToggle.setAttribute('aria-label', muted ? 'تشغيل الصوت' : 'كتم الصوت');
-        if (masterGain) masterGain.gain.setTargetAtTime(muted ? 0.0001 : 0.85, audioCtx.currentTime, 0.08);
-      });
       document.addEventListener('pointerdown', unlockAndInitAudio, { passive: true });
 
       const scene = new THREE.Scene();
@@ -5817,7 +5466,7 @@ function v4Reset() {
       const _v52CapBy4K = Math.sqrt((3840 * 2160) / Math.max(1, window.innerWidth * window.innerHeight));
       let MAX_DPR_TARGET = Math.max(1, Math.min(window.devicePixelRatio || 1, isCoarsePointer ? 2.00 : 3.00, _v52CapBy4K));
       let currentDPR = MAX_DPR_TARGET;
-      let avgFrameMs = 16.67; let _fs = [], _fb = 0, _fc = 0, _lastDrop = 0, _goodFrames = 0;
+      let avgFrameMs = 16.67;
 
       // Presets متباينة فعلياً مع الحفاظ على حد أدنى عالٍ للدقة لمنع التبكسل
       const QualityTiers = {
@@ -5828,7 +5477,7 @@ function v4Reset() {
       // V12: جودة ثابتة كاملة على جميع الأجهزة؛ لا تبديل Tier ولا خفض/رفع DPR أثناء التشغيل.
       let currentQualityKey = 'HIGH';
       let currentQuality = QualityTiers.HIGH;
-      let emergencyLevel = 0, _slowAcc = 0, _lastEmergency = 0, _calmT = 0, dprFloor = MAX_DPR_TARGET;
+      let emergencyLevel = 0;
       window.__qualityRatios = { mega: 1.0 };
       currentDPR = MAX_DPR_TARGET;
 
@@ -6674,8 +6323,6 @@ function v4Reset() {
         const heights = new Float32Array(pos.count);
         const starVis = new Float32Array(pos.count);
         const stride = segX + 1;
-        const stepX = width / segX;
-        const stepZ = depth / segZ;
 
         // مرحلة أولى: حساب الارتفاع مرة واحدة لكل رأس؛ كانت النسخة السابقة
         // تعيد تقييم الضوضاء خمس مرات لكل رأس لحساب المشتقات، ما يضاعف كلفة إنشاء Tile.
@@ -7354,8 +7001,6 @@ function v4Reset() {
       const desertTileMap = new Map();
       const tileWidth = 240;
       const tileDepth = 320;
-      const tileSegmentsX = 160;
-      const tileSegmentsZ = 200;
       const desertLODLevels = window.__isWeakGPU ? [
         { name: 'HIGH', segmentsX: 96, segmentsZ: 120 },
         { name: 'MEDIUM', segmentsX: 52, segmentsZ: 64 },
@@ -8022,9 +7667,6 @@ function v4Reset() {
       desertHorizonBounce.castShadow = false;
       scene.add(desertHorizonBounce);
       // عمود تشتت ضوئي خافت داخل الغبار يربط النجمة بمستوى الصحراء دون أن يبدو شعاعاً صلباً.
-      const starBeamBase = new THREE.Vector3(0, -5.0, -165);
-      const starBeamAxis = new THREE.Vector3(0, 1, 0);
-      const starBeamDirection = new THREE.Vector3();
       // V52 Merged: إزالة هندسة وشيدر starTerrainBeam الميتين لتوفير ذاكرة GPU
       const starBeamMaterial = { uniforms: { uPower: { value: 0 }, uTime: { value: 0 } } };
       const starTerrainBeam = { visible: false, position: new THREE.Vector3(), quaternion: new THREE.Quaternion(), scale: new THREE.Vector3(1, 1, 1) };
@@ -8807,7 +8449,6 @@ function v4Reset() {
         galaxyPulseRings.push({ sprite: sp, life: 1.0, power: power || 1.0 });
       }
 
-      const galaxySparks = [];
       function clearGalaxyTransientEffects() {
         // These effects own their sprite/point materials and geometries, but use
         // shared scene textures. Dispose only the owned GPU resources.
@@ -8817,47 +8458,9 @@ function v4Reset() {
           try { landingGroup.remove(item.sprite); } catch (_) { if (window.__errLog) window.__errLog(_); }
           try { if (item.sprite.material) item.sprite.material.dispose(); } catch (_) { if (window.__errLog) window.__errLog(_); }
         }
-        while (galaxySparks.length) {
-          const item = galaxySparks.pop();
-          if (!item || !item.points) continue;
-          try { landingGroup.remove(item.points); } catch (_) { if (window.__errLog) window.__errLog(_); }
-          try { if (item.points.geometry) item.points.geometry.dispose(); } catch (_) { if (window.__errLog) window.__errLog(_); }
-          try { if (item.points.material) item.points.material.dispose(); } catch (_) { if (window.__errLog) window.__errLog(_); }
-        }
         galaxyPulseTimer = 0.6;
       }
       window.__clearGalaxyTransientEffects = clearGalaxyTransientEffects;
-      function spawnGalaxySparks(count) { return;   /* v37: لا ذرات منطلقة من توهج النجمة */
-        const geo = new THREE.BufferGeometry();
-        const pos = new Float32Array(count * 3);
-        const vels = [];
-        for (let i = 0; i < count; i++) {
-          pos[i * 3] = distantGalaxyPos.x;
-          pos[i * 3 + 1] = distantGalaxyPos.y;
-          pos[i * 3 + 2] = distantGalaxyPos.z;
-          const a = Math.random() * Math.PI * 2;
-          const spd = 8 + Math.random() * 22;
-          vels.push({
-            x: Math.cos(a) * spd,
-            y: Math.sin(a) * spd,
-            z: (Math.random() - 0.5) * 6
-          });
-        }
-        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-        const mat = new THREE.PointsMaterial({
-          map: glowTexWhite,
-          color: 0xc4b5fd,
-          size: 2.4,
-          transparent: true,
-          opacity: 1,
-          blending: THREE.AdditiveBlending,
-          depthWrite: false
-        });
-        const points = new THREE.Points(geo, mat);
-        landingGroup.add(points);
-        galaxySparks.push({ points: points, vels: vels, life: 1.0 });
-      }
-
       cine.nextShoot = 1.5;
 
       // سحب سديمية بعيدة في سماء الليل
@@ -10377,7 +9980,6 @@ function v4Reset() {
       let downPointerX = 0;
       let downPointerY = 0;
       let lastPinchDist = 0;
-      let pinchCooldownUntil = 0;
       let isHoveringCore = false;
       let lightFloodTriggered = false;
       let touchRippleStrength = 0;
@@ -10425,8 +10027,8 @@ function v4Reset() {
         finalMessageScreen.setAttribute('aria-hidden', 'true');
         flashOverlay.style.transition = 'opacity 1.8s ease';
         flashOverlay.style.opacity = '0';
-        glitchLayer.style.opacity = '0';
-        glitchLayer.style.transform = 'none';
+
+
         container.style.transform = 'none';
         container.style.filter = 'none';
 
@@ -10462,7 +10064,6 @@ function v4Reset() {
         camera.fov = 58;
         camera.updateProjectionMatrix();
         state = 'REASSEMBLE';
-        topGiftBadge.style.opacity = '1';
       }
 
       btnReturnGalaxy.addEventListener('click', handleReturnGalaxy);
@@ -10471,7 +10072,6 @@ function v4Reset() {
           desertTiles: desertTileMeshes.length,
           desertTileMapEntries: desertTileMap.size,
           transientPulseRings: galaxyPulseRings.length,
-          transientSparkSystems: galaxySparks.length,
           rendererMemory: renderer && renderer.info ? {
             geometries: renderer.info.memory.geometries,
             textures: renderer.info.memory.textures
@@ -10925,21 +10525,11 @@ function v4Reset() {
       const _prevCamPos = new THREE.Vector3();
       const _camDelta = new THREE.Vector3();
 
-      /* يفرض مستوى الطوارئ الحالي على أثقل التمريرات (يُخفَّف تدريجياً ويُعاد عند استقرار الإطارات) */
-      function enforceEmergency() {
-        const fx = window.__fxPasses || {};
-        emergencyLevel = 0;
-        if (lensPass && lensPass.uniforms.uVolSamples) lensPass.uniforms.uVolSamples.value = QualityTiers.HIGH.volSamples;
-        if (fx.fxaaPass) fx.fxaaPass.enabled = true;
-        if (fx.smaaPass) fx.smaaPass.enabled = true;
-        if (bloomPass) bloomPass.enabled = true;
-        if (fx.afterimagePass) fx.afterimagePass.enabled = true;
-      }
 
       window.__galaxyEngine = {
         get emergencyLevel() { return emergencyLevel; },
         get backend() { return activeGraphicsAPI; },
-        get qualityTier() { return currentQualityKey; },
+        get qualityTier() { return (window.__adaptiveQuality && window.__adaptiveQuality.tier) || currentQualityKey; },
         get avgFrameMs() { return Number(avgFrameMs.toFixed(2)); },
         get fps() { return Number((1000 / Math.max(avgFrameMs, 1)).toFixed(1)); },
         get webgpuActive() { return webgpuState.active; },
@@ -10953,7 +10543,6 @@ function v4Reset() {
       // V46: retain a crisp floor while allowing a wider pixel-budget safety margin
       // on thermally constrained/mobile GPUs. Geometry, particles and shader quality stay intact.
       const MIN_RENDER_DPR = window.__isWeakGPU ? 0.55 : Math.max(0.68, MAX_DPR_TARGET * (isCoarsePointer ? 0.65 : 0.68));
-      dprFloor = MIN_RENDER_DPR;
       // (V26: fixed crisp DPR)
       function setRenderDPR(nextDPR) {
         const clamped = Math.max(MIN_RENDER_DPR, Math.min(MAX_DPR_TARGET, nextDPR));
@@ -11299,7 +10888,7 @@ function v4Reset() {
           const wv = Math.pow(Math.max(0, (t - 0.88) / 0.12), 1.35), tt = totalElapsedSec;
           container.style.transform = wv > 0 ? 'scale(' + (1 + 0.09 * wv + Math.sin(tt * 5.2) * 0.015 * wv).toFixed(3) + ')' : 'none';
           container.style.filter = 'none';
-          glitchLayer.style.opacity = '0';
+
           /* V34: الفضاء السحيق والعاصفة: بعد اختراق ضوء النجمة تتعمق العتمة وتهب تدفقات طاقة متعددة الطبقات
              (ثلاث موجات بترددات مختلفة) تتجه مع مسار الرحلة، وتخمد تدريجياً قبل ظهور المجرة. */
           {
@@ -11319,8 +10908,8 @@ function v4Reset() {
           if (t >= 1) {
             container.style.transform = 'none';
             container.style.filter = 'none';
-            glitchLayer.style.opacity = '0';
-            glitchLayer.style.transform = 'none';
+
+
             window.__pinch.style.opacity = '0';
             window.__vig.style.opacity = '0';
             if (SC) { SC.style.opacity = '0'; SC.style.transform = ''; }
@@ -11720,8 +11309,6 @@ function v4Reset() {
               container.style.transform = `translate3d(${cssShakeX}px, ${cssShakeY}px, 0) scale(${1 + quakeEnv * 0.11 + impact * 0.08}) rotate(${cssRot}deg)`;
               container.style.filter = `contrast(${1 + quakeEnv * 0.6}) brightness(${1 + p3 * 1.75 + impact * 0.9})`;
 
-              glitchLayer.style.opacity = Math.min(1, quakeEnv * 0.82 + impact * 0.5).toFixed(2);
-              glitchLayer.style.transform = `translate3d(${-cssShakeX * 1.4}px, ${-cssShakeY * 1.4}px, 0) scale(${1.05 + p3 * 0.14})`;
 
               if (p3 > 0.72) {
                 const whiteout = (p3 - 0.72) / 0.28;
@@ -11731,10 +11318,9 @@ function v4Reset() {
               if (p3 >= 0.97 && !lightFloodTriggered) {
                 lightFloodTriggered = true;
                 state = 'RADIANT_MESSAGE';
-                topGiftBadge.style.opacity = '0';
                 container.style.transform = 'none';
                 container.style.filter = 'none';
-                glitchLayer.style.opacity = '0';
+
                 finalMessageScreen.classList.add('visible');
                 finalMessageScreen.setAttribute('aria-hidden', 'false');
                 playFinalChord();
