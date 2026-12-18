@@ -57,7 +57,7 @@ window.__errLog = function(e) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>Galaxy V88 — Preloader UI Cleanup هدية خاصة من حسين إلى حسين</title>
+  <title>Galaxy V89 — Desert Visibility Fix هدية خاصة من حسين إلى حسين</title>
   <meta name="claude:search" content="تجربة هدية كونية تفاعلية ثلاثية الأبعاد: صحراء ليلية، ضوء بنفسجي غامض، رحلة عبر الغلاف الجوي والفضاء بسرعة الضوء، ثقب أسود، ثم مجرة حلزونية تنفجر عند لمس قلبها. نصوص عربية بخط بكسلي متوهج وأزرار ثلاثية الأبعاد." />
 
   <!-- خط القاهرة العربي الأصيل للرسم البكسلي والوضوح التام -->
@@ -997,8 +997,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
 #cine-btn::after{background:radial-gradient(closest-side,rgba(190,140,255,.62),rgba(246,193,119,.16) 55%,transparent)}
 #btn-return-galaxy::before{background:linear-gradient(180deg,#ffe2a1 0%,#e39a4b 48%,#7d3f1f 100%);box-shadow:inset 0 4px 0 rgba(255,255,255,.5),inset 0 -6px 0 rgba(60,20,0,.55),inset 4px 0 0 rgba(255,255,255,.16),inset -4px 0 0 rgba(60,20,0,.3)}
 #btn-return-galaxy::after{background:radial-gradient(closest-side,rgba(255,206,130,.6),rgba(160,100,255,.2) 60%,transparent)}
-#final-message-screen{background:radial-gradient(circle at 50% 46%,#fff0c8 0%,#f2c06c 7%,#b8722e 17%,#6b3aa6 33%,#2a1a78 52%,#0d0733 76%,#04030c 100%)}
-#final-message-screen::before{background:radial-gradient(circle,rgba(255,236,190,.85) 0%,rgba(240,178,92,.5) 18%,rgba(147,92,246,.3) 42%,transparent 76%)}
+#final-message-screen{background:radial-gradient(circle at 50% 46%,#fff0c8 0%,#f2c06c 7%,#b8722e 17%,#6b3aa6 33%,#2a1a78 52%,#0d0733 76%,#04030c 100%)}#final-message-screen::before{background:radial-gradient(circle,rgba(255,236,190,.85) 0%,rgba(240,178,92,.5) 18%,rgba(147,92,246,.3) 42%,transparent 76%)}
 #final-message-screen::after{background:radial-gradient(ellipse at 50% 105%,rgba(176,110,255,.55),rgba(99,102,241,.2) 45%,transparent 70%)}
 .final-rays{background:repeating-conic-gradient(from 0deg,rgba(255,226,160,.22) 0deg 5deg,rgba(160,110,255,0) 5deg 16deg)}
 .final-pglow{background:radial-gradient(circle,rgba(255,240,200,.7) 0%,rgba(196,150,255,.38) 34%,rgba(99,102,241,.18) 56%,transparent 72%)}
@@ -1997,8 +1996,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
           go();
         }
         // ضمان إزالة ستارة الدخول حتى لو تأخر الخط
-        setTimeout(go, 120);
-      }
+        setTimeout(go, 120);      }
 
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', cineInit);
@@ -2997,8 +2995,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         })();
         const TOT = cum[LN];
         function alt(u) {
-          u = clamp(u, 0, 1);
-          const f = u * LN, i = Math.min(LN - 1, Math.floor(f));
+          u = clamp(u, 0, 1);          const f = u * LN, i = Math.min(LN - 1, Math.floor(f));
           return AT.Y0 + (AT.Y_SPACE - AT.Y0) * (cum[i] + (cum[i + 1] - cum[i]) * (f - i)) / TOT;
         }
         function speedPerSec(u) { return (AT.Y_SPACE - AT.Y0) * vProf(u) / TOT / AT.T_ASCENT; }
@@ -3997,8 +3994,7 @@ function v4Reset() {
           if (veil.visible) {
             vu.uT.value = t; vu.uFlow.value += (0.25 + 2.8 * spd) * dt * 0.6; vu.uAsp.value = window.innerWidth / Math.max(1, window.innerHeight);
             vu.uHeat.value = S.heat; vu.uStorm.value = S.storm; vu.uDust.value = S.dust; vu.uFlash.value = S.flash; vu.uOp.value = 0.92 * fade * pitchGate; vu.uWind.value.set(S.windX * 0.5, S.windZ); vu.uSpeed.value = spd;
-          }
-          // منع ظهور شرائط/كتل هواء موضعية أمام العدسة.
+          }          // منع ظهور شرائط/كتل هواء موضعية أمام العدسة.
           [sysAir, sysNear, sysRib, sysFire].forEach(function (layer) { if (layer) layer.mesh.visible = false; });
           if (flow3D) {
             const fGate = pitchGate * (1 - sm(0.78, 0.94, u)) * Math.max(0.15, S.airDensity);
@@ -4997,8 +4993,7 @@ function v4Reset() {
 
         for (let i = galaxyPulseRings.length - 1; i >= 0; i--) {
           const r = galaxyPulseRings[i];
-          r.life -= dt * 0.68;
-          if (r.life <= 0) {
+          r.life -= dt * 0.68;          if (r.life <= 0) {
             landingGroup.remove(r.sprite);
             r.sprite.material.dispose();
             galaxyPulseRings.splice(i, 1);
@@ -5174,7 +5169,11 @@ function v4Reset() {
             8.2 - 2.2 * kd + Math.cos(t * 0.32) * 0.5 - cinePtr.sy * 1.0,
             4.0 + 5 * kd + Math.sin(t * 0.11) * 1.1
           );
-          camera.lookAt(cinePtr.sx * 12, 22 - 17 * kd + Math.sin(t * 0.07) * 2.4 - cinePtr.sy * 8, -100);
+          /* V89: إبقاء محور النظر على سطح الصحراء طوال المقدمة.
+             كان الهدف السابق يرتفع إلى Y=22 بعد 9 ثوانٍ، فيوجّه الكاميرا فوق الأفق
+             ويملأ الإطار بالسماء والنجوم بينما تستمر حالة LANDING دون إظهار التضاريس. */
+          const desertLookY = -2.2 - 0.65 * kd + Math.sin(t * 0.07) * 0.35 - cinePtr.sy * 1.6;
+          camera.lookAt(cinePtr.sx * 12, desertLookY, -165);
           camera.rotateZ(Math.sin(t * 0.19) * 0.006 + cinePtr.sx * -0.012);
           camera.fov = 58 - 2.5 * atSmooth(0, 16, t) + Math.sin(t * 0.13) * 0.35; camera.updateProjectionMatrix();
         }
@@ -5993,8 +5992,7 @@ function v4Reset() {
         }
         return {
           map: makeSandMap(colorCanvas, 52, 46),
-          bumpMap: makeSandMap(bumpCanvas, 52, 46),
-          normalMap: makeSandMap(normalCanvas, 52, 46),
+          bumpMap: makeSandMap(bumpCanvas, 52, 46),          normalMap: makeSandMap(normalCanvas, 52, 46),
           aoMap: makeSandMap(cavityCanvas, 52, 46),
           roughnessMap: makeSandMap(roughCanvas, 52, 46)
         };
@@ -6993,8 +6991,7 @@ function v4Reset() {
       const desertMesh = new THREE.Group();
       desertMesh.name = 'Desert_Terrain_Tile_Manager';
       desertMesh.position.set(0, -5.5, -165);
-      desertMesh.userData.tileCount = 6;
-      desertMesh.userData.tileLayout = 'dynamic rolling chunks';
+      desertMesh.userData.tileCount = 6;      desertMesh.userData.tileLayout = 'dynamic rolling chunks';
       desertMesh.userData.worldSize = { width: 720, depth: 640 };
 
       const desertTileMeshes = [];
@@ -7137,6 +7134,10 @@ function v4Reset() {
       desertMesh.userData.activeLOD = 0;
       desertMesh.userData.streaming = { enabled: true, radius: 1, chunkWidth: tileWidth, chunkDepth: tileDepth };
       landingGroup.add(desertMesh);
+      /* V89: تثبيت حالة الرؤية الابتدائية صراحةً؛ تتولى مراحل الصعود إخفاء المجموعة لاحقاً. */
+      landingGroup.visible = true;
+      desertMesh.visible = true;
+      desertMesh.userData.visibilityGuard = 'visible-at-landing-init';
 
       // المرحلة 11: LOD مستقل لكل Tile بحسب المسافة، مع hysteresis لتقليل التبديل المتكرر.
       let desertLODTransitions = 0;
@@ -7989,8 +7990,7 @@ function v4Reset() {
             ' float ik=.10+.90*smoothstep(0.,.45,e);',
             ' vec3 col=cIn*halo+cOut*(skirt+aura+filam)+hairCol*hair*1.1+bl*ik*1.05+vec3(.96,.93,1.)*core*ik;',
             ' col*=win*uOp*(.92+.16*pul);',
-            ' col+=(hs(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))-.5)*(1.5/255.)*step(.0005,col.r+col.g+col.b);',
-            ' gl_FragColor=vec4(max(col,0.),1.);',
+            ' col+=(hs(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))-.5)*(1.5/255.)*step(.0005,col.r+col.g+col.b);',            ' gl_FragColor=vec4(max(col,0.),1.);',
             '}'
           ].join('\n')
         });
@@ -8989,8 +8989,7 @@ function v4Reset() {
           uStretch: { value: 0.1 },
           uPx: { value: new THREE.Vector2(2 / Math.max(1, window.innerWidth), 2 / Math.max(1, window.innerHeight)) }
         },
-        vertexShader: `
-          attribute vec4 aStreak;
+        vertexShader: `          attribute vec4 aStreak;
           uniform float uStretch;
           uniform vec2 uPx;
           varying float vS;
@@ -9989,7 +9988,6 @@ function v4Reset() {
       const pointerNDC = new THREE.Vector2();
       const pointerLocal3D = new THREE.Vector3();
       const domEl = renderer.domElement;
-
       function triggerInteractiveStarTouch(clientX, clientY, boostStrength) {
         if (state !== 'GALAXY' || !galaxyBuilt || !coreHitPlane) return;
         const rect = domEl.getBoundingClientRect();
@@ -10989,8 +10987,7 @@ function v4Reset() {
           camera.fov = 56 + 6.5 * stormK - 2.5 * atSmooth(0.65, 1.0, u);
           camera.updateProjectionMatrix();
           if (deepSpaceGroup && deepDustPos && deepDustVel) {
-            deepSpaceGroup.position.copy(camera.position);
-            deepSpaceGroup.quaternion.copy(camera.quaternion);
+            deepSpaceGroup.position.copy(camera.position);            deepSpaceGroup.quaternion.copy(camera.quaternion);
             const speedMul = 0.35 + 1.65 * stormK;
             for (let i = 0; i < deepDustVel.length; i++) {
               const iz = i * 3 + 2;
