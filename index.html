@@ -4,19 +4,8 @@
 <!-- V42 Stage 8: coordinated ground-sky/atmosphere crossfade and altitude-aware cloud strata. -->
 <!-- V42 Stage 8: refined orbital establishing-shot composition and deterministic day/night terminator. -->
 <!-- v37 phase6: إصلاح ابيضاض الصحراء، نجمة أشعة نابضة بلا أجسام ولا ذرات، إضاءة تربيع عكسي متزامنة، تناثر رمال GPU تفاعلي، رسالة بعد اكتمال التوهج، علاج توهج نجوم المنتصف -->
-<!-- V61 base retained. -->
-<!-- V73: staged instanced 3D sand grains, surface-aligned coarse grains, fine quartz micro-grains, distance-aware fade, incremental build integrated into preload. -->
-<!-- V74: advected spatial wind-vector lattice, bilinear sampling, inertial sand-mote velocity, spring-damper lift, contact settling and saltation rebound. -->
-<!-- V75: desert-root hemisphere bounce, surface/occlusion-aware indirect-light refinement, and star-driven PBR grain bounce. -->
-<!-- V76: continuous instanced surface-grain to cosmic-energy particle handoff. -->
-<!-- V77: multi-shell Rayleigh/Mie-inspired atmospheric rim scattering. -->
-<!-- V78: layered 3D-noise galactic gas density shells. -->
-<!-- V79: procedural high-cirrus Earth shell and lunar limb scattering. -->
-<!-- V80: camera-local depth-parallax warp line ribbons. -->
-<!-- V81: ascent/warp/arrival spatially panned audio cues. -->
-<!-- V82: adaptive effect-density budget, runtime diagnostics and acceptance matrix. -->
-<!-- V83: irregular mineral grain geometry, near-surface granular saltation with local contacts, terrain light-memory traces, wind-coupled matter transition, ray-integrated nebula shells, refined Earth clouds, spatial ambience, and startup-order repair. -->
-<!-- V62/V72 integration: coherent desert wind displacement + microfacet sand glints + camera-space 3D warp volume + thicker volumetric galactic gas. Existing primary star, story timing, scene choreography and controls preserved. -->
+<!-- V63 Desert Microphysics: near-field third grain layer (per-grain hue, inter-grain gaps, directional micro self-shadow, grain normals, glints), distance-faded. -->
+<!-- V61: steps 2-5 only — desert micro-albedo, deep-space depth shells, velocity-coupled camera bank, volumetric galaxy gas veil. Primary star intentionally unchanged. -->
 <!-- V60: unified constant-pace emergence curve + physical star-spectrum reflection over the whole desert (no flat tint) | V59: 30s emergence, omni-directional dense rays + chromatic glow | V58: slow 38s emergence, short rays, borderless pulsing glow, desert light follows star growth | V57 Batch 3b: STAR REBUILT FROM ZERO (single point-source shader: tiny dot -> core + power-law halo + irregular rays; all discs/rings/spheres hidden) -->
 <!-- V57 Batch 3: GRADUAL STELLAR EMERGENCE (slower C2 stages, sphere fades in late, irregular calm pulse, longer irregular rays) -->
 <!-- V57 Batch 2: SKY & GALACTIC ARM (curved arm + dust rifts + nebulae + clustered stars, brightness capped) -->
@@ -69,7 +58,7 @@ window.__errLog = function(e) {
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
-  <title>Galaxy V83 — Complete Residual Systems [Adaptive Cinematic] هدية خاصة من حسين إلى حسين</title>
+  <title>Galaxy V61 — 60FPS Clean [No Chromatic/Blur] هدية خاصة من حسين إلى حسين</title>
   <meta name="claude:search" content="تجربة هدية كونية تفاعلية ثلاثية الأبعاد: صحراء ليلية، ضوء بنفسجي غامض، رحلة عبر الغلاف الجوي والفضاء بسرعة الضوء، ثقب أسود، ثم مجرة حلزونية تنفجر عند لمس قلبها. نصوص عربية بخط بكسلي متوهج وأزرار ثلاثية الأبعاد." />
 
   <!-- خط القاهرة العربي الأصيل للرسم البكسلي والوضوح التام -->
@@ -997,6 +986,7 @@ window.__errLog = function(e) {
     #btn-return-galaxy:active {
       transform: scale(0.96);
     }
+
     @media (prefers-reduced-motion: reduce) {
       #top-gift-badge, .tap-ring, .final-rays, #final-message-screen::after, #final-message-screen.visible .final-body .w {
         animation: none !important;
@@ -1996,7 +1986,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         const subBoom = audioCtx.createOscillator();
         const subGain = audioCtx.createGain();
         subBoom.type = 'sawtooth';
-        subBoom.frequency.setValueAtTime(64, detonateStart);        subBoom.frequency.exponentialRampToValueAtTime(22, detonateStart + 8.5);
+        subBoom.frequency.setValueAtTime(64, detonateStart);
+        subBoom.frequency.exponentialRampToValueAtTime(22, detonateStart + 8.5);
 
         const subFilter = audioCtx.createBiquadFilter();
         subFilter.type = 'lowpass';
@@ -2672,10 +2663,7 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
             ' vec3 swirl=vec3(sin(vL.y*5.5+uT*.01)*.16,0.,cos(vL.x*5.5-uT*.01)*.16);',
             ' float bands=fbm3(vL*6.2+swirl+vec3(uT*.008,0.,-uT*.005));',
             ' float wisps=fbm3(vL*15.5+bands*.55-vec3(uT*.004,0.,0.));',
-            ' float microCloud=fbm3(vL*31.0+vec3(uT*.003,-uT*.002,uT*.004));',
-            ' float cloudShape=bands*.58+wisps*.29+microCloud*.13;',
-            ' float c=smoothstep(.485,.735,cloudShape);',
-            ' c*=.82+.18*smoothstep(.36,.68,microCloud);',
+            ' float c=smoothstep(.47,.75,bands*.72+wisps*.34);',
             ' float ndl=dot(normalize(vN),normalize(uSunDir));',
             ' float light=smoothstep(-.18,.34,ndl);',
             ' float twi=exp(-pow(abs(ndl*6.),2.))*.48;',
@@ -2687,25 +2675,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         A.cl = new THREE.Mesh(new THREE.SphereGeometry(AT.EARTH_R * 1.012, 96, 64), A.clMat);
         A.cl.position.copy(AT.EARTH_POS);
         g.add(A.cl);
-        // V79: a second, thinner cirrus layer moving at a different angular speed.
-        A.cirrusMat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, side: THREE.FrontSide,
-          uniforms: { uSunDir: { value: sunDirVec.clone() }, uT: { value: 0 }, uOp: { value: 0 } },
-          vertexShader: 'varying vec3 vN,vL;void main(){vL=normalize(position);vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader: GLSL_3D_NOISE + '\n' + [
-            'varying vec3 vN,vL;uniform vec3 uSunDir;uniform float uT,uOp;',
-            'void main(){vec3 N=normalize(vN);vec3 L=normalize(uSunDir);',
-            'vec3 drift=vec3(uT*.003,0.,-uT*.002);float broad=fbm3(vL*8.5+drift);',
-            'float fine=fbm3(vL*24.0+drift*1.8+broad*.45);',
-            'float bands=smoothstep(.56,.76,broad*.66+fine*.34);',
-            'float wisps=smoothstep(.60,.82,fbm3(vL*38.0+drift*2.5))*.28;',
-            'float cloud=clamp(bands*.56+wisps,0.,.72);float day=smoothstep(-.24,.24,dot(N,L));',
-            'vec3 c=mix(vec3(.24,.34,.55),vec3(.82,.91,1.),day);',
-            'gl_FragColor=vec4(c,cloud*uOp*(.20+.80*day));}'
-          ].join('\n')
-        });
-        A.cirrus = new THREE.Mesh(new THREE.SphereGeometry(AT.EARTH_R * 1.018, 112, 80), A.cirrusMat);
-        A.cirrus.position.copy(AT.EARTH_POS); A.cirrus.name = 'V79_Earth_High_Cirrus'; g.add(A.cirrus);
 
         A.shell = new THREE.Mesh(new THREE.SphereGeometry(AT.EARTH_R * 1.055, 72, 48), new THREE.ShaderMaterial({
           transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
@@ -2715,21 +2684,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         }));
         A.shell.position.copy(AT.EARTH_POS);
         g.add(A.shell);
-        // V77: two restrained atmospheric scattering shells. They share the same
-        // altitude reveal envelope as the original Earth rim so they cannot pop in.
-        A.rimShells = [];
-        [1.071, 1.091].forEach(function (scale, idx) {
-          const mat = new THREE.ShaderMaterial({
-            transparent: true, depthWrite: false, depthTest: true,
-            blending: THREE.AdditiveBlending, side: THREE.BackSide,
-            uniforms: { uO: { value: 0 }, uSunDir: { value: sunDirVec.clone() }, uLayer: { value: idx } },
-            vertexShader: 'varying vec3 vN,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-            fragmentShader: 'varying vec3 vN,vW;uniform float uO,uLayer;uniform vec3 uSunDir;void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);float ndv=max(dot(N,V),0.);float rim=pow(max(0.,1.-ndv),mix(3.0,4.6,uLayer));float sun=max(dot(N,normalize(uSunDir)),0.);float scatter=0.20+0.80*pow(sun,.65);float horizon=pow(1.-abs(dot(N,V)),1.6);vec3 c=mix(vec3(.22,.36,.92),vec3(.42,.78,1.),scatter);float a=rim*horizon*uO*mix(.12,.075,uLayer);gl_FragColor=vec4(c*a,a);}'
-          });
-          const shell = new THREE.Mesh(new THREE.SphereGeometry(AT.EARTH_R * scale, 80, 56), mat);
-          shell.position.copy(AT.EARTH_POS); shell.name = 'V77_Atmospheric_Scattering_Shell_' + idx;
-          A.rimShells.push(shell); g.add(shell);
-        });
 
         /* 7. تطوير القمر (سطح قمري واقعي فائق الدقة: بحار قمرية ناعمة + فوهات متدرجة + إضاءة مماسية حقيقية بدون أي ترقيع) */
         A.moonMat = new THREE.ShaderMaterial({
@@ -2773,14 +2727,6 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         A.moon = new THREE.Mesh(new THREE.SphereGeometry(AT.MOON_R, 112, 84), A.moonMat);
         A.moon.position.copy(AT.MOON_POS);
         g.add(A.moon);
-        A.moonRimMat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.BackSide,
-          uniforms: { uOp: { value: 0 }, uSunDir: { value: AT.SUN_POS.clone().sub(AT.MOON_POS).normalize() } },
-          vertexShader: 'varying vec3 vN,vW;void main(){vN=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-          fragmentShader: 'varying vec3 vN,vW;uniform float uOp;uniform vec3 uSunDir;void main(){vec3 N=normalize(vN);vec3 V=normalize(cameraPosition-vW);float rim=pow(max(0.,1.-max(dot(N,V),0.)),3.4);float lit=.25+.75*max(dot(N,normalize(uSunDir)),0.);vec3 c=mix(vec3(.34,.46,.76),vec3(.78,.83,1.),lit);float a=rim*uOp*.15;gl_FragColor=vec4(c*a,a);}'
-        });
-        A.moonRim = new THREE.Mesh(new THREE.SphereGeometry(AT.MOON_R * 1.018, 72, 48), A.moonRimMat);
-        A.moonRim.position.copy(AT.MOON_POS); A.moonRim.name = 'V79_Moon_Limb_Scatter'; g.add(A.moonRim);
 
         /* 8. تطوير الشمس (بلازما حرارية متوهجة + حبيبات فوتوسفيرية + إكليل شمسي ثلاثي الأبعاد وهالة ذهبية غنية) */
         A.sunL = new THREE.DirectionalLight(0xfff0d4, 0.0);
@@ -2995,7 +2941,8 @@ body::before{content:"";position:fixed;inset:0;z-index:6;pointer-events:none;bac
         a.ng.gain.setTargetAtTime(airGain, T, 0.18);
         a.lp.frequency.setTargetAtTime(airFreq, T, 0.18);
         a.og.gain.setTargetAtTime(0.015 + 0.055 * speedNorm * (0.3 + 0.7 * airDensity), T, 0.22);
-        a.o.frequency.setTargetAtTime(42 + 64 * speedNorm, T, 0.22);      }
+        a.o.frequency.setTargetAtTime(42 + 64 * speedNorm, T, 0.22);
+      }
 
       function startAtmo(...a) { const e = __span('startAtmo'); try { return startAtmo__raw.apply(this, a); } finally { e(); } }
       function startAtmo__raw() {
@@ -3994,7 +3941,8 @@ function impactTick(dt, t, spd, fade, cf) {
     const s = PJ[i];
     if (s.on && !live) s.on = false;
     if (s.on) {
-      s.d -= s.vc * dt;      if (s.d <= 0.9) {
+      s.d -= s.vc * dt;
+      if (s.d <= 0.9) {
         if (s.miss) {
           const sg = s.tx >= 0 ? 1 : -1; audioWhoosh(sg, s.mag); spX.v += -sg * 0.25 * s.mag * cf.cam; S.stats[4]++;
           if (cf.lens > 0.4) { const n0 = lens.items.length; spawnLens('streak', sg); if (lens.items.length > n0) lens.items[n0].life *= 1.4; }
@@ -4351,15 +4299,11 @@ function v4Reset() {
         /* 10) السدم والأجرام الفضائية: تنكشف تدريجياً عند التحرر من الغلاف الجوي */
         const spaceReveal = atSmooth(0.74, 0.96, u);
         A.earth.visible = A.cl.visible = A.shell.visible = spaceReveal > 0.01;
-        A.cirrus.visible = A.moonRim.visible = spaceReveal > 0.01;
-        A.cirrusMat.uniforms.uOp.value = spaceReveal * 0.62; A.cirrusMat.uniforms.uT.value = t; A.moonRimMat.uniforms.uOp.value = spaceReveal;
-        if (A.rimShells) A.rimShells.forEach(function (o) { o.visible = spaceReveal > 0.01; o.material.uniforms.uO.value = spaceReveal; });
         A.earthMat.uniforms.uOp.value = spaceReveal;
         A.clMat.uniforms.uOp.value = 0.82 * spaceReveal;
         A.clMat.uniforms.uT.value = t;
         A.shell.material.uniforms.uO.value = spaceReveal;
-        if (A.rimShells) A.rimShells.forEach(function (o) { o.material.uniforms.uO.value = spaceReveal; });
-        A.earth.rotation.y += dt * 0.0025; A.cl.rotation.y += dt * 0.0045; A.cirrus.rotation.y += dt * 0.0017;
+        A.earth.rotation.y += dt * 0.0025; A.cl.rotation.y += dt * 0.0045;
 
         A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = spaceReveal > 0.01;
         A.moonMat.uniforms.uOp.value = spaceReveal;
@@ -4430,15 +4374,12 @@ function v4Reset() {
 
         A.skyDome.position.copy(camera.position);
         A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = true;
-        A.cirrus.visible = A.moonRim.visible = true; A.cirrusMat.uniforms.uOp.value = 0.62; A.cirrusMat.uniforms.uT.value = t; A.moonRimMat.uniforms.uOp.value = 1;
-        if (A.rimShells) A.rimShells.forEach(function (o) { o.visible = true; o.material.uniforms.uO.value = 1; });
         A.earthMat.uniforms.uOp.value = 1; A.clMat.uniforms.uOp.value = 0.82; A.clMat.uniforms.uT.value = t;
         A.shell.material.uniforms.uO.value = 1;
-        if (A.rimShells) A.rimShells.forEach(function (o) { o.material.uniforms.uO.value = 1; });
         A.moonMat.uniforms.uOp.value = 1; A.sunBodyMat.uniforms.uOp.value = 1; A.sunBodyMat.uniforms.uT.value = t;
         A.sunCoronaMat.uniforms.uOp.value = 1; A.sunCoronaMat.uniforms.uT.value = t;
         A.sun.material.opacity = 0.32 + Math.sin(t * 1.6) * 0.025;
-        A.earth.rotation.y += dt * 0.0025; A.cl.rotation.y += dt * 0.0045; A.cirrus.rotation.y += dt * 0.0017; A.moon.rotation.y += dt * 0.015;
+        A.earth.rotation.y += dt * 0.0025; A.cl.rotation.y += dt * 0.0045; A.moon.rotation.y += dt * 0.015;
         atPar();
 
         __motionMonitor.lastCamPos.copy(camera.position);
@@ -4782,12 +4723,9 @@ function v4Reset() {
 
         const celFade = 1 - atSmooth(0.70, 0.90, wt);
         A.earth.visible = A.cl.visible = A.shell.visible = A.moon.visible = A.sunBody.visible = A.sunCoronaMesh.visible = A.sun.visible = celFade > 0.005;
-        A.cirrus.visible = A.moonRim.visible = celFade > 0.005; A.cirrusMat.uniforms.uOp.value = .62 * celFade; A.cirrusMat.uniforms.uT.value = t; A.moonRimMat.uniforms.uOp.value = celFade;
-        if (A.rimShells) A.rimShells.forEach(function (o) { o.visible = celFade > 0.005; o.material.uniforms.uO.value = celFade; });
         if (celFade > 0.005) {
           A.earthMat.uniforms.uOp.value = celFade; A.clMat.uniforms.uOp.value = 0.82 * celFade;
           A.shell.material.uniforms.uO.value = celFade;
-          if (A.rimShells) A.rimShells.forEach(function (o) { o.material.uniforms.uO.value = celFade; });
           A.moonMat.uniforms.uOp.value = celFade; A.sunBodyMat.uniforms.uOp.value = celFade;
           A.sunCoronaMat.uniforms.uOp.value = celFade;
           A.sun.material.opacity = 0.30 * celFade;
@@ -4993,7 +4931,8 @@ function v4Reset() {
       function checkGalaxyBeaconTouch(clientX, clientY, isTap) {
         if (state !== 'LANDING' || cine.stage === 'intro' || !distantGalaxyCorePoint) return;
         const proj = distantGalaxyCorePoint.position.clone().project(camera);
-        const gx = (proj.x * 0.5 + 0.5) * window.innerWidth;        const gy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+        const gx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+        const gy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
         const dist = Math.hypot(clientX - gx, clientY - gy);
         const threshold = Math.min(window.innerWidth, window.innerHeight) * 0.24;
         const proximity = Math.max(0, 1 - dist / threshold);
@@ -5208,7 +5147,6 @@ function v4Reset() {
         // حركة ذرات الرمال الذهبية التي تذروها الرياح الصحراوية فوق الكثبان وتفاعلها مع اللمس
         try {
         const windPos = windSandGeo.attributes.position.array;
-        __v74WindField.rebuild(totalElapsedSec, false);
         const pushActive = sandUniforms.uSandPush.value > 0.05;
         windFrame++;
         const starEnergy = window.__desertGlow || 0;
@@ -5227,53 +5165,21 @@ function v4Reset() {
           // استجابة موضعية: كلما اقتربت الذرة من مسقط النجمة وارتفعت طاقتها زادت سرعتها وقفزتها (هدوء ← اضطراب تدريجي)
           const __ddx = windPos[idx] - __sandStarLoc.x, __ddz = windPos[idx + 2] - __sandStarLoc.z;
           const __pr = Math.max(0, 1 - Math.sqrt(__ddx * __ddx + __ddz * __ddz) / 1800), __pk = __pr * __pr * starEnergy;
-          __v74WindField.sample(windPos[idx], windPos[idx + 2], __v74WindSample);
-          const dirX = __v74WindSample.x / Math.max(0.001, __v74WindSample.z);
-          const dirZ = __v74WindSample.y / Math.max(0.001, __v74WindSample.z);
-          const fieldSpeed = __v74WindSample.z;
-          const fieldLift = __v74WindSample.w;
-          const sp = windSpd[i] * gust * fieldSpeed * (1 + 0.9 * __pk);
-          const lateral = Math.sin(t * (0.72 + windHz[i] * 0.18) + windPh[i] + windPos[idx] * 0.018) * (0.24 + 0.36 * fieldLift);
-          const targetVX = dirX * sp - dirZ * lateral;
-          const targetVZ = dirZ * sp + dirX * lateral;
-          const velK = 1 - Math.exp(-dt * (2.0 + fieldSpeed * 1.25));
-          const vi = i * 3;
-          windVel[vi] += (targetVX - windVel[vi]) * velK;
-          windVel[vi + 2] += (targetVZ - windVel[vi + 2]) * velK;
-          windPos[idx] += windVel[vi] * dt;
-          windPos[idx + 2] += windVel[vi + 2] * dt;
+          const sp = windSpd[i] * gust * (1 + 0.9 * __pk);
+          windPos[idx] += (DUNE_W.x * sp + Math.sin(t * 1.15 + i * 0.7) * (0.35 + 0.65 * starEnergy)) * dt;
+          windPos[idx + 2] += (DUNE_W.z * sp + Math.cos(t * 0.95 + i * 1.3) * (0.25 + 0.55 * starEnergy)) * dt;
           if (((i + windFrame) & 3) === 0) windGround[i] = evalDuneHeight(windPos[idx], windPos[idx + 2] + 165) - 5.5;
-          const target = windGround[i] + 0.10
-            + Math.abs(Math.sin(t * windHz[i] * (1.0 + 0.45 * starEnergy) + windPh[i])) * windAmp[i] * liftScale * (1 + 1.4 * __pk)
-            + fieldLift * (0.24 + 0.52 * starEnergy);
-          // Spring-damper lift: particles rise in gusts and settle back toward the terrain.
-          const liftAccel = (target - windPos[idx + 1]) * (5.2 + fieldLift * 2.0) - windVel[vi + 1] * 3.35;
-          windVel[vi + 1] = Math.max(-3.2, Math.min(5.8, windVel[vi + 1] + liftAccel * dt));
-          windPos[idx + 1] += windVel[vi + 1] * dt;
-          const contactY = windGround[i] + 0.075;
-          if (windPos[idx + 1] < contactY) {
-            windPos[idx + 1] = contactY;
-            // Saltation: a small fraction of grains rebound under sufficient horizontal flow;
-            // the rest lose vertical momentum and settle near the local ground height.
-            const horizontalV = Math.hypot(windVel[vi], windVel[vi + 2]);
-            const reboundGate = Math.sin(windPh[i] + t * 1.7) > 0.18 && horizontalV > 4.2;
-            windVel[vi + 1] = reboundGate ? (0.7 + fieldSpeed * 1.35) : Math.max(0, windVel[vi + 1] * 0.16);
-          }
+          const target = windGround[i] + 0.14 + Math.abs(Math.sin(t * windHz[i] * (1.0 + 0.45 * starEnergy) + windPh[i])) * windAmp[i] * liftScale * (1 + 1.4 * __pk);
+          windPos[idx + 1] += (target - windPos[idx + 1]) * Math.min(1, dt * 8);
           if (pushActive) {
             const dx = windPos[idx] - desertHitPoint.x;
             const dz = windPos[idx + 2] - desertHitPoint.z;
             const d2 = dx * dx + dz * dz;
             if (d2 < 900 && d2 > 0.1) {
               const inv = (1 - Math.sqrt(d2) / 30) * sandUniforms.uSandPush.value;
-              const impulseX = (dx / Math.sqrt(d2)) * inv * 18;
-              const impulseY = inv * 12;
-              const impulseZ = (dz / Math.sqrt(d2)) * inv * 18;
-              windVel[i * 3] += impulseX * dt;
-              windVel[i * 3 + 1] += impulseY * dt;
-              windVel[i * 3 + 2] += impulseZ * dt;
-              windPos[idx] += impulseX * dt;
-              windPos[idx + 1] += impulseY * dt;
-              windPos[idx + 2] += impulseZ * dt;
+              windPos[idx] += (dx / Math.sqrt(d2)) * inv * 18 * dt;
+              windPos[idx + 1] += inv * 12 * dt;
+              windPos[idx + 2] += (dz / Math.sqrt(d2)) * inv * 18 * dt;
             }
           }
           if (windPos[idx] > 175 || windPos[idx + 2] < -290) windRespawn(i, false);
@@ -5521,11 +5427,6 @@ function v4Reset() {
           const ratio = Math.min(92, 12 + atmoRatio * 48 + jobsRatio * 32);
           __preloadProgress(ratio, totalJobs ? 'تجهيز النجوم والغازات والجسيمات تدريجياً...' : 'تهيئة المظللات وموارد الرسوميات...');
           if (atAsync.done && totalJobs === 0) {
-            if (window.__v73GrainsReady === false) {
-              __preloadProgress(91, 'تجهيز حبيبات الرمل المجسمة تدريجياً...');
-              __scheduleFullPreload();
-              return;
-            }
             __preloadProgress(94, 'إكمال التهيئة الرسومية دون إيقاف إطار العرض...');
             if (renderer && typeof renderer.compileAsync === 'function') {
               __gpuWarmAllScene();
@@ -5992,7 +5893,8 @@ function v4Reset() {
         'rgba(255,255,255,1)',
         'rgba(233,213,255,0.75)',
         'rgba(168,85,247,0)'
-      );      const glowTexGold = createRadialGlowTexture(
+      );
+      const glowTexGold = createRadialGlowTexture(
         'rgba(255,251,235,1)',
         'rgba(251,191,36,0.65)',
         'rgba(217,70,239,0)'
@@ -6351,68 +6253,13 @@ function v4Reset() {
         const t = Math.max(0, Math.min(1, (v - a) / (b - a)));
         return t * t * (3 - 2 * t);
       }
-      /* V83 startup-order repair: wind-field initialization reads the prevailing wind.
-         Define shared terrain basis vectors before the immediately invoked field builder. */
-      const DUNE_W = { x: 0.8192, z: -0.5736 };
-      const DUNE_N = { x: 0.5736, z: 0.8192 };
-      const DUNE_LIGHT = { x: -0.942, z: -0.336, tanE: 0.323 };
-
-      /* V74 — spatially coherent near-surface wind field.
-         A coarse vector lattice is advected over time and bilinearly sampled by
-         every airborne sand mote. This avoids per-particle high-cost noise calls. */
-      const __v74WindField = (function () {
-        const nx = 27, nz = 25;
-        const minX = -195, maxX = 195, minZ = -315, maxZ = 35;
-        const dx = (maxX - minX) / (nx - 1), dz = (maxZ - minZ) / (nz - 1);
-        const vx = new Float32Array(nx * nz), vz = new Float32Array(nx * nz);
-        const speed = new Float32Array(nx * nz), lift = new Float32Array(nx * nz);
-        const baseAngle = Math.atan2(DUNE_W.z, DUNE_W.x);
-        let lastBuild = -100;
-        function rebuild(time, force) {
-          if (!force && time - lastBuild < 0.22) return;
-          lastBuild = time;
-          for (let iz = 0; iz < nz; iz++) {
-            const z = minZ + iz * dz;
-            for (let ix = 0; ix < nx; ix++) {
-              const x = minX + ix * dx, id = iz * nx + ix;
-              const slow = duneNoise(x * 0.0029 + time * 0.018, z * 0.0031 - time * 0.014);
-              const curl = duneNoise(x * 0.0068 - time * 0.032 + 13.7, z * 0.0062 + time * 0.026 - 8.1);
-              const shear = duneNoise(x * 0.011 + time * 0.021, z * 0.009 - time * 0.019 + 4.2);
-              const angle = baseAngle + curl * 0.25 + shear * 0.085;
-              const gust = Math.max(0.38, Math.min(1.16,
-                0.78 + slow * 0.17 + Math.sin(time * 0.72 + x * 0.006 + z * 0.004) * 0.075));
-              const updraft = Math.max(0, Math.min(1,
-                0.16 + (shear + 1) * 0.13 + Math.max(0, curl) * 0.22));
-              vx[id] = Math.cos(angle) * gust;
-              vz[id] = Math.sin(angle) * gust;
-              speed[id] = gust;
-              lift[id] = updraft;
-            }
-          }
-        }
-        function sample(x, z, out) {
-          const gx = Math.max(0, Math.min(nx - 1.001, (x - minX) / dx));
-          const gz = Math.max(0, Math.min(nz - 1.001, (z - minZ) / dz));
-          const x0 = Math.floor(gx), z0 = Math.floor(gz);
-          const tx = gx - x0, tz = gz - z0;
-          const i00 = z0 * nx + x0, i10 = i00 + 1, i01 = i00 + nx, i11 = i01 + 1;
-          const a = (1 - tx) * (1 - tz), b = tx * (1 - tz), c = (1 - tx) * tz, d = tx * tz;
-          out.set(
-            vx[i00] * a + vx[i10] * b + vx[i01] * c + vx[i11] * d,
-            vz[i00] * a + vz[i10] * b + vz[i01] * c + vz[i11] * d,
-            speed[i00] * a + speed[i10] * b + speed[i01] * c + speed[i11] * d,
-            lift[i00] * a + lift[i10] * b + lift[i01] * c + lift[i11] * d
-          );
-          return out;
-        }
-        rebuild(0, true);
-        return { rebuild: rebuild, sample: sample, get nx() { return nx; }, get nz() { return nz; } };
-      })();
-      const __v74WindSample = new THREE.Vector4();
 
       // ===== تضاريس الربع الخالي (إعادة بناء): حتمية، متعددة المقاييس، بلا تكرار دوري =====
       // الرياح السائدة نحو (+x,-z) بزاوية -35°؛ الكثبان الطولية موازية لها، والشمس المنخفضة من اليسار.
       try { window.__dgReady = 1; } catch (e) { if (window.__errLog) window.__errLog(e); }
+      const DUNE_W = { x: 0.8192, z: -0.5736 };
+      const DUNE_N = { x: 0.5736, z: 0.8192 };
+      const DUNE_LIGHT = { x: -0.942, z: -0.336, tanE: 0.323 };
       function evalDuneHeight(x, z) {
         // التواء المجال لكسر الاستقامة الهندسية
         const wx = x + duneNoise(x * 0.0042 + 9.1, z * 0.0042 - 3.3) * 46 + duneNoise(x * 0.012, z * 0.012 + 7.7) * 10;
@@ -6648,10 +6495,7 @@ function v4Reset() {
         uCamVelXZ: { value: new THREE.Vector2(0, 0) },
         uCamSpeed: { value: 0.0 },
         uCamWakeK: { value: 0.0 },
-        uCamWake: { value: camWakeArray },
-        /* V72: slowly varying coherent wind field shared by terrain displacement and shading. */
-        uWindDir: { value: new THREE.Vector2(DUNE_W.x, DUNE_W.z) },
-        uWindStrength: { value: 0.62 }
+        uCamWake: { value: camWakeArray }
       };
       const desertAtmo = {
         near: { value: new THREE.Color(0.036, 0.030, 0.022) },
@@ -6780,8 +6624,6 @@ function v4Reset() {
         shader.uniforms.uCamSpeed = sandUniforms.uCamSpeed;
         shader.uniforms.uCamWakeK = sandUniforms.uCamWakeK;
         shader.uniforms.uCamWake = sandUniforms.uCamWake;
-        shader.uniforms.uWindDir = sandUniforms.uWindDir;
-        shader.uniforms.uWindStrength = sandUniforms.uWindStrength;
         shader.vertexShader = shader.vertexShader
           .replace(
             '#include <common>',
@@ -6796,8 +6638,6 @@ function v4Reset() {
             uniform float uCamSpeed;
             uniform float uCamWakeK;
             uniform vec4 uCamWake[16];
-            uniform vec2 uWindDir;
-            uniform float uWindStrength;
             attribute float aStarVis;
             varying float vStarVis;
             varying float vSandGlow;
@@ -6846,15 +6686,6 @@ function v4Reset() {
             vStarVis = aStarVis;
             float windWave = sin(transformed.x * 0.24 - uTime * 1.65 + sin(transformed.z * 0.16) * 1.8) * 0.075
                            + cos(transformed.z * 0.32 + uTime * 0.9) * 0.025;
-            /* V72: a coherent advected cross-dune ripple. The displacement is deliberately
-               sub-centimetric in screen-space so it animates wind without making the ground swim. */
-            vec2 v72WindAxis = normalize(uWindDir + vec2(0.0001));
-            vec2 v72WindSide = vec2(-v72WindAxis.y, v72WindAxis.x);
-            float v72Along = dot(transformed.xz, v72WindAxis);
-            float v72Across = dot(transformed.xz, v72WindSide);
-            float v72WindWarp = sin(v72Across * 0.036 + sin(v72Along * 0.021 + 1.7) * 1.35);
-            float v72WindRipple = sin(v72Along * 0.135 - uTime * (0.82 + uWindStrength * 0.34) + v72WindWarp)
-                                * (0.024 * uWindStrength);
             float dHit = distance(transformed.xz, uSandHit.xz);
             float crater = -exp(-dHit * dHit * 0.015) * 1.9 * uSandPush;
             float ring = sin(dHit * 0.7 - uTime * 10.0) * exp(-dHit * 0.075) * 0.85 * uSandPush;
@@ -6887,7 +6718,7 @@ function v4Reset() {
               }
             }
             vCamWake = clamp(bowMask * uCamWakeK + wakeEnergy * 0.65, 0.0, 1.0);
-            transformed.y += windWave + v72WindRipple + crater + ring + tapWave + bowRipple + wakeTrail + v35wf.x;
+            transformed.y += windWave + crater + ring + tapWave + bowRipple + wakeTrail + v35wf.x;
             {
               vec3 v36w = (modelMatrix * vec4(transformed, 1.0)).xyz;
               float v36att = min(1.0, 1.4 / (1.0 + pow(abs(length(uStarPos - v36w) / 900.0), 2.0)));
@@ -6951,17 +6782,10 @@ function v4Reset() {
             {
               /* V61 / STEP 2 — restrained multi-scale sand micro-albedo.
                  Reuses the existing grain texture; no new texture allocation or draw call. */
-              vec2 v72GrainUV = vDesertWorldPos.xz;
-              vec3 v61Grain = texture2D(tSandGrain, v72GrainUV * 0.31).rgb;
-              vec4 v72GrainA = texture2D(tSandGrain, v72GrainUV * 0.067 + vec2(0.13, 0.47));
-              vec4 v72GrainB = texture2D(tSandGrain, sgM * v72GrainUV * 0.153 + vec2(0.61, 0.22));
+              vec3 v61Grain = texture2D(tSandGrain, vDesertWorldPos.xz * 0.31).rgb;
               float v61Micro = dot(v61Grain, vec3(0.299, 0.587, 0.114)) - 0.5;
-              float v72MicroA = (v72GrainA.b - 0.5) * 0.072 + (v72GrainB.b - 0.5) * 0.044;
-              float v72MicroShadow = smoothstep(0.58, 0.94, v72GrainA.r) * (1.0 - smoothstep(0.35, 0.86, v72GrainB.g));
-              float v61DistanceFade = 1.0 - smoothstep(52.0, 310.0, distance(cameraPosition, vDesertWorldPos));
-              float v72MicroGain = (v61Micro * 0.12 + v72MicroA) * v61DistanceFade;
-              diffuseColor.rgb *= 1.0 + clamp(v72MicroGain, -0.055, 0.055);
-              diffuseColor.rgb *= 1.0 - v72MicroShadow * v61DistanceFade * 0.018;
+              float v61DistanceFade = 1.0 - smoothstep(70.0, 360.0, distance(cameraPosition, vDesertWorldPos));
+              diffuseColor.rgb *= 1.0 + clamp(v61Micro * 0.12 * v61DistanceFade, -0.035, 0.035);
             }
             vec2 dXZ = vDesertWorldPos.xz;
             float dView = distance(cameraPosition, vDesertWorldPos);
@@ -6991,7 +6815,8 @@ function v4Reset() {
             {
               // V34: إضاءة اتجاهية من النجمة: بنفسجي في الظل وعنبري في الوجه المقابل، بسقف لوني يمنع الأبيض
               vec3 toS = uStarPos - vDesertWorldPos; float dS = length(toS); vec3 Ls = toS / max(dS, 1.0);
-              float lam = clamp(dot(normalize(vDesertWorldNormal), Ls) * 0.5 + 0.5, 0.0, 1.0);              float kS = clamp(uStarPower, 0.0, 1.0) * min(1.0, 1.4 / (1.0 + pow(abs(dS / 900.0), 2.0)));
+              float lam = clamp(dot(normalize(vDesertWorldNormal), Ls) * 0.5 + 0.5, 0.0, 1.0);
+              float kS = clamp(uStarPower, 0.0, 1.0) * min(1.0, 1.4 / (1.0 + pow(abs(dS / 900.0), 2.0)));
               vec3 sLight = mix(vec3(0.34, 0.23, 0.38), vec3(0.96, 0.67, 0.34), smoothstep(0.28, 0.82, lam));
               diffuseColor.rgb += min(sLight * lam * lam * kS * 0.20, vec3(0.17, 0.12, 0.075));
               /* V35: ظلال بنفسجية باردة (فاتحة إلى داكنة) على الأوجه البعيدة عن النجمة، دون رفع إضاءتها */
@@ -7036,11 +6861,22 @@ function v4Reset() {
             vec2 sgW = dXZ + vec2(desertNoise(dXZ * 0.21 + 2.0), desertNoise(dXZ * 0.21 - 7.0)) * 1.6;
             vec4 sgA = texture2D(tSandGrain, sgW * 0.05);
             vec4 sgB = texture2D(tSandGrain, sgM * sgW * 0.14 + vec2(0.37, 0.71));
+            /* V63: طبقة حبيبات قريبة جداً (الدورة ~1.6م) — تظهر الحبيبات منفصلة فقط في المقدمة وتتلاشى بالمسافة */
+            vec4 sgC = texture2D(tSandGrain, sgM * sgM * sgW * 0.62 + vec2(0.11, 0.53));
+            float v63F = 1.0 - smoothstep(3.0, 30.0, dView);
             float sgF1 = 1.0 - smoothstep(14.0, 260.0, dView);
             float sgF2 = 1.0 - smoothstep(4.0, 60.0, dView);
             float sgTint = mix(sgA.b - 0.5, sgB.b - 0.5, 0.45);
             float sgK = 0.34 * sgF1 + 0.10 * sgF2;
             diffuseColor.rgb *= vec3(1.0 + sgTint * sgK, 1.0 + sgTint * sgK * 0.92, 1.0 + sgTint * sgK * 0.78);
+            {
+              /* V63: لون كل حبة (دافئة/باردة) + عتمة الفراغات بين الحبيبات */
+              float v63T = sgC.b - 0.5;
+              vec3 v63Hue = mix(vec3(0.955, 0.975, 1.035), vec3(1.045, 1.005, 0.935), sgC.b);
+              diffuseColor.rgb *= mix(vec3(1.0), v63Hue * (1.0 + v63T * 0.22), v63F * 0.85);
+              float v63Gap = (1.0 - smoothstep(0.5, 1.6, abs(sgC.b * 255.0 - 128.0))) * (1.0 - smoothstep(0.012, 0.05, length(sgC.rg - 0.5)));
+              diffuseColor.rgb *= 1.0 - 0.16 * v63Gap * v63F;
+            }
             /* تراكم رمل ناعم أدفأ وأكثف في المنخفضات والمناطق شبه المستوية (حبيبات أنعم، تموجات أوضح) */
             float sgLow = 1.0 - smoothstep(-8.0, 1.5, vDesertWorldPos.y);
             float sgDep = smoothstep(0.35, 0.75, desertNoise(dXZ * vec2(0.021, 0.007) + 61.0)) * sgLow * (1.0 - smoothstep(0.10, 0.45, vDesertSlope));
@@ -7101,27 +6937,6 @@ function v4Reset() {
               // ارتداد غير مباشر يحافظ على عتمة المناطق البعيدة ووضوح تفاصيل الرمل الذهبي والعنبري
               lit += mix(vec3(0.24, 0.15, 0.075), vec3(0.22, 0.15, 0.19), 0.10 * pk) * starAtt * uStarPower * mix(0.42, 0.88, starVisibility) * 0.30;
 
-              /* V75: terrain-aware indirect bounce. It is modulated by the baked dune
-                 visibility, local slope/cavity, upper-hemisphere exposure and a broad
-                 albedo field, so it does not act as a flat color overlay. */
-              {
-                float v75Up = max(0.0, normalize(vDesertWorldNormal).y);
-                float v75SlopeBlock = smoothstep(0.14, 0.72, vDesertSlope);
-                float v75Cavity = smoothstep(-9.0, -1.0, vDesertWorldPos.y)
-                                * (1.0 - smoothstep(0.12, 0.48, vDesertSlope));
-                float v75GroundPocket = clamp(v75Cavity * (0.35 + 0.65 * desertNoise(dXZ * 0.016 + 72.0)), 0.0, 1.0);
-                float v75BounceField = 0.72 + 0.28 * desertNoise(dXZ * 0.009 + vec2(17.0, 4.0));
-                float v75Occ = mix(0.22, 1.0, smoothstep(0.04, 0.90, vStarVis));
-                float v75BounceK = uStarPower * starAtt * v75Occ * v75BounceField
-                                 * (0.025 + 0.075 * v75Up + 0.055 * v75GroundPocket)
-                                 * (1.0 - 0.38 * v75SlopeBlock);
-                vec3 v75WarmBounce = vec3(1.0, 0.65, 0.34);
-                vec3 v75CoolBounce = vec3(0.42, 0.38, 0.72);
-                lit += diffuseColor.rgb * mix(v75WarmBounce, v75CoolBounce, 0.18 * pk) * v75BounceK * 0.72;
-                float v75ContactShade = v75GroundPocket * (1.0 - v75Occ * 0.55) * (0.04 + 0.06 * uStarPower);
-                lit *= 1.0 - v75ContactShade;
-              }
-
               // لمعان حبيبات الرمل الدقيقة المستمرة مكانياً
               vec2 grainCoord = vDesertWorldPos.xz * 0.18;
               float gid = desertNoise(grainCoord + vec2(3.7, 9.1));
@@ -7135,7 +6950,7 @@ function v4Reset() {
               vec3 gN = normalize(vDesertWorldNormal + (grainNormal - 0.5) * 0.30);
               float gspec = pow(max(dot(gN, Hw), 0.0), 36.0);
               float gnear = 1.0 - smoothstep(80.0, 520.0, dView);
-              float glintMask = max(smoothstep(0.62, 0.90, gid) * 0.6, step(0.5, sgA.a + sgB.a * 0.9) * sgF2);
+              float glintMask = max(max(smoothstep(0.62, 0.90, gid) * 0.6, step(0.5, sgA.a + sgB.a * 0.9) * sgF2), step(0.5, sgC.a) * v63F);
               lit += mix(vec3(0.96, 0.80, 0.48), vec3(0.80, 0.62, 0.98), 0.26) * glintMask * gtw * gspec * gnear * starAtt * uStarPower * uStarPower * vis * 0.52;
 
               // v37: جبهات ضوء نابضة تنتقل على سطح الرمل بعيداً عن النجمة مع كل نبضة، تسير عبر تيارات الرياح فقط
@@ -7168,25 +6983,12 @@ function v4Reset() {
                 lit += v60Air * v60Phase * uStarPower * 0.16;
               }
 
-              /* V72: sparse microfacet glints. They are gated by actual source illumination,
-                 near-field visibility and the encoded grain map; no broad plastic sheen. */
+              /* V63: تظليل مجهري اتجاهي بين الحبيبات — الوجوه المقابلة للنجمة تُضاء وتُظلَّل الوجوه الخلفية، ويتلاشى مع المسافة */
               {
-                vec4 v72Facet = texture2D(tSandGrain, vDesertWorldPos.xz * 0.093 + vec2(0.29, 0.11));
-                vec2 v72Slope = (v72Facet.rg - 0.5) * 2.0;
-                vec3 v72N = normalize(vDesertWorldNormal + vec3(v72Slope.x * 0.24, 0.0, v72Slope.y * 0.24));
-                vec3 v72H = normalize(Lw + Vw);
-                float v72NH = max(dot(v72N, v72H), 0.0);
-                float v72NL = max(dot(v72N, Lw), 0.0);
-                float v72Alpha = 0.34;
-                float v72A2 = v72Alpha * v72Alpha;
-                float v72Den = max(0.001, v72NH * v72NH * (v72A2 - 1.0) + 1.0);
-                float v72D = v72A2 / (3.14159265 * v72Den * v72Den);
-                float v72Rare = max(v72Facet.a, smoothstep(0.80, 0.98, v72Facet.b) * 0.22);
-                float v72Twinkle = 0.72 + 0.28 * sin(uTime * (1.15 + v72Facet.g * 1.7) + v72Facet.r * 31.0);
-                float v72Near = 1.0 - smoothstep(32.0, 210.0, dView);
-                float v72Spark = clamp(v72D * 0.010, 0.0, 0.28) * v72Rare * v72Twinkle * v72NL
-                               * v72Near * starAtt * uStarPower * uStarPower * vis;
-                lit += vec3(1.0, 0.82, 0.56) * v72Spark;
+                vec2 v63G = ((sgC.rg - 0.5) * 2.0) * (sgM * sgM);
+                vec2 v63L = Lw.xz / max(length(Lw.xz), 0.2);
+                float v63Self = clamp(dot(v63G, v63L) * 1.1, -0.6, 0.6);
+                lit *= 1.0 + v63Self * v63F * 0.9;
               }
 
               // ضغط HDR متدرج يمنع احتراق الصحراء باللون الأبيض ويحفظ تفاصيل الكثبان
@@ -7216,6 +7018,7 @@ function v4Reset() {
               vec2 wakeGrad = vec2(cos(vDesertWorldPos.x * 1.15 - uTime * 5.2), sin(vDesertWorldPos.z * 1.15 - uTime * 4.4)) * vCamWake * 0.28;
               /* V57-B1: ميل الحبيبات من النسيج المجهري (الطبقة الثانية تُدار عكسياً إلى الإحداثيات العالمية) + خطوط ترسيب تتبع الرياح */
               vec2 sgG = -(((sgA.rg - 0.5) * 2.0) * (0.55 * sgF1) + ((((sgB.rg - 0.5) * 2.0) * sgM)) * (0.38 * sgF2));
+              sgG += -(((sgC.rg - 0.5) * 2.0) * (sgM * sgM)) * (0.50 * v63F);
               sgG *= 1.0 - 0.45 * sgDep;
               float sgLine = desertNoise(vec2(dot(pp, vec2(0.5736, 0.8192)) * 7.0, dot(pp, vec2(0.8192, -0.5736)) * 0.35) + 11.0) - 0.5;
               vec2 sgLn = vec2(0.5736, 0.8192) * sgLine * 0.20 * fadeA;
@@ -7242,7 +7045,7 @@ function v4Reset() {
             }`
           );
       };
-      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v72-microfacet-wind'; };
+      desertMat.customProgramCacheKey = function () { return 'rub-al-khali-night-v63-microphysics'; };
       // مدير تضاريس متدحرج: يبدأ بتغطية 3×2 ثم يحافظ على نافذة 3×3 حول الكاميرا.
       // المرحلة 11: LOD مكاني مستقل لكل وحدة، مع حواف سفلية لتقليل ظهور الفواصل.
       // المرحلة 12: إنشاء الوحدات القريبة وإزالة البعيدة تدريجياً دون تغيير الرحلة السينمائية.
@@ -7396,480 +7199,6 @@ function v4Reset() {
       desertMesh.userData.streaming = { enabled: true, radius: 1, chunkWidth: tileWidth, chunkDepth: tileDepth };
       landingGroup.add(desertMesh);
 
-      /* =====================================================================
-         V73 — DESERT MICRO-GEOMETRY
-         Real instanced sand grains, placed on the same deterministic dune field.
-         The two size bands are built incrementally, fade by view depth, and are
-         hidden during the non-ground chapters. This complements the existing
-         512² micro-grain texture; it does not replace the terrain shader.
-         ===================================================================== */
-      window.__v73GrainsReady = false;
-      const __v73GrainSystem = (function () {
-        const weak = !!window.__isWeakGPU;
-        const mem = Number(navigator.deviceMemory || 4);
-        const coarseCount = weak ? 3000 : (mem <= 4 ? 5200 : 9200);
-        const fineCount = weak ? 5200 : (mem <= 4 ? 8800 : 15800);
-        const coarseGeo = new THREE.IcosahedronGeometry(1, 1);
-        const fineGeo = new THREE.OctahedronGeometry(1, 0);
-        function deformMineralGrain(geo, seed, amplitude, anisotropy) {
-          const p = geo.attributes.position;
-          for (let i = 0; i < p.count; i++) {
-            const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-            const n = Math.sin(x * 17.13 + y * 31.7 + z * 11.9 + seed) *
-                      Math.cos(y * 13.3 - z * 19.1 + seed * 0.71);
-            const facet = Math.sin((i + 1) * 12.9898 + seed * 78.233) * 0.5;
-            const r = 1.0 + amplitude * (n * 0.72 + facet * 0.28);
-            p.setXYZ(i, x * r * (1.0 + anisotropy * 0.12),
-                         y * r * (1.0 - anisotropy * 0.08),
-                         z * r * (1.0 + anisotropy * 0.05));
-          }
-          p.needsUpdate = true;
-          geo.computeVertexNormals();
-          geo.computeBoundingSphere();
-        }
-        deformMineralGrain(coarseGeo, 83.17, 0.145, 0.72);
-        deformMineralGrain(fineGeo, 19.41, 0.19, 0.34);
-
-        /* Vertex tint approximates grain self-occlusion without enabling costly
-           scene-wide shadow maps. Lower-facing facets are darker, upper facets
-           retain the warm quartz response. */
-        function addFacetTint(geo, strength) {
-          const p = geo.attributes.position;
-          const c = new Float32Array(p.count * 3);
-          for (let i = 0; i < p.count; i++) {
-            const y = p.getY(i);
-            const lower = THREE.MathUtils.smoothstep(-y, -0.05, 0.92);
-            const side = 0.82 + 0.18 * Math.max(0, y);
-            const k = (1.0 - lower * strength) * side;
-            c[i * 3] = k * 1.02;
-            c[i * 3 + 1] = k;
-            c[i * 3 + 2] = k * 0.94;
-          }
-          geo.setAttribute('color', new THREE.BufferAttribute(c, 3));
-        }
-        addFacetTint(coarseGeo, 0.30);
-        addFacetTint(fineGeo, 0.22);
-
-        let fade = 1;
-        const starPositionView = new THREE.Vector3();
-        function makeMaterial(key) {
-          const mat = new THREE.MeshStandardMaterial({
-            color: 0xffffff,
-            vertexColors: true,
-            roughness: 0.94,
-            metalness: 0.0,
-            flatShading: true,
-            transparent: true,
-            opacity: 1,
-            depthWrite: false,
-            depthTest: true
-          });
-          mat.onBeforeCompile = function (shader) {
-            shader.uniforms.uV73GrainFade = { value: fade };
-            shader.uniforms.uV75StarPosView = { value: new THREE.Vector3() };
-            shader.uniforms.uV75StarPower = { value: 0 };
-            shader.vertexShader = shader.vertexShader
-              .replace('#include <common>', '#include <common>\nvarying float vV73GrainViewDepth;\nvarying vec3 vV75GrainViewPos;')
-              .replace('#include <project_vertex>', '#include <project_vertex>\nvV73GrainViewDepth = max(0.0, -mvPosition.z);\nvV75GrainViewPos = mvPosition.xyz;');
-            shader.fragmentShader = shader.fragmentShader
-              .replace('#include <common>', '#include <common>\nuniform float uV73GrainFade;\nuniform vec3 uV75StarPosView;\nuniform float uV75StarPower;\nvarying float vV73GrainViewDepth;\nvarying vec3 vV75GrainViewPos;')
-              .replace('#include <color_fragment>', '#include <color_fragment>\nfloat v73DepthFade = 1.0 - smoothstep(24.0, 108.0, vV73GrainViewDepth);\ndiffuseColor.a *= uV73GrainFade * v73DepthFade;')
-              .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-                { vec3 v75ToStar = uV75StarPosView - vV75GrainViewPos;
-                  float v75Dist = length(v75ToStar);
-                  vec3 v75L = v75ToStar / max(v75Dist, 0.001);
-                  float v75Att = 1.0 / (1.0 + pow(v75Dist / 1420.0, 2.0));
-                  float v75NdotL = max(dot(normalize(normal), v75L), 0.0);
-                  float v75Top = max(normalize(normal).y, 0.0);
-                  float v75Bounce = uV75StarPower * v75Att * (0.018 + 0.052 * v75NdotL + 0.026 * v75Top);
-                  vec3 v75BounceColor = mix(vec3(1.0,0.66,0.36), vec3(0.66,0.57,0.96), 0.16*uV75StarPower);
-                  totalEmissiveRadiance += diffuseColor.rgb * v75BounceColor * v75Bounce; }`);
-            mat.userData.__v73Shader = shader;
-          };
-          mat.customProgramCacheKey = function () { return 'v73-instanced-sand-grain-' + key + '-depthfade'; };
-          return mat;
-        }
-        const coarseMat = makeMaterial('coarse');
-        const fineMat = makeMaterial('fine');
-        const coarse = new THREE.InstancedMesh(coarseGeo, coarseMat, coarseCount);
-        const fine = new THREE.InstancedMesh(fineGeo, fineMat, fineCount);
-        // V76 refinement: soft, grain-scale contact occlusion. One low-cost instanced
-        // ellipse per coarse grain; this is a local contact-shadow approximation, not
-        // a scene-wide shadow-map pass.
-        const contactShadowGeo = new THREE.CircleGeometry(1, 8);
-        contactShadowGeo.rotateX(-Math.PI / 2);
-        const contactShadowMat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
-          vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader: 'varying vec2 vUv;void main(){float r=length((vUv-.5)*2.);float a=(1.-smoothstep(.16,1.,r))*.19;gl_FragColor=vec4(vec3(.018,.012,.008),a);}'
-        });
-        const contactShadows = new THREE.InstancedMesh(contactShadowGeo, contactShadowMat, coarseCount);
-        contactShadows.name = 'V76_Grain_Contact_Occlusion';
-        contactShadows.count = 0; contactShadows.frustumCulled = false; contactShadows.renderOrder = 1;
-        const shadowDummy = new THREE.Object3D();
-        coarse.name = 'V73_Instanced_Quartz_Grains';
-        fine.name = 'V73_Instanced_Micro_Sand';
-        coarse.count = 0;
-        fine.count = 0;
-        coarse.frustumCulled = false;
-        fine.frustumCulled = false;
-        coarse.castShadow = false;
-        fine.castShadow = false;
-        coarse.receiveShadow = false;
-        fine.receiveShadow = false;
-        coarse.renderOrder = 2;
-        fine.renderOrder = 3;
-        desertMesh.add(contactShadows, coarse, fine);
-
-        const paletteCoarse = [0x80603d, 0x947047, 0xa98254, 0xb99564, 0xc5a574, 0xd0b27f];
-        const paletteFine = [0x8b6a45, 0x9d7950, 0xb18c60, 0xc0a174, 0xc9ad82, 0x76593b];
-        const palette = [paletteCoarse.map(c => new THREE.Color(c)), paletteFine.map(c => new THREE.Color(c))];
-        const dummy = new THREE.Object3D();
-        const up = new THREE.Vector3(0, 1, 0);
-        const normal = new THREE.Vector3();
-        const qNormal = new THREE.Quaternion();
-        const qYaw = new THREE.Quaternion();
-        const color = new THREE.Color();
-        const camLocal = new THREE.Vector3();
-        desertMesh.updateMatrixWorld(true);
-        camera.getWorldPosition(camLocal);
-        desertMesh.worldToLocal(camLocal);
-
-        const halfW = 70;
-        const depth = 148;
-        const xMin = camLocal.x - halfW;
-        const zNear = camLocal.z - 8;
-        const zFar = zNear - depth;
-        let seed = 0x73c0ffee;
-        function rand() {
-          seed = (seed + 0x6D2B79F5) | 0;
-          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-        }
-        function putInstance(mesh, i, type, count) {
-          const cols = Math.ceil(Math.sqrt(count * (halfW * 2) / depth));
-          const rows = Math.ceil(count / cols);
-          const gx = i % cols;
-          const gz = Math.floor(i / cols);
-          const cellW = (halfW * 2) / cols;
-          const cellD = depth / rows;
-          const x = xMin + (gx + 0.14 + rand() * 0.72) * cellW;
-          const z = zFar + (gz + 0.14 + rand() * 0.72) * cellD;
-          let y = evalDuneHeight(x, z);
-          // A tiny gravity-settling drift follows the local downhill gradient;
-          // concave pockets receive slightly broader grains to suggest deposition.
-          const hxp = evalDuneHeight(x + 0.72, z), hxm = evalDuneHeight(x - 0.72, z);
-          const hzp = evalDuneHeight(x, z + 0.72), hzm = evalDuneHeight(x, z - 0.72);
-          const sxlope = (hxp - hxm) / 1.44, szlope = (hzp - hzm) / 1.44;
-          const curvature = Math.max(0, (hxp + hxm + hzp + hzm - 4 * y));
-          x -= sxlope * 0.085; z -= szlope * 0.085; y = evalDuneHeight(x, z);
-          let radius, sx, sy, sz;
-          if (type === 0) {
-            radius = (0.052 + Math.pow(rand(), 1.75) * 0.145) * (1.0 + Math.min(0.28, curvature * 0.075));
-            sx = radius * (0.72 + rand() * 0.72);
-            sy = radius * (0.42 + rand() * 0.52);
-            sz = radius * (0.70 + rand() * 0.68);
-            const eps = 0.62;
-            const hx = evalDuneHeight(x + eps, z);
-            const hz = evalDuneHeight(x, z + eps);
-            normal.set(-(hx - y) / eps, 1, -(hz - y) / eps).normalize();
-            qNormal.setFromUnitVectors(up, normal);
-          } else {
-            radius = 0.020 + rand() * 0.047;
-            sx = radius * (0.70 + rand() * 0.78);
-            sy = radius * (0.48 + rand() * 0.60);
-            sz = radius * (0.72 + rand() * 0.72);
-            qNormal.identity();
-          }
-          qYaw.setFromAxisAngle(up, rand() * Math.PI * 2);
-          dummy.position.set(x, y + sy * 0.55, z);
-          dummy.quaternion.copy(qNormal).multiply(qYaw);
-          dummy.scale.set(sx, sy, sz);
-          dummy.updateMatrix();
-          mesh.setMatrixAt(i, dummy.matrix);
-          if (type === 0) {
-            shadowDummy.position.set(x, y + 0.003, z);
-            shadowDummy.rotation.set(0, 0, 0);
-            shadowDummy.scale.set(sx * 2.9, sz * 2.9, 1);
-            shadowDummy.updateMatrix();
-            contactShadows.setMatrixAt(i, shadowDummy.matrix);
-          }
-          const colors = palette[type];
-          color.copy(colors[Math.floor(rand() * colors.length)]);
-          const warmth = 0.91 + rand() * 0.16;
-          color.multiplyScalar(warmth);
-          mesh.setColorAt(i, color);
-        }
-
-        const builders = [
-          { mesh: coarse, count: coarseCount, type: 0, built: 0 },
-          { mesh: fine, count: fineCount, type: 1, built: 0 }
-        ];
-        let buildRaf = 0;
-        let buildDone = false;
-        function buildBatch() {
-          buildRaf = 0;
-          if (buildDone) return;
-          if (document.hidden) { buildRaf = requestAnimationFrame(buildBatch); return; }
-          try {
-            let budget = weak ? 300 : 440;
-            while (budget > 0) {
-              const a = builders[0].built / builders[0].count;
-              const b = builders[1].built / builders[1].count;
-              let job = (a <= b) ? builders[0] : builders[1];
-              if (job.built >= job.count) {
-                job = job === builders[0] ? builders[1] : builders[0];
-                if (job.built >= job.count) break;
-              }
-              putInstance(job.mesh, job.built, job.type, job.count);
-              job.built++;
-              budget--;
-            }
-            builders.forEach(function (job) {
-              job.mesh.count = job.built;
-              if (job.type === 0) contactShadows.count = job.built;
-              job.mesh.instanceMatrix.needsUpdate = true;
-              if (job.type === 0) contactShadows.instanceMatrix.needsUpdate = true;
-              if (job.mesh.instanceColor) job.mesh.instanceColor.needsUpdate = true;
-            });
-            const done = builders.every(job => job.built >= job.count);
-            if (done) {
-              buildDone = true;
-              /* Frustum culling is deliberately disabled for this camera-following foreground patch. */
-              coarseMat.needsUpdate = true;
-              fineMat.needsUpdate = true;
-              window.__v73GrainsReady = true;
-            } else {
-              buildRaf = requestAnimationFrame(buildBatch);
-            }
-          } catch (err) {
-            window.__v73GrainsReady = true;
-            buildDone = true;
-            if (window.__errLog) window.__errLog('V73 sand grain generation: ' + (err && err.message ? err.message : err));
-          }
-        }
-        buildRaf = requestAnimationFrame(buildBatch);
-
-        function update(dt) {
-          const target = state === 'LANDING' ? 1 : 0;
-          const k = 1 - Math.exp(-Math.min(0.08, Math.max(0, dt)) * 3.2);
-          fade += (target - fade) * k;
-          const coarseShader = coarseMat.userData.__v73Shader;
-          const fineShader = fineMat.userData.__v73Shader;
-          const starPower = Math.max(0, Math.min(1.0, sandUniforms.uStarPower.value || 0));
-          if (typeof starTerrainLight !== 'undefined' && starTerrainLight && camera) {
-            camera.updateMatrixWorld(true);
-            starPositionView.copy(starTerrainLight.position).applyMatrix4(camera.matrixWorldInverse);
-          }
-          [coarseShader, fineShader].forEach(function (shader) {
-            if (!shader || !shader.uniforms) return;
-            if (shader.uniforms.uV73GrainFade) shader.uniforms.uV73GrainFade.value = fade;
-            if (shader.uniforms.uV75StarPosView) shader.uniforms.uV75StarPosView.value.copy(starPositionView);
-            if (shader.uniforms.uV75StarPower) shader.uniforms.uV75StarPower.value = starPower;
-          });
-          if (desertBounceHemi) {
-            const bounce = Math.pow(starPower, 1.18);
-            desertBounceHemi.intensity = 0.012 + 0.105 * bounce;
-            desertBounceHemi.color.setRGB(0.30 + 0.42 * bounce, 0.27 + 0.24 * bounce, 0.48 + 0.13 * bounce);
-            desertBounceHemi.groundColor.setRGB(0.22 + 0.48 * bounce, 0.14 + 0.31 * bounce, 0.075 + 0.12 * bounce);
-          }
-          const visible = fade > 0.012;
-          coarse.visible = visible;
-          fine.visible = visible;
-        }
-        return {
-          coarse: coarse, fine: fine, coarseCount: coarseCount, fineCount: fineCount,
-          update: update,
-          setQualityScale: function (scale) {
-            const q = Math.max(0.42, Math.min(1, scale));
-            if (!buildDone) return;
-            coarse.count = Math.max(1, Math.floor(coarseCount * q));
-            fine.count = Math.max(1, Math.floor(fineCount * q));
-            contactShadows.count = coarse.count;
-          },
-          get ready() { return buildDone; },
-          get built() { return builders[0].built + builders[1].built; },
-          get total() { return coarseCount + fineCount; },
-          get shadowCount() { return contactShadows.count; },
-          get fade() { return fade; }
-        };
-      })();
-      window.__v73GrainStatus = function () {
-        return {
-          ready: __v73GrainSystem.ready,
-          built: __v73GrainSystem.built,
-          target: __v73GrainSystem.total,
-          contactShadows: __v73GrainSystem.shadowCount,
-          coarse: __v73GrainSystem.coarseCount,
-          fine: __v73GrainSystem.fineCount,
-          fade: Number(__v73GrainSystem.fade.toFixed(3)),
-          hardwareTier: window.__isWeakGPU ? 'conservative' : 'standard'
-        };
-      };
-      window.__v74WindStatus = function () {
-        return { fieldGrid: [__v74WindField.nx, __v74WindField.nz], model: 'advected-vector-field + inertial-saltation', airborneMotes: WIND_SAND_COUNT };
-      };
-      window.__v75LightingStatus = function () {
-        return { terrainLocalBounce: !!desertBounceHemi, grainStarBounce: true, terrainOcclusionInput: 'baked dune visibility + local slope/cavity' };
-      };
-      /* V75: terrain-local hemisphere bounce. Kept under the desert tile root so it
-         does not wash the sky, orbital bodies, or galaxy; intensity follows star energy. */
-      const desertBounceHemi = new THREE.HemisphereLight(0x8f82c5, 0x9d6840, 0.012);
-      desertBounceHemi.name = 'V75_Desert_Local_Indirect_Bounce';
-      desertBounceHemi.position.set(0, 58, 0);
-      desertMesh.add(desertBounceHemi);
-
-      /* =====================================================================
-         V83 — NEAR-SURFACE GRANULAR MICRO-DYNAMICS
-         A bounded set of real instanced grains rolls, slides, hops and settles on
-         the same dune height field. Neighbour contacts use a compact local-pair
-         solver; the full static grain carpet remains unchanged for image density.
-         ===================================================================== */
-      const __v83GranularMotion = (function () {
-        const weak = !!window.__isWeakGPU;
-        const baseCount = weak ? 56 : (Number(navigator.deviceMemory || 4) <= 4 ? 88 : 132);
-        const count = baseCount;
-        const geo = new THREE.IcosahedronGeometry(1, 1);
-        const gp = geo.attributes.position;
-        for (let i = 0; i < gp.count; i++) {
-          const x = gp.getX(i), y = gp.getY(i), z = gp.getZ(i);
-          const k = 1 + 0.12 * Math.sin(x * 19 + y * 7 + z * 13) * Math.cos(y * 23 - z * 11);
-          gp.setXYZ(i, x * k * 1.08, y * k * 0.82, z * k * 0.94);
-        }
-        gp.needsUpdate = true; geo.computeVertexNormals(); geo.computeBoundingSphere();
-        const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, metalness: 0.015,
-          vertexColors: true, flatShading: true, transparent: true, opacity: 0.0, depthWrite: false });
-        const grains = new THREE.InstancedMesh(geo, mat, count);
-        grains.name = 'V83_Moving_Surface_Quartz_Grains'; grains.count = count;
-        grains.frustumCulled = false; grains.renderOrder = 4;
-        const shadowGeo = new THREE.CircleGeometry(1, 10); shadowGeo.rotateX(-Math.PI / 2);
-        const shadowMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: true,
-          uniforms: { uFade: { value: 0 } },
-          vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-          fragmentShader: 'uniform float uFade;varying vec2 vUv;void main(){float r=length((vUv-.5)*2.);float a=(1.-smoothstep(.08,1.,r))*0.24*uFade;gl_FragColor=vec4(vec3(.018,.012,.008),a);}' });
-        const shadows = new THREE.InstancedMesh(shadowGeo, shadowMat, count);
-        shadows.name = 'V83_Moving_Grain_Contact_Shadows'; shadows.count = count;
-        shadows.frustumCulled = false; shadows.renderOrder = 1;
-        desertMesh.add(shadows, grains);
-        const px = new Float32Array(count), py = new Float32Array(count), pz = new Float32Array(count);
-        const vx = new Float32Array(count), vy = new Float32Array(count), vz = new Float32Array(count);
-        const radius = new Float32Array(count), phase = new Float32Array(count), yaw = new Float32Array(count);
-        const ground = new Float32Array(count), slopeX = new Float32Array(count), slopeZ = new Float32Array(count);
-        const nextGround = new Float32Array(count), spin = new Float32Array(count);
-        const dummy = new THREE.Object3D(), sd = new THREE.Object3D(), col = new THREE.Color();
-        const up = new THREE.Vector3(0,1,0), nrm = new THREE.Vector3(), qN = new THREE.Quaternion(), qY = new THREE.Quaternion();
-        const wf = new THREE.Vector4();
-        let seed = 0x83a17e;
-        function rand(){ seed=(Math.imul(seed,1664525)+1013904223)|0; return (seed>>>0)/4294967296; }
-        const cset = [new THREE.Color(0x8c6944),new THREE.Color(0xa17b50),new THREE.Color(0xb99568),new THREE.Color(0xc9aa7a)];
-        desertMesh.updateMatrixWorld(true);
-        const camL = camera.getWorldPosition(new THREE.Vector3()); desertMesh.worldToLocal(camL);
-        for(let i=0;i<count;i++){
-          px[i]=camL.x+(rand()-.5)*78; pz[i]=camL.z-14-rand()*112;
-          radius[i]=0.042+Math.pow(rand(),1.7)*0.105; ground[i]=evalDuneHeight(px[i],pz[i]);
-          py[i]=ground[i]+radius[i]*0.92; phase[i]=rand()*Math.PI*2; yaw[i]=rand()*Math.PI*2;
-          vx[i]=(rand()-.5)*0.08; vz[i]=(rand()-.5)*0.08; vy[i]=0; spin[i]=0;
-          const cc=cset[Math.floor(rand()*cset.length)]; col.copy(cc).multiplyScalar(.92+rand()*.16); grains.setColorAt(i,col);
-        }
-        if(grains.instanceColor)grains.instanceColor.needsUpdate=true;
-        let visibleFade=0, clock=0, frame=0, qualityScale=1;
-        function refreshSlope(i){
-          const e=.58,x=px[i],z=pz[i],h=ground[i];
-          slopeX[i]=(evalDuneHeight(x+e,z)-evalDuneHeight(x-e,z))/(2*e);
-          slopeZ[i]=(evalDuneHeight(x,z+e)-evalDuneHeight(x,z-e))/(2*e);
-        }
-        for(let i=0;i<count;i++)refreshSlope(i);
-        function update(dt){
-          const active=state==='LANDING';
-          const target=active?1:0;
-          visibleFade+=(target-visibleFade)*(1-Math.exp(-Math.min(.06,Math.max(0,dt))*4.2));
-          mat.opacity=visibleFade*.92; shadowMat.uniforms.uFade.value=visibleFade;
-          grains.visible=visibleFade>.008; shadows.visible=visibleFade>.008;
-          if(!grains.visible)return;
-          clock+=dt; frame++;
-          if(frame%8===0){for(let i=0;i<count;i++){ground[i]=evalDuneHeight(px[i],pz[i]);refreshSlope(i);}}
-          const star=Math.max(0,Math.min(1,sandUniforms.uStarPower.value||0));
-          const push=Math.max(0,sandUniforms.uSandPush.value||0);
-          const dtSafe=Math.min(.033,Math.max(.001,dt));
-          for(let i=0;i<count;i++){
-            __v74WindField.sample(px[i],pz[i],wf);
-            const gust=wf.z*(.22+.62*star);
-            const slopeForce=2.2;
-            const ax=wf.x*(.48+gust*.95)-slopeX[i]*slopeForce-vx[i]*(.85+wf.z*.35);
-            const az=wf.y*(.48+gust*.95)-slopeZ[i]*slopeForce-vz[i]*(.85+wf.z*.35);
-            vx[i]+=ax*dtSafe; vz[i]+=az*dtSafe;
-            const localSpeed=Math.hypot(vx[i],vz[i]);
-            if(localSpeed>1.45){const sc=1.45/localSpeed;vx[i]*=sc;vz[i]*=sc;}
-            // Intermittent saltation is tied to coherent wind strength, surface energy and grain phase.
-            if(py[i]<=ground[i]+radius[i]*1.4 && wf.z>.72 && Math.sin(clock*(1.5+wf.w)+phase[i])>.965){
-              vy[i]=Math.max(vy[i],.42+wf.w*.48+star*.18);
-            }
-            vy[i]-=2.65*dtSafe; py[i]+=vy[i]*dtSafe;
-            px[i]+=vx[i]*dtSafe; pz[i]+=vz[i]*dtSafe;
-            const floor=ground[i]+radius[i]*.82;
-            if(py[i]<floor){
-              py[i]=floor;
-              if(vy[i]<-.18 && Math.hypot(vx[i],vz[i])>.52)vy[i]=Math.min(1.0,-vy[i]*.24);
-              else vy[i]=0;
-              const friction=Math.exp(-dtSafe*(2.3+Math.max(0,1-wf.z)*2.2));vx[i]*=friction;vz[i]*=friction;
-            }
-            if(push>.16){
-              const dx=px[i]-desertLocalHit.x,dz=pz[i]-desertLocalHit.z,d2=dx*dx+dz*dz;
-              if(d2>0.02&&d2<100){const inv=(1-Math.sqrt(d2)/10)*push;vx[i]+=dx/Math.sqrt(d2)*inv*.9;vz[i]+=dz/Math.sqrt(d2)*inv*.9;vy[i]=Math.max(vy[i],inv*.58);}
-            }
-            if(px[i]<camL.x-48)px[i]=camL.x+48;
-            if(px[i]>camL.x+48)px[i]=camL.x-48;
-            if(pz[i]<camL.z-132)pz[i]=camL.z-18;
-            if(pz[i]>camL.z-12)pz[i]=camL.z-132;
-            yaw[i]+=Math.hypot(vx[i],vz[i])*dtSafe*(radius[i]*18);
-          }
-          // Small fixed-count contact solve. It resolves close neighbours without an all-particle fluid solver.
-          if((frame&1)===0){
-            for(let i=0;i<count;i++)for(let j=i+1;j<count;j++){
-              let dx=px[j]-px[i],dz=pz[j]-pz[i],d2=dx*dx+dz*dz;
-              const minD=(radius[i]+radius[j])*.78;
-              if(d2>1e-7&&d2<minD*minD){const d=Math.sqrt(d2),over=(minD-d)*.5,ix=dx/d*over,iz=dz/d*over;px[i]-=ix;pz[i]-=iz;px[j]+=ix;pz[j]+=iz;const rel=(vx[j]-vx[i])*dx/d+(vz[j]-vz[i])*dz/d;const imp=rel<0?-rel*.16:0;vx[i]-=dx/d*imp;vz[i]-=dz/d*imp;vx[j]+=dx/d*imp;vz[j]+=dz/d*imp;}
-            }
-          }
-          for(let i=0;i<count;i++){
-            nrm.set(-slopeX[i],1,-slopeZ[i]).normalize();qN.setFromUnitVectors(up,nrm);qY.setFromAxisAngle(up,yaw[i]);
-            dummy.position.set(px[i],py[i],pz[i]);dummy.quaternion.copy(qN).multiply(qY);dummy.scale.set(radius[i]*1.22,radius[i]*.82,radius[i]);dummy.updateMatrix();grains.setMatrixAt(i,dummy.matrix);
-            sd.position.set(px[i],ground[i]+.004,pz[i]);sd.rotation.set(0,0,0);sd.scale.set(radius[i]*2.9,radius[i]*2.2,1);sd.updateMatrix();shadows.setMatrixAt(i,sd.matrix);
-          }
-          grains.instanceMatrix.needsUpdate=true; shadows.instanceMatrix.needsUpdate=true;
-        }
-        return {grains,shadows,update,count,get opacity(){return visibleFade;},setQualityScale:function(q){qualityScale=Math.max(.35,Math.min(1,q));grains.count=Math.max(1,Math.floor(count*qualityScale));shadows.count=grains.count;}};
-      })();
-      window.__v83GranularMotionStatus=function(){return {movingSurfaceGrains:__v83GranularMotion.count,instancedContactShadows:__v83GranularMotion.count,active:state==='LANDING',opacity:Number(__v83GranularMotion.opacity.toFixed(3)),model:'slope-driven rolling + saltation + local grain contacts'};};
-
-      /* V84 — PLACE-ANCHORED LIGHT MEMORY: short-lived afterglow remains at touched sand locations. */
-      const __v84LightMemory=(function(){
-        const count=36,pos=new Float32Array(count*3),birth=new Float32Array(count),strength=new Float32Array(count);
-        for(let i=0;i<count;i++)birth[i]=-1000;
-        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('aBirth',new THREE.BufferAttribute(birth,1));geo.setAttribute('aStrength',new THREE.BufferAttribute(strength,1));
-        const uniforms={uTime:{value:0},uDpr:{value:Math.min(window.devicePixelRatio||1,1.5)},uGlow:{value:0}};
-        const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms,
-          vertexShader:'attribute float aBirth,aStrength;uniform float uTime,uDpr;varying float vA;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;float age=max(0.,uTime-aBirth);vA=exp(-age*0.34)*aStrength*(1.-smoothstep(5.5,8.5,age));gl_PointSize=(8.+aStrength*12.)*uDpr*clamp(105./max(-mv.z,1.),.48,2.2);}',
-          fragmentShader:'varying float vA;uniform float uGlow;void main(){vec2 q=(gl_PointCoord-.5)*2.;float r=length(q);if(r>1.)discard;float a=(exp(-r*r*5.)*.72+exp(-r*r*1.7)*.28)*vA*(.28+.72*uGlow);vec3 c=mix(vec3(1.,.53,.22),vec3(.68,.48,1.),uGlow*.35);gl_FragColor=vec4(c*a,a);}' });
-        const points=new THREE.Points(geo,mat);points.name='V84_Place_Anchored_Desert_Light_Memory';points.frustumCulled=false;points.renderOrder=5;desertMesh.add(points);
-        let head=0,lastStamp=-10;
-        const local=new THREE.Vector3();
-        function stamp(worldPoint,power){
-          local.copy(worldPoint);desertMesh.worldToLocal(local);local.y=evalDuneHeight(local.x,local.z)+.035;
-          const i=head++%count,k=i*3;pos[k]=local.x;pos[k+1]=local.y;pos[k+2]=local.z;birth[i]=totalElapsedSec;strength[i]=Math.max(.18,Math.min(1.2,power));
-          geo.attributes.position.needsUpdate=true;geo.attributes.aBirth.needsUpdate=true;geo.attributes.aStrength.needsUpdate=true;
-        }
-        function update(dt){
-          uniforms.uTime.value=totalElapsedSec;uniforms.uGlow.value=Math.max(0,Math.min(1,sandUniforms.uStarPower.value||0));
-          uniforms.uDpr.value=Math.min(currentDPR||window.devicePixelRatio||1,1.5);
-          const push=sandUniforms.uSandPush.value||0;
-          if(state==='LANDING'&&push>.82&&totalElapsedSec-lastStamp>.42){stamp(desertHitPoint,.35+push*.42);lastStamp=totalElapsedSec;}
-        }
-        return {points,update,stamp,count};
-      })();
-      window.__v84LightMemoryStatus=function(){return {placeAnchoredAfterglow:true,capacity:__v84LightMemory.count,lifetimeSeconds:8};};
-
       // المرحلة 11: LOD مستقل لكل Tile بحسب المسافة، مع hysteresis لتقليل التبديل المتكرر.
       let desertLODTransitions = 0;
       const DESERT_LOD_HIGH_TO_MEDIUM = 820;
@@ -7990,7 +7319,8 @@ function v4Reset() {
         desertLODClock = 0;
         camera.updateMatrixWorld(true);
         landingGroup.updateMatrixWorld(true);
-        desertMesh.updateMatrixWorld(true);        camera.getWorldPosition(desertCameraWorld);
+        desertMesh.updateMatrixWorld(true);
+        camera.getWorldPosition(desertCameraWorld);
         let candidate = null;
         const levelCounts = [0, 0, 0];
         let highestActiveLevel = 0;
@@ -8989,7 +8319,8 @@ function v4Reset() {
             transparent: true,
             opacity: 0.7,
             blending: THREE.AdditiveBlending,
-            depthWrite: false          })
+            depthWrite: false
+          })
         );
         sp.position.copy(distantGalaxyPos);
         sp.scale.set(6, 6, 1);
@@ -9080,7 +8411,6 @@ function v4Reset() {
       const windSandArr = new Float32Array(WIND_SAND_COUNT * 3);
       const windGround = new Float32Array(WIND_SAND_COUNT);
       const windSpd = new Float32Array(WIND_SAND_COUNT);
-      const windVel = new Float32Array(WIND_SAND_COUNT * 3); // V74: inertial XYZ velocity for saltation and settling
       const windHz = new Float32Array(WIND_SAND_COUNT);
       const windPh = new Float32Array(WIND_SAND_COUNT);
       const windAmp = new Float32Array(WIND_SAND_COUNT);
@@ -9096,10 +8426,6 @@ function v4Reset() {
         else { wx = -170 + Math.random() * 340; wz = -22; }
         windGround[i] = evalDuneHeight(wx, wz + 165) - 5.5;
         windSpd[i] = 5 + Math.random() * 8;
-        const vi = i * 3;
-        windVel[vi] = DUNE_W.x * windSpd[i] * 0.42;
-        windVel[vi + 1] = 0.08 + Math.random() * 0.28;
-        windVel[vi + 2] = DUNE_W.z * windSpd[i] * 0.42;
         windHz[i] = 1.5 + Math.random() * 3.5;
         windPh[i] = Math.random() * 6.283;
         windAmp[i] = Math.random() < 0.06 ? 2.0 + Math.random() * 3.5 : 0.1 + Math.random() * 0.9;
@@ -9512,59 +8838,6 @@ function v4Reset() {
         uPointerNDC: { value: new THREE.Vector2(0, 0) },
         uArrivalAlpha: { value: 1.0 }
       };
-
-      // V78: layered 3D gas-density shells. These are view-dependent volumetric
-      // approximations built from 3D noise fields, complementing the existing gas
-      // points/filaments instead of replacing the established spiral-star structure.
-      const __v78GalaxyGas = (function () {
-        const defs = [
-          { scale: [1.00, 1.00, 1.00], tint: [0.48, 0.20, 0.95], alpha: 0.105, phase: 0.0 },
-          { scale: [0.91, 1.38, 0.91], tint: [0.25, 0.42, 0.92], alpha: 0.072, phase: 1.9 },
-          { scale: [1.16, 0.78, 1.16], tint: [0.82, 0.34, 0.80], alpha: 0.060, phase: 3.7 }
-        ];
-        const made = [];
-        const geo = new THREE.SphereGeometry(1, 56, 40);
-        defs.forEach(function (d, index) {
-          const mat = new THREE.ShaderMaterial({
-            transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
-            blending: THREE.AdditiveBlending,
-            uniforms: {
-              uTime: galaxyUniforms.uTime, uArrivalAlpha: galaxyUniforms.uArrivalAlpha,
-              uBurn: galaxyUniforms.uBurnIntensity,
-              uTint: { value: new THREE.Vector3(d.tint[0], d.tint[1], d.tint[2]) },
-              uAlpha: { value: d.alpha }, uPhase: { value: d.phase }, uSteps: { value: 6 }
-            },
-            vertexShader: GLSL_3D_NOISE + '\n' + 'varying vec3 vP; varying vec3 vN; void main(){vP=position*vec3(112.,29.,112.);vN=normalize(normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.);}',
-            fragmentShader: GLSL_3D_NOISE + '\n' + [
-              'varying vec3 vP;varying vec3 vN;uniform float uTime,uArrivalAlpha,uBurn,uAlpha,uPhase,uSteps;uniform vec3 uTint;',
-              'void main(){vec3 ray=normalize(vP);vec3 drift=vec3(uTime*.004+uPhase,uTime*-.002,uTime*.003);float integral=0.;float colorField=0.;float ridgeField=0.;',
-              'for(int si=0;si<6;si++){if(float(si)>=uSteps)break;float stepQ=(float(si)+.5)/max(uSteps,1.);vec3 sampleP=(vP-ray*(stepQ*68.))*.026+drift;float broad=fbm3(sampleP);float fine=fbm3(sampleP*2.8-drift*1.7);float fil=fbm3(sampleP*5.4+vec3(uPhase,0.,-uTime*.006));',
-              'float ridge=1.-abs(fil*2.-1.);float density=smoothstep(.39,.70,broad*.62+fine*.25+ridge*.13);float radial=1.-smoothstep(44.,124.,length((vP-ray*(stepQ*68.)).xz));float disc=exp(-abs((vP-ray*(stepQ*68.)).y)/(8.0+14.0*broad));',
-              'float holes=smoothstep(.18,.72,fbm3(sampleP*1.35+vec3(8.1,2.4,uPhase)));float localD=density*radial*disc*(.34+.66*holes);integral+=localD;colorField+=broad*localD;ridgeField+=ridge*localD;}',
-              'float densityIntegral=integral/max(uSteps,1.);float broadColor=colorField/max(integral,.001);float ridgeColor=ridgeField/max(integral,.001);float facing=.72+.28*abs(dot(normalize(vN),ray));',
-              'float a=densityIntegral*1.85*facing*uAlpha*uArrivalAlpha*(1.+min(uBurn,2.)*.12);',
-              'if(a<.003)discard;vec3 col=uTint*(.48+.85*broadColor)+vec3(.18,.08,.32)*ridgeColor*.22;',
-              'gl_FragColor=vec4(col*a,a);}'
-            ].join('\n')
-          });
-          const mesh = new THREE.Mesh(geo, mat);
-          mesh.name = 'V78_Volumetric_Galactic_Gas_' + index;
-          mesh.scale.set(d.scale[0], d.scale[1], d.scale[2]);
-          mesh.rotation.y = d.phase * 0.37;
-          mesh.frustumCulled = false; mesh.renderOrder = -3 + index;
-          galaxyGroup.add(mesh); made.push(mesh);
-        });
-        return { meshes: made, get count() { return made.length; } };
-      })();
-      window.__v78GalaxyGasStatus = function () { return { layered3DNoiseShells: __v78GalaxyGas.count, sharedGalaxyClock: true, alphaLinkedToArrival: true, integratedDensityMarch: true, samplesPerShell: 6 }; };
-      window.__v78GalaxyGasQuality = function(scale){
-        const q=Math.max(.48,Math.min(1,scale));
-        __v78GalaxyGas.meshes.forEach(function(mesh){
-          if(mesh.material&&mesh.material.uniforms&&mesh.material.uniforms.uAlpha)mesh.material.uniforms.uAlpha.value=mesh.userData.baseAlpha*q;
-          if(mesh.material&&mesh.material.uniforms&&mesh.material.uniforms.uSteps)mesh.material.uniforms.uSteps.value=q>.82?6:(q>.62?4:3);
-        });
-      };
-      __v78GalaxyGas.meshes.forEach(function(mesh,index){mesh.userData.baseAlpha=[.105,.072,.060][index]||.06;});
 
       function buildPurpleSpiralGalaxyLazy(...a) { const e = __span('buildPurpleSpiralGalaxyLazy'); try { return buildPurpleSpiralGalaxyLazy__raw.apply(this, a); } finally { e(); } }
       function buildPurpleSpiralGalaxyLazy__raw() {
@@ -9989,6 +9262,7 @@ function v4Reset() {
         nebulaInstancedMesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0, 0), 140);
         nebulaInstancedMesh.frustumCulled = true;
         galaxyGroup.add(nebulaInstancedMesh);
+
         // 2) عناقيد نجمية لامعة بتقنية Instancing وLOD
         const CL_MAX = 180;
         const clGeo = new THREE.PlaneGeometry(1, 1);
@@ -10987,7 +10261,8 @@ function v4Reset() {
         else if (k === 'ArrowDown') targetRotX = Math.min(MAX_ROT_X, targetRotX + 0.08);
         else if (k === '+' || k === '=') targetZoomDist = Math.max(MIN_ZOOM, targetZoomDist - 18);
         else if (k === '-') targetZoomDist = Math.min(MAX_ZOOM, targetZoomDist + 18);
-        else if (k === 'Enter' || k === ' ') { e.preventDefault(); triggerStagedApocalypticDetonation(); }      });
+        else if (k === 'Enter' || k === ' ') { e.preventDefault(); triggerStagedApocalypticDetonation(); }
+      });
 
       function dampFactor(lambda, dt) {
         return 1 - Math.exp(-lambda * dt);
@@ -11103,9 +10378,7 @@ function v4Reset() {
         deepReady: false, deepOwner: null, galaxyReady: false,
         deepMats: [], galaxyMat: null,
         roll: 0,
-        lastDeepTime: 0,
-        warpPoints: null, warpGeometry: null, warpPositions: null,
-        warpVelocity: null, warpDrift: null, warpUniforms: null
+        lastDeepTime: 0
       };
       function __v61BuildDeepLayers() {
         if (!deepSpaceGroup || __v61.deepOwner === deepSpaceGroup) return;
@@ -11150,8 +10423,7 @@ function v4Reset() {
           const base=arm*Math.PI*.5+radius*(3.15/102)*Math.PI;
           const spread=.9+rn*4.6, ang=base+(Math.random()-.5)*spread/Math.max(radius,1);
           pos[i*3]=Math.cos(ang)*(radius+(Math.random()-.5)*3.8);
-          /* V72: more genuine vertical gas depth, softly warped instead of a flat spiral sheet. */
-          pos[i*3+1]=(Math.random()-.5)*(3.4+rn*12.0)+Math.sin(ang*2.0+rn*3.1)*rn*1.35;
+          pos[i*3+1]=(Math.random()-.5)*(2.0+rn*8.0);
           pos[i*3+2]=Math.sin(ang)*(radius+(Math.random()-.5)*3.8);
           seed[i*2]=Math.random(); seed[i*2+1]=rn;
           const c=palette[(Math.random()*palette.length)|0];
@@ -11171,82 +10443,8 @@ function v4Reset() {
         const points=new THREE.Points(geo,mat); points.frustumCulled=false; points.renderOrder=9;
         galaxyGroup.add(points); __v61.galaxyMat=mat;
       }
-      function __v72BuildWarpVolume() {
-        if (__v61.warpPoints || !camera) return;
-        const weak = !!window.__isWeakGPU;
-        const count = weak ? 190 : 460;
-        const positions = new Float32Array(count * 3);
-        const velocity = new Float32Array(count);
-        const drift = new Float32Array(count * 2);
-        for (let i = 0; i < count; i++) {
-          const k = i * 3;
-          positions[k] = (Math.random() - 0.5) * 62;
-          positions[k + 1] = (Math.random() - 0.5) * 38;
-          positions[k + 2] = -34 - Math.random() * 248;
-          velocity[i] = 78 + Math.random() * 168;
-          drift[i * 2] = (Math.random() - 0.5) * 1.45;
-          drift[i * 2 + 1] = (Math.random() - 0.5) * 0.9;
-        }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-        const uniforms = {
-          uSpeed: { value: 0 }, uOpacity: { value: 0 },
-          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, weak ? 1.15 : 1.75) }
-        };
-        const mat = new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, depthTest: true,
-          blending: THREE.AdditiveBlending, uniforms: uniforms,
-          vertexShader: `uniform float uSpeed,uPixelRatio; varying vec2 vRadial; varying float vAlpha; varying float vSeed; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vec4 clip=projectionMatrix*mv; gl_Position=clip; vec2 ndc=clip.xy/max(abs(clip.w),0.0001); vRadial=length(ndc)>0.0001?normalize(ndc):vec2(1.0,0.0); float depth=clamp(74.0/max(5.0,-mv.z),0.34,2.5); float seed=fract(sin(dot(position.xy,vec2(12.9898,78.233)))*43758.5453); vSeed=seed; vAlpha=(0.18+0.52*seed)*smoothstep(0.06,0.34,uSpeed)*depth; gl_PointSize=clamp((2.2+uSpeed*14.5)*depth*(0.62+0.68*seed)*uPixelRatio,1.2,168.0); }`,
-          fragmentShader: `uniform float uSpeed,uOpacity; varying vec2 vRadial; varying float vAlpha; varying float vSeed; void main(){ vec2 q=(gl_PointCoord-0.5)*2.0; vec2 d=normalize(vRadial+vec2(0.00001)); vec2 n=vec2(-d.y,d.x); float along=dot(q,d); float across=dot(q,n); float len=mix(0.12,0.96,clamp(uSpeed,0.0,1.0)); float endFade=1.0-smoothstep(len*0.72,len,abs(along)); float core=exp(-across*across*118.0)*endFade; float veil=exp(-across*across*20.0)*endFade*0.24; float a=(core+veil)*vAlpha*uOpacity; vec3 c=mix(vec3(0.52,0.62,1.0),vec3(0.93,0.82,1.0),vSeed); gl_FragColor=vec4(c*a,a); }`
-        });
-        const points = new THREE.Points(geo, mat);
-        points.name = 'V72_CameraLocal_3D_Warp_Streak_Volume';
-        points.frustumCulled = false; points.renderOrder = 18; points.visible = false;
-        camera.add(points);
-        __v61.warpPoints = points; __v61.warpGeometry = geo;
-        __v61.warpPositions = positions; __v61.warpVelocity = velocity;
-        __v61.warpDrift = drift; __v61.warpUniforms = uniforms;
-      }
-
-      const __v82WindProbe = new THREE.Vector3();
-      const __v82WindSample = new THREE.Vector4();
       function __v61Update(dt) {
         try {
-          /* V82: the ground shader and airborne motes now read the same advected
-             V74 vector field. This removes the former second, unrelated wind clock. */
-          if (typeof sandUniforms !== 'undefined' && sandUniforms.uWindDir && sandUniforms.uWindStrength) {
-            let windGate = state === 'LANDING' ? 1.0 : 0.0;
-            if (state === 'ATMO') windGate = 1.0 - atSmooth(0.0, 0.24, Math.min(1.0, cine.t / Math.max(AT.T_ASCENT, 0.001)));
-            camera.getWorldPosition(__v82WindProbe); desertMesh.worldToLocal(__v82WindProbe);
-            __v74WindField.sample(__v82WindProbe.x, __v82WindProbe.z, __v82WindSample);
-            sandUniforms.uWindDir.value.set(__v82WindSample.x, __v82WindSample.y).normalize();
-            sandUniforms.uWindStrength.value = windGate * (0.38 + __v82WindSample.z * 0.76);
-          }
-          /* V72: true camera-local 3D warp streaks with depth/parallax, complementing
-             the existing atmospheric streak pass rather than replacing it. */
-          if (state === 'WARP') __v72BuildWarpVolume();
-          if (__v61.warpPoints && __v61.warpUniforms && __v61.warpPositions && __v61.warpVelocity) {
-            const ws = state === 'WARP' ? THREE.MathUtils.clamp(window.__v61WarpSpeed || 0, 0, 1) : 0;
-            const active = state === 'WARP' && ws > 0.035;
-            __v61.warpPoints.visible = active;
-            __v61.warpUniforms.uSpeed.value += (ws - __v61.warpUniforms.uSpeed.value) * (1.0 - Math.exp(-dt * 5.5));
-            __v61.warpUniforms.uOpacity.value += ((active ? 0.76 * atSmooth(0.05, 0.36, ws) : 0) - __v61.warpUniforms.uOpacity.value) * (1.0 - Math.exp(-dt * 5.0));
-            if (active) {
-              const pos = __v61.warpPositions, vel = __v61.warpVelocity, drift = __v61.warpDrift;
-              for (let i = 0; i < vel.length; i++) {
-                const k = i * 3;
-                pos[k] += drift[i * 2] * (0.18 + ws * 1.8) * dt;
-                pos[k + 1] += drift[i * 2 + 1] * (0.18 + ws * 1.25) * dt;
-                pos[k + 2] += vel[i] * (0.12 + ws * 2.35) * dt;
-                if (pos[k + 2] > -9) {
-                  pos[k] = (Math.random() - 0.5) * 62;
-                  pos[k + 1] = (Math.random() - 0.5) * 38;
-                  pos[k + 2] = -205 - Math.random() * 115;
-                }
-              }
-              __v61.warpGeometry.attributes.position.needsUpdate = true;
-            }
-          }
           if (deepSpaceGroup) {
             __v61BuildDeepLayers();
             for (let i=0;i<__v61.deepMats.length;i++) __v61.deepMats[i].uniforms.uTime.value=totalElapsedSec;
@@ -11260,305 +10458,8 @@ function v4Reset() {
           __v61.roll += (target-__v61.roll)*(1-Math.exp(-5.5*dt));
           if (flight && Math.abs(__v61.roll)>0.00005) camera.rotateZ(__v61.roll);
           if (__v61.galaxyMat) __v61.galaxyMat.uniforms.uTime.value=totalElapsedSec;
-        } catch (e) { if (window.__errLog) window.__errLog('V61/V72 systems: '+(e&&e.message?e.message:e)); }
+        } catch (e) { if (window.__errLog) window.__errLog('V61 systems: '+(e&&e.message?e.message:e)); }
       }
-      /* =====================================================================
-         V76 — MATTER TO COSMIC ENERGY
-         Surface-seeded sand motes rise from the actual dune field, spiral toward
-         the original stellar beacon, shift from quartz/amber to violet energy,
-         and dissolve into the atmospheric transition. It is a continuous particle
-         handoff, not a screen cross-fade or a replacement scene.
-         ===================================================================== */
-      const __v76MatterEnergy = (function () {
-        const weak = !!window.__isWeakGPU;
-        const count = weak ? 2600 : (Number(navigator.deviceMemory || 4) <= 4 ? 4200 : 7200);
-        const pos = new Float32Array(count * 3), seed = new Float32Array(count), size = new Float32Array(count);
-        const camLocal = new THREE.Vector3(), wp = new THREE.Vector3();
-        desertMesh.updateMatrixWorld(true); camera.getWorldPosition(camLocal); desertMesh.worldToLocal(camLocal);
-        let st = 0x76a11ce;
-        function rnd(){ st=(Math.imul(st,1664525)+1013904223)|0; return (st>>>0)/4294967296; }
-        for(let i=0;i<count;i++){
-          const x=camLocal.x+(rnd()-.5)*126, z=camLocal.z-12-rnd()*142;
-          const y=evalDuneHeight(x,z)+.075+rnd()*.06;
-          wp.set(x,y,z); desertMesh.localToWorld(wp);
-          pos[i*3]=wp.x; pos[i*3+1]=wp.y; pos[i*3+2]=wp.z;
-          seed[i]=rnd(); size[i]=.55+rnd()*1.25;
-        }
-        const geo=new THREE.BufferGeometry();
-        geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-        geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,1));
-        geo.setAttribute('aSize',new THREE.BufferAttribute(size,1));
-        const uniforms={uProgress:{value:0},uActive:{value:0},uTime:{value:0},uTarget:{value:new THREE.Vector3(0,760,-1450)},uDpr:{value:Math.min(window.devicePixelRatio||1,weak?1:1.55)},uWindDir:{value:new THREE.Vector2(DUNE_W.x,DUNE_W.z)},uWindStrength:{value:0},uCamDrift:{value:new THREE.Vector2()}};
-        const mat=new THREE.ShaderMaterial({
-          transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms,
-          vertexShader:`attribute float aSeed,aSize;uniform float uProgress,uActive,uTime,uDpr,uWindStrength;uniform vec3 uTarget;uniform vec2 uWindDir,uCamDrift;varying float vA,vSeed;varying vec3 vC;void main(){
-            float p=clamp(uProgress,0.,1.);float gather=smoothstep(.015,.76,p);float phase=aSeed*6.2831853;
-            vec3 orbit=vec3(sin(phase+uTime*.62),cos(phase*1.37-uTime*.48),sin(phase*2.1+uTime*.37))*mix(8.,146.,aSeed);
-            vec3 destination=uTarget+orbit;vec3 q=mix(position,destination,gather);
-            float arc=sin(gather*3.14159265)*(18.+aSeed*74.);q.y+=arc;
-            float eddy=sin(phase*2.3+uTime*.8+aSeed*13.);
-            q.x+=uWindDir.x*uWindStrength*gather*(7.+aSeed*18.)+uCamDrift.x*gather*9.+eddy*gather*(2.+aSeed*4.);
-            q.z+=uWindDir.y*uWindStrength*gather*(7.+aSeed*18.)+uCamDrift.y*gather*9.+cos(phase+uTime*.61)*gather*(2.+aSeed*4.);
-            q.x+=sin(uTime*.7+phase)*gather*(4.+aSeed*12.);q.z+=cos(uTime*.53+phase*1.4)*gather*(4.+aSeed*10.);
-            vec4 mv=modelViewMatrix*vec4(q,1.);gl_Position=projectionMatrix*mv;
-            gl_PointSize=(1.15+aSize*2.05)*uDpr*clamp(76./max(-mv.z,1.),.38,2.4)*(1.+gather*.28);
-            vec3 sand=vec3(.64,.39,.17),gold=vec3(1.,.72,.39),white=vec3(.96,.89,.78),violet=vec3(.62,.43,1.);
-            vC=mix(sand,gold,smoothstep(.02,.22,gather));vC=mix(vC,white,smoothstep(.22,.45,gather));vC=mix(vC,violet,smoothstep(.48,.78,gather));
-            float appear=smoothstep(.005,.065,p);float dissolve=1.-smoothstep(.57,.83,p);
-            vA=uActive*appear*dissolve*(.28+.72*aSeed);vSeed=aSeed;
-          }`,
-          fragmentShader:`varying float vA,vSeed;varying vec3 vC;void main(){vec2 q=(gl_PointCoord-.5)*2.;float r=length(q);if(r>1.)discard;float core=exp(-r*r*15.);float halo=exp(-r*r*3.2)*.32;float a=(core+halo)*vA;if(a<.004)discard;gl_FragColor=vec4(vC*(.78+core*.85),a);}`
-        });
-        const points=new THREE.Points(geo,mat);points.name='V76_Continuous_Sand_To_Cosmic_Energy';points.frustumCulled=false;points.renderOrder=12;scene.add(points);
-        const cues={a:false,b:false,c:false};let lastActive=0, sourcedFromActualGrains=false;
-        const sourceMatrix=new THREE.Matrix4(), sourcePosition=new THREE.Vector3();
-        function syncActualGrainCentres(){
-          if(sourcedFromActualGrains||!__v73GrainSystem.ready)return;
-          const coarse=__v73GrainSystem.coarse, fine=__v73GrainSystem.fine;
-          if(!coarse||!fine||coarse.count<1||fine.count<1)return;
-          const arr=geo.attributes.position.array, coarseUse=Math.min(Math.floor(count*.58),coarse.count), fineUse=count-coarseUse;
-          for(let i=0;i<count;i++){
-            let mesh,index;
-            if(i<coarseUse){mesh=coarse;index=Math.min(mesh.count-1,Math.floor(i*mesh.count/Math.max(1,coarseUse)));}
-            else {mesh=fine;const j=i-coarseUse;index=Math.min(mesh.count-1,Math.floor(j*mesh.count/Math.max(1,fineUse)));}
-            mesh.getMatrixAt(index,sourceMatrix);sourcePosition.setFromMatrixPosition(sourceMatrix);desertMesh.localToWorld(sourcePosition);
-            arr[i*3]=sourcePosition.x;arr[i*3+1]=sourcePosition.y+.025;arr[i*3+2]=sourcePosition.z;
-          }
-          geo.attributes.position.needsUpdate=true;geo.computeBoundingSphere();sourcedFromActualGrains=true;
-        }
-        function update(dt){
-          syncActualGrainCentres();
-          let progress=0,active=0;
-          if(state==='ATMO'){progress=THREE.MathUtils.clamp(cine.t/Math.max(AT.T_ASCENT,.001),0,1);active=1;}
-          else if(state==='WARP'){progress=1;active=0;}
-          const target=(progress<.56)?distantGalaxyPos:AT.G;
-          uniforms.uTarget.value.lerp(target,1-Math.exp(-Math.max(dt,.001)*2.8));
-          camera.getWorldPosition(__v82WindProbe); desertMesh.worldToLocal(__v82WindProbe);
-          __v74WindField.sample(__v82WindProbe.x,__v82WindProbe.z,__v82WindSample);
-          uniforms.uWindDir.value.set(__v82WindSample.x,__v82WindSample.y).normalize();
-          uniforms.uWindStrength.value=(state==='LANDING'?__v82WindSample.z*.24:(state==='ATMO'?.35:0));
-          uniforms.uCamDrift.value.set(THREE.MathUtils.clamp(_camDelta.x*.018,-1,1),THREE.MathUtils.clamp(_camDelta.z*.018,-1,1));
-          uniforms.uProgress.value+=(progress-uniforms.uProgress.value)*(1-Math.exp(-Math.max(dt,.001)*1.7));
-          uniforms.uActive.value+=(active-uniforms.uActive.value)*(1-Math.exp(-Math.max(dt,.001)*3.4));
-          uniforms.uTime.value=totalElapsedSec;
-          if(state!=='ATMO'){cues.a=cues.b=cues.c=false;}
-          if(state==='ATMO'){
-            const q=progress;
-            if(q>.075&&!cues.a){cues.a=true;playPing(224,.9,.035,-.24);}
-            if(q>.255&&!cues.b){cues.b=true;playPing(436,.72,.032,.10);}
-            if(q>.49&&!cues.c){cues.c=true;playPing(740,.95,.028,.28);}
-          }
-          lastActive=active;
-        }
-        return {points,update,count,get progress(){return uniforms.uProgress.value;},get sourcedFromActualGrains(){return sourcedFromActualGrains;}};
-      })();
-      window.__v76MatterEnergyStatus=function(){return {particleCount:__v76MatterEnergy.count,continuousSurfaceSeededTransition:true,source:'actual V73 instanced-grain centres',sourceReady:__v76MatterEnergy.sourcedFromActualGrains,progress:Number(__v76MatterEnergy.progress.toFixed(3))};};
-
-      /* =====================================================================
-         V80 — TRUE CAMERA-LOCAL 3D WARP RIBBONS
-         A second layer of actual near/far line segments complements the existing
-         shader streak field; every segment is in camera space and receives depth
-         parallax and measured warp-speed modulation.
-         ===================================================================== */
-      const __v80WarpRibbons=(function(){
-        const weak=!!window.__isWeakGPU,count=weak?210:420;
-        const positions=new Float32Array(count*2*3),seed=new Float32Array(count*2);
-        const angle=new Float32Array(count),radius=new Float32Array(count),depth=new Float32Array(count),length=new Float32Array(count),phase=new Float32Array(count);
-        for(let i=0;i<count;i++){
-          angle[i]=Math.random()*Math.PI*2;radius[i]=1.0+Math.random()*17;depth[i]=18+Math.random()*220;length[i]=.6+Math.random()*6;phase[i]=Math.random()*6.283;
-          seed[i*2]=seed[i*2+1]=Math.random();
-        }
-        const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));geo.setAttribute('aSeed',new THREE.BufferAttribute(seed,1));
-        const uniforms={uSpeed:{value:0},uOpacity:{value:0}};
-        const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms,
-          vertexShader:'attribute float aSeed;uniform float uSpeed,uOpacity;varying float vA,vS;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vS=aSeed;vA=uOpacity*(.28+.72*aSeed)*(.35+.65*uSpeed);}',
-          fragmentShader:'varying float vA,vS;void main(){vec3 c=mix(vec3(.38,.53,1.),vec3(1.,.78,.53),vS);gl_FragColor=vec4(c,vA);}'
-        });
-        const lines=new THREE.LineSegments(geo,mat);lines.name='V80_Camera_Local_3D_Warp_Ribbons';lines.frustumCulled=false;lines.renderOrder=31;camera.add(lines);
-        function update(dt){
-          const speed=state==='WARP'?THREE.MathUtils.clamp(window.__v61WarpSpeed||0,0,1):0;
-          uniforms.uSpeed.value+=(speed-uniforms.uSpeed.value)*(1-Math.exp(-Math.max(dt,.001)*5.0));
-          const op=state==='WARP'?atSmooth(.09,.52,speed)*.62:0;
-          uniforms.uOpacity.value+=(op-uniforms.uOpacity.value)*(1-Math.exp(-Math.max(dt,.001)*6.0));
-          lines.visible=uniforms.uOpacity.value>.004;
-          if(!lines.visible)return;
-          for(let i=0;i<count;i++){
-            const a=angle[i]+Math.sin(totalElapsedSec*.11+phase[i])*.055;
-            const dx=Math.cos(a),dy=Math.sin(a),r=radius[i]*(.65+speed*.65)*(depth[i]/110),len=length[i]*(.12+speed*1.8)*(0.55+depth[i]/180);
-            const k=i*6,z=-depth[i];
-            positions[k]=dx*r;positions[k+1]=dy*r;positions[k+2]=z;
-            positions[k+3]=dx*(r+len);positions[k+4]=dy*(r+len);positions[k+5]=z+len*.055;
-          }
-          geo.attributes.position.needsUpdate=true;
-        }
-        return {lines,update,count,uniforms};
-      })();
-      window.__v80WarpStatus=function(){return {cameraLocal3DLineSegments:__v80WarpRibbons.count,depthParallax:true,measuredSpeedCoupled:true};};
-
-      /* =====================================================================
-         V81 — SPATIAL TRANSITION AUDIO CUES
-         AudioListener already tracks the cinematic camera; these cues are panned
-         toward the evolving stellar attractor and remain silent until audio unlock.
-         ===================================================================== */
-      const __v81Audio={warp:[false,false,false],galaxy:false,ascent:[false,false],noiseBuffer:null};
-      const __v83AmbientAudio={source:null,filter:null,gain:null,pan:null,ready:false,lastState:'',disposed:false};
-      function __v83EnsureAmbientAudio(){
-        if(__v83AmbientAudio.ready||!audioCtx||!masterGain||audioCtx.state!=='running'||muted||__v83AmbientAudio.disposed)return;
-        try{
-          const n=Math.max(1,Math.floor(audioCtx.sampleRate*2.4)),buffer=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buffer.getChannelData(0);
-          let lp=0;for(let i=0;i<n;i++){const white=Math.random()*2-1;lp=lp*.965+white*.035;data[i]=lp*2.8;}
-          const src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-          const pan=audioCtx.createStereoPanner?audioCtx.createStereoPanner():null;
-          src.buffer=buffer;src.loop=true;filter.type='lowpass';filter.frequency.value=520;filter.Q.value=.58;gain.gain.value=.0001;
-          src.connect(filter);filter.connect(gain);if(pan){gain.connect(pan);pan.connect(masterGain);}else gain.connect(masterGain);src.start();
-          __v83AmbientAudio.source=src;__v83AmbientAudio.filter=filter;__v83AmbientAudio.gain=gain;__v83AmbientAudio.pan=pan;__v83AmbientAudio.ready=true;
-        }catch(e){if(window.__errLog)window.__errLog('V83 ambient audio: '+(e&&e.message||e));}
-      }
-      function __v83UpdateAmbientAudio(){
-        if(!audioCtx||audioCtx.state!=='running')return;
-        if(!__v83AmbientAudio.ready&&!muted)__v83EnsureAmbientAudio();
-        if(!__v83AmbientAudio.ready)return;
-        const t=audioCtx.currentTime;let target=.0001,cutoff=520;
-        if(!muted){
-          if(state==='LANDING'){target=.0065+(__v74WindSample.z||.5)*.0035;cutoff=470+(__v74WindSample.z||.5)*380;}
-          else if(state==='ATMO'){target=.0032;cutoff=820;}
-          else if(state==='WARP'){target=.0052;cutoff=1250+THREE.MathUtils.clamp(window.__v61WarpSpeed||0,0,1)*1250;}
-          else if(state==='GALAXY'||state==='DEEP_SPACE'){target=.0022;cutoff=2600;}
-        }
-        __v83AmbientAudio.gain.gain.setTargetAtTime(target,t,.16);
-        __v83AmbientAudio.filter.frequency.setTargetAtTime(cutoff,t,.5);
-        if(__v83AmbientAudio.pan){const pan=state==='LANDING'?THREE.MathUtils.clamp((__v74WindSample.x||0)*.24,-.32,.32):(state==='WARP'?.12:0);__v83AmbientAudio.pan.pan.setTargetAtTime(pan,t,.42);}
-        __v83AmbientAudio.lastState=muted?'MUTED':state;
-      }
-      function __v81SpatialWhoosh(worldPosition,strength){
-        if(!audioCtx||!masterGain||muted||audioCtx.state!=='running')return;
-        try{
-          if(!__v81Audio.noiseBuffer){
-            const n=Math.floor(audioCtx.sampleRate*.95),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buf.getChannelData(0);
-            for(let i=0;i<n;i++){const env=Math.pow(1-i/n,1.7);data[i]=(Math.random()*2-1)*env;}
-            __v81Audio.noiseBuffer=buf;
-          }
-          const t=audioCtx.currentTime,src=audioCtx.createBufferSource(),filter=audioCtx.createBiquadFilter(),gain=audioCtx.createGain();
-          const panner=audioCtx.createPanner();src.buffer=__v81Audio.noiseBuffer;src.loop=false;
-          filter.type='bandpass';filter.Q.value=.62;filter.frequency.setValueAtTime(1450,t);filter.frequency.exponentialRampToValueAtTime(190,t+.82);
-          gain.gain.setValueAtTime(.0001,t);gain.gain.linearRampToValueAtTime(.026*(strength||1),t+.12);gain.gain.exponentialRampToValueAtTime(.0001,t+.92);
-          panner.panningModel='HRTF';panner.distanceModel='inverse';panner.refDistance=90;panner.maxDistance=6200;panner.rolloffFactor=1.05;
-          if(panner.positionX){panner.positionX.setValueAtTime(worldPosition.x,t);panner.positionY.setValueAtTime(worldPosition.y,t);panner.positionZ.setValueAtTime(worldPosition.z,t);}
-          else panner.setPosition(worldPosition.x,worldPosition.y,worldPosition.z);
-          src.connect(filter);filter.connect(gain);gain.connect(panner);panner.connect(masterGain);src.start(t);src.stop(t+.96);
-        }catch(e){if(window.__errLog)window.__errLog('V81 spatial whoosh: '+(e&&e.message||e));}
-      }
-      function __v81UpdateAudio(){
-        __v83UpdateAmbientAudio();
-        if(state==='ATMO'){
-          const p=THREE.MathUtils.clamp(cine.t/Math.max(AT.T_ASCENT,.001),0,1);
-          if(p>.065&&!__v81Audio.ascent[0]){__v81Audio.ascent[0]=true;__v81SpatialWhoosh(distantGalaxyPos,.9);}
-          if(p>.47&&!__v81Audio.ascent[1]){__v81Audio.ascent[1]=true;__v81SpatialWhoosh(AT.G,.72);}
-        }else if(state==='LANDING'){__v81Audio.ascent=[false,false];}
-        if(state==='WARP'){
-          const p=THREE.MathUtils.clamp(warpElapsed/Math.max(WARP_DURATION,.001),0,1);
-          const marks=[.24,.53,.82],freq=[310,510,820],pan=[-.24,.06,.26];
-          for(let i=0;i<marks.length;i++)if(p>marks[i]&&!__v81Audio.warp[i]){__v81Audio.warp[i]=true;playPing(freq[i],.62,.026,pan[i]);if(i===1)__v81SpatialWhoosh(AT.G,.82);}
-        }else if(state==='GALAXY'&&!__v81Audio.galaxy){__v81Audio.galaxy=true;playPing(988,1.05,.032,0);}
-        if(state==='LANDING'){__v81Audio.warp=[false,false,false];__v81Audio.galaxy=false;__v81Audio.ascent=[false,false];}
-      }
-
-      /* =====================================================================
-         V82 — INTEGRATION, ADAPTIVE EFFECT BUDGET AND DIAGNOSTIC ACCEPTANCE
-         Preserve scene content while lowering only additional V76/V80 workloads
-         under sustained frame pressure. Existing quality/DPR controller remains.
-         ===================================================================== */
-      const __v82Runtime={lastQualityAt:0,lastScale:1,frames:0,started:performance.now(),errors:0};
-      function __v82Update(dt){
-        __v82Runtime.frames++;
-        if(totalElapsedSec-__v82Runtime.lastQualityAt>.9){
-          __v82Runtime.lastQualityAt=totalElapsedSec;
-          const ms=window.__galaxyEngine?window.__galaxyEngine.avgFrameMs:16.67;
-          const scale=ms>30?.52:(ms>23?.72:1);
-          if(Math.abs(scale-__v82Runtime.lastScale)>.05){
-            __v82Runtime.lastScale=scale;
-            if(__v73GrainSystem&&__v73GrainSystem.ready)__v73GrainSystem.setQualityScale(scale);
-            if(typeof __v83GranularMotion!=='undefined')__v83GranularMotion.setQualityScale(scale);
-            __v76MatterEnergy.points.geometry.setDrawRange(0,Math.floor(__v76MatterEnergy.count*scale));
-            if(typeof __v78GalaxyGasQuality==='function')__v78GalaxyGasQuality(scale);
-          }else if(__v82Runtime.lastScale<.99&&__v73GrainSystem&&__v73GrainSystem.ready){
-            // Re-apply the tier if incremental grain construction finished after the last budget transition.
-            __v73GrainSystem.setQualityScale(__v82Runtime.lastScale);
-          }
-        }
-      }
-      window.__galaxyV82Diagnostics=function(){
-        const eng=window.__galaxyEngine||{};
-        return {
-          version:'V83-complete-residuals',state:state,fps:eng.fps||0,averageFrameMs:eng.avgFrameMs||0,
-          qualityTier:eng.qualityTier||'unknown',gpu:window.__gpuName||'unknown',
-          grainStatus:window.__v73GrainStatus?window.__v73GrainStatus():null,
-          windStatus:window.__v74WindStatus?window.__v74WindStatus():null,
-          lightingStatus:window.__v75LightingStatus?window.__v75LightingStatus():null,
-          matterEnergy:window.__v76MatterEnergyStatus(),galacticGas:window.__v78GalaxyGasStatus(),warp:window.__v80WarpStatus(),
-          runtimeSeconds:Number(((performance.now()-__v82Runtime.started)/1000).toFixed(1)),adaptiveEffectScale:__v82Runtime.lastScale,
-          webglContextLost:!!(renderer&&renderer.getContext&&renderer.getContext().isContextLost&&renderer.getContext().isContextLost())
-        };
-      };
-      window.__galaxyAcceptanceMatrix=function(){return [
-        {phase:'V63 Desert Microphysics',implemented:true,items:['instanced 3D grains','coarse/fine size bands','surface-aligned quartz','down-slope settling bias','concave-pocket grain deposition bias','distance fade','incremental build','instanced soft contact occlusion','adaptive instance density']},
-        {phase:'V64 Wind & Particle Physics',implemented:true,items:['advected spatial wind lattice','bilinear vector sampling','inertial XYZ velocity','spring-damper lift','terrain-following ground contact','saltation rebound','star-interaction impulses','same spatial vector field drives terrain shader and airborne motes']},
-        {phase:'V65 Dynamic Lighting',implemented:true,items:['star-driven grain PBR bounce','local desert hemisphere bounce','terrain cavity/slope response','existing star lighting preserved']},
-        {phase:'V66 Matter to Energy',implemented:true,items:['surface-seeded particle emission','continuous 3D gather trajectory','sand-to-gold-to-violet color transfer','time-based dissolve into ascent']},
-        {phase:'V67 Atmospheric Ascent',implemented:true,items:['existing Rayleigh/Mie atmospheric dome','altitude density envelope','two additional scattering shells','altitude-synchronized shell opacity','existing altitude camera path and cloud strata']},
-        {phase:'V68 Galaxy & Nebula',implemented:true,items:['existing multi-arm 3D star field','existing dust lanes and filaments','three 3D-noise gas-density shells','arrival/burn-linked volume opacity']},
-        {phase:'V69 Celestial Bodies',implemented:true,items:['existing procedural Earth and day/night terminator','existing moving cloud sphere','additional high cirrus shell','independent cirrus drift','existing cratered Moon and solar photosphere/corona','Moon limb scattering','sun/moon fade synchronized with the established choreography']},
-        {phase:'V70 Warp & Camera',implemented:true,items:['existing measured speed/FOV choreography','existing velocity-coupled camera bank','camera-local 3D line segments','near/far depth parallax']},
-        {phase:'V71 Audio & Interaction',implemented:true,items:['existing HRTF/listener-camera synchronization','existing spatial core oscillator','ascent stage audio cues','warp stage panned cues','galaxy arrival cue']},
-        {phase:'V72 Optimization & Integration',implemented:true,items:['incremental construction','existing adaptive DPR and LOD','effect-specific adaptive density','visibility/context recovery handlers','runtime diagnostic matrix']}
-      ];};
-
-      window.__galaxyV83Diagnostics=function(){
-        const eng=window.__galaxyEngine||{};
-        return {version:'V83-complete-residuals',state:state,fps:eng.fps||0,averageFrameMs:eng.avgFrameMs||0,
-          grainMotion:window.__v83GranularMotionStatus(),lightMemory:window.__v84LightMemoryStatus(),
-          matterEnergy:window.__v76MatterEnergyStatus(),galacticGas:window.__v78GalaxyGasStatus(),
-          ambientAudio:{ready:__v83AmbientAudio.ready,state:__v83AmbientAudio.lastState,stereoPanned:!!__v83AmbientAudio.pan},
-          gpu:window.__gpuName||'unknown',qualityTier:eng.qualityTier||'unknown',
-          webglContextLost:!!(renderer&&renderer.getContext&&renderer.getContext().isContextLost&&renderer.getContext().isContextLost())};
-      };
-      window.__galaxyAcceptanceMatrixV83=function(){return [
-        {phase:'Desert grain morphology and contact',implemented:true,items:['irregular mineral geometry','coarse and fine instanced grains','terrain-relative grain placement','live surface rolling and sliding','wind-triggered saltation','local neighbour contacts','instanced moving-grain contact shadows']},
-        {phase:'Wind and terrain response',implemented:true,items:['advected spatial vector field','airborne inertial motes','surface grain wind force','slope gravity','terrain-following settling','touch impulse coupling']},
-        {phase:'Lighting and place memory',implemented:true,items:['star-driven grain bounce','terrain hemisphere bounce','baked terrain occlusion','per-grain contact shading','place-anchored temporary afterglow']},
-        {phase:'Matter to energy',implemented:true,items:['source positions synchronized to actual instanced grain centers','wind-deflected continuous gathering path','color progression','time-coupled ascent dissolve']},
-        {phase:'Atmosphere, galaxy and Earth',implemented:true,items:['Rayleigh/Mie altitude dome','multi-shell rim scattering','six-sample density integration per gas shell','moving Earth cloud fine-detail noise','high cirrus shell','lunar limb scattering']},
-        {phase:'Warp, camera and sound',implemented:true,items:['existing cinematic camera path and velocity bank','camera-local depth warp geometry','spatial transition cues','state-dependent procedural ambient bed']},
-        {phase:'Optimization and validation',implemented:true,items:['adaptive particle density','adaptive volume-shell opacity','runtime diagnostics','syntax and structural test hooks']}
-      ];};
-      window.__galaxyAcceptanceMatrix=window.__galaxyAcceptanceMatrixV83;
-
-      window.__galaxyV82Status = function () {
-        return {
-          version: 'V83-complete-residuals',
-          acceptancePhases: 10,
-          coherentWind: !!(sandUniforms && sandUniforms.uWindDir && sandUniforms.uWindStrength),
-          microfacetGrain: true,
-          cameraLocalWarpVolume: !!__v61.warpPoints,
-          warpParticleCount: __v61.warpVelocity ? __v61.warpVelocity.length : 0,
-          deepStarShells: __v61.deepMats.length,
-          galaxyGasVeil: !!__v61.galaxyMat,
-          state: state,
-          qualityTier: window.__galaxyEngine ? window.__galaxyEngine.qualityTier : 'unknown',
-          granularMotion:window.__v83GranularMotionStatus(),
-          lightMemory:window.__v84LightMemoryStatus()
-        };
-      };
-
-      window.addEventListener('pagehide',function(event){
-        if(event&&event.persisted)return;
-        __v83AmbientAudio.disposed=true;
-        try{if(__v83AmbientAudio.source){__v83AmbientAudio.source.stop();__v83AmbientAudio.source.disconnect();}}catch(e){}
-        try{if(__v83AmbientAudio.filter)__v83AmbientAudio.filter.disconnect();}catch(e){}
-        try{if(__v83AmbientAudio.gain)__v83AmbientAudio.gain.disconnect();}catch(e){}
-        try{if(__v83AmbientAudio.pan)__v83AmbientAudio.pan.disconnect();}catch(e){}
-      });
-      window.addEventListener('pageshow',function(event){if(event&&event.persisted)__v83AmbientAudio.disposed=false;});
 
       function animate(now) {
         if (!mainLoopActive || document.hidden) { mainFrameHandle = 0; return; }
@@ -11571,11 +10472,6 @@ function v4Reset() {
         totalElapsedSec += dt;
         const __pt0 = performance.now();
         try { cineTick(dt); } catch (e) { __frameErr('cineTick', e); }
-        try { if (typeof __v73GrainSystem !== 'undefined') __v73GrainSystem.update(dt); } catch (e) { __frameErr('V73 grain fade', e); }
-        try { __v83GranularMotion.update(dt); __v84LightMemory.update(dt); } catch (e) { __frameErr('V83 granular/light-memory', e); }
-        try { __v76MatterEnergy.update(dt); } catch (e) { __frameErr('V76 matter-energy', e); }
-        try { __v80WarpRibbons.update(dt); } catch (e) { __frameErr('V80 warp ribbons', e); }
-        try { __v81UpdateAudio(); __v82Update(dt); } catch (e) { __frameErr('V81/V82 integration', e); }
         window.__starT.value = totalElapsedSec;
         if ((state === 'LANDING' || state === 'ATMO' || state === 'WARP') && window.__skyL && window.__pnt) {
           for (let i = 0, n = window.__skyL.length; i < n; i++) {
@@ -11676,7 +10572,6 @@ function v4Reset() {
           const camSpeedNow = Math.min(__vRef * 1.45, (__motionMonitor.camMovedPerFrame || 0) / Math.max(dt, 0.004));
           warpMeasuredSpeed += (camSpeedNow - warpMeasuredSpeed) * (1 - Math.exp(-6.5 * Math.max(0, dt)));
           const speedNorm = clamp(warpMeasuredSpeed / __vRef, 0, 1);
-          window.__v61WarpSpeed = speedNorm;
           /* V43: سرعة مرئية متصلة بقياس حركة الكاميرا الفعلي، مع تنعيم warpMeasuredSpeed لمنع قفزات القراءة. */
           const speedDisplay = 0.10 + Math.pow(speedNorm, 1.22) * 9.90;
           warpSpeed.textContent = fa.format(speedDisplay) + ' × سرعة الضوء';
@@ -11753,7 +10648,6 @@ function v4Reset() {
             window.__vig.style.opacity = '0';
             if (SC) { SC.style.opacity = '0'; SC.style.transform = ''; }
             stopWarpAudio();
-            window.__v61WarpSpeed = 0;
             window.__resetCamFX();
             if (atmo) { atmo.g.visible = false; }
             if (window.__lumStar) window.__lumStar.hide();
@@ -11986,7 +10880,8 @@ function v4Reset() {
             camera.rotation.z = 0;
             camera.lookAt(0, 0, 0);
 
-            const unlockBoost = 1.22;            const hoverBoost = isHoveringCore ? 1.18 : 1.0;
+            const unlockBoost = 1.22;
+            const hoverBoost = isHoveringCore ? 1.18 : 1.0;
             const pulseFreq = 4.6;
             const beat = Math.sin(totalElapsedSec * pulseFreq);
             const fireFlicker = 1.0 + Math.sin(totalElapsedSec * 23.0) * 0.06 + Math.cos(totalElapsedSec * 37.0) * 0.04;
